@@ -14,7 +14,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- this file works for PostgreSQL
+-- this file works for PostgreSQL.
 INSERT INTO plugin (id, name, config, role, sort, enabled) VALUES ('1851223315614683136', 'license', '{"url":"localhost:6379"}', 'Authentication', 99, 1) ON CONFLICT DO NOTHING;
 INSERT INTO plugin (id, name, config, role, sort, enabled) VALUES ('1635193768842543115', 'token_info', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 'Authentication', 96, 1) ON CONFLICT DO NOTHING;
 
@@ -24,7 +24,7 @@ INSERT INTO plugin (id, name, config, role, sort, enabled) VALUES ('160864048559
 INSERT INTO plugin (id, name, config, role, sort, enabled) VALUES ('1610902946579136512', 'ResponseEncrypt', NULL, 'DataService', 416, 1) ON CONFLICT DO NOTHING;
 
 
-/* insert plugin_handle data for FrequencyLimiter */
+/*insert plugin_handle data for FrequencyLimiter */
 INSERT INTO plugin_handle VALUES ('1722804548510507031', '1594532339244625920', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507032', '1594532339244625920', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507033', '1594532339244625920', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
@@ -34,7 +34,7 @@ INSERT INTO plugin_handle VALUES ('1722804548510507036', '1594532339244625920', 
 INSERT INTO plugin_handle VALUES ('1722804548510507037', '1594532339244625920', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507038', '1594532339244625920', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
 
-/* insert plugin_handle data for RequestEncrypt */
+/*insert plugin_handle data for RequestEncrypt */
 INSERT INTO plugin_handle VALUES ('1722804548510507041', '1608640485597585408', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507042', '1608640485597585408', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507043', '1608640485597585408', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}') ON CONFLICT DO NOTHING;
@@ -45,7 +45,7 @@ INSERT INTO plugin_handle VALUES ('1722804548510507047', '1608640485597585408', 
 INSERT INTO plugin_handle VALUES ('1722804548510507048', '1608640485597585408', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
 
 
-/* insert plugin_handle data for token_info */
+/*insert plugin_handle data for token_info */
 INSERT INTO plugin_handle VALUES ('1722804548510507051', '1635193768842543115', 'tokenName', 'token在请求头中的名称', 2, 3, 0, '{"required":"1","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507052', '1635193768842543115', 'tokenCacheKeyPrefix', '用户信息缓存key', 2, 3, 0, '{"required":"1","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507053', '1635193768842543115', 'infoKeyName', '用户信息存入请求头key', 2, 3, 0, '{"required":"1","rule":""}') ON CONFLICT DO NOTHING;
@@ -58,8 +58,7 @@ INSERT INTO plugin_handle VALUES ('1722804548510507059', '1635193768842543115', 
 INSERT INTO plugin_handle VALUES ('1722804548510507060', '1635193768842543115', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507061', '1635193768842543115', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
 
-
-/* insert plugin_handle data for license */
+/*insert plugin_handle data for license */
 INSERT INTO plugin_handle VALUES ('1722804548510507062', '1851223315614683136', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507063', '1851223315614683136', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507064', '1851223315614683136', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
@@ -73,13 +72,13 @@ INSERT INTO plugin_handle VALUES ('1722804548510507069', '1851223315614683136', 
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768842543116', '1346775491550474240', 'token_info', 'token_info', '/plug/token_info', 'token_info', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768850931812', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:add', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768859320420', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:delete', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768867708038', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:edit', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768876097636', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:query', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768880291940', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:add', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768888680548', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:delete', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768897069156', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:edit', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768905457764', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:query', 1) ON CONFLICT DO NOTHING;
-INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768913846372', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_info:modify', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768867708038', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:edit', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768876097636', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:query', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768880291940', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:add', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768888680548', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:delete', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768897069156', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:edit', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768905457764', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:query', 1) ON CONFLICT DO NOTHING;
+    INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768913846372', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_info:modify', 1) ON CONFLICT DO NOTHING;
 
 
 /* license resource */
@@ -93,8 +92,7 @@ INSERT INTO resource (id, parent_id, title, name, url, component, resource_type,
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1851223525346676743', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:edit', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1851223525346676744', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:query', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1851223525346676745', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:license:modify', 1) ON CONFLICT DO NOTHING;
-
-/* FrequencyLimiter */
+/** FrequencyLimiter **/
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1594532339244625921', '1346775491550474240', 'FrequencyLimiter', 'FrequencyLimiter', '/plug/FrequencyLimiter', 'FrequencyLimiter', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1594532339378843648', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:add', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1594532339479506944', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:delete', 1) ON CONFLICT DO NOTHING;
@@ -106,7 +104,7 @@ INSERT INTO resource (id, parent_id, title, name, url, component, resource_type,
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1594532340045737984', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterRule:query', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1594532340150595584', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiter:modify', 1) ON CONFLICT DO NOTHING;
 
-/* TimeLimiter */
+/** TimeLimiter **/
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1595299546211336192', '1346775491550474240', 'TimeLimiter', 'TimeLimiter', '/plug/TimeLimiter', 'TimeLimiter', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1595299546504937472', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:add', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1595299546739818496', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:delete', 1) ON CONFLICT DO NOTHING;
@@ -118,209 +116,109 @@ INSERT INTO resource (id, parent_id, title, name, url, component, resource_type,
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1595299547935195136', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterRule:query', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1595299548136521728', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiter:modify', 1) ON CONFLICT DO NOTHING;
 
-/* RequestEncrypt */
+/** RequestEncrypt **/
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640485597585409', '1346775491550474240', 'RequestEncrypt', 'RequestEncrypt', '/plug/RequestEncrypt', 'RequestEncrypt', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640485702443008', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:add', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640485786329088', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:delete', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640485857632256', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:edit', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640485924741120', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:query', 1) ON CONFLICT DO NOTHING;
-/*insert plugin_handle data for FrequencyLimiter */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507031', '1594532339244625920', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507032', '1594532339244625920', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507033', '1594532339244625920', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507034', '1594532339244625920', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507035', '1594532339244625920', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507036', '1594532339244625920', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507037', '1594532339244625920', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507038', '1594532339244625920', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
-
-/*insert plugin_handle data for RequestEncrypt */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507041', '1608640485597585408', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507042', '1608640485597585408', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507043', '1608640485597585408', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507044', '1608640485597585408', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507045', '1608640485597585408', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507046', '1608640485597585408', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507047', '1608640485597585408', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507048', '1608640485597585408', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
-
-
-/*insert plugin_handle data for token_info */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507051', '1635193768842543115', 'tokenName', 'token在请求头中的名称', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507052', '1635193768842543115', 'tokenCacheKeyPrefix', '用户信息缓存key', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507053', '1635193768842543115', 'infoKeyName', '用户信息存入请求头key', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507054', '1635193768842543115', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507055', '1635193768842543115', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507056', '1635193768842543115', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507057', '1635193768842543115', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507058', '1635193768842543115', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507059', '1635193768842543115', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507060', '1635193768842543115', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507061', '1635193768842543115', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
-
-
-/*insert plugin_handle data for license */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507062', '1851223315614683136', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507063', '1851223315614683136', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507064', '1851223315614683136', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507065', '1851223315614683136', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507066', '1851223315614683136', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507067', '1851223315614683136', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507068', '1851223315614683136', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507069', '1851223315614683136', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
-
-/* token_info resource */
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768842543116', '1346775491550474240', 'token_info', 'token_info', '/plug/token_info', 'token_info', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768850931812', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768859320420', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768867708038', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768876097636', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768880291940', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768888680548', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768897069156', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768905457764', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768913846372', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_info:modify', 1);
-
-
-/* license resource */
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676736', '1346775491550474240', 'license', 'license', '/plug/license', 'license', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676737', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676738', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676739', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676740', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676741', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676742', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676743', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676744', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:licenseRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1851223525346676745', '1851223525346676736', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:license:modify', 1);
-
-/** FrequencyLimiter **/
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339244625921', '1346775491550474240', 'FrequencyLimiter', 'FrequencyLimiter', '/plug/FrequencyLimiter', 'FrequencyLimiter', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339378843648', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339479506944', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339592753152', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339693416448', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339781496832', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339869577216', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532339961851904', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532340045737984', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiterRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1594532340150595584', '1594532339244625921', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:FrequencyLimiter:modify', 1);
-
-/** TimeLimiter **/
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299546211336192', '1346775491550474240', 'TimeLimiter', 'TimeLimiter', '/plug/TimeLimiter', 'TimeLimiter', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299546504937472', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299546739818496', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299546949533696', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299547146665984', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299547331215360', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299547545124864', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299547733868544', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299547935195136', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiterRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1595299548136521728', '1595299546211336192', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:TimeLimiter:modify', 1);
-
-/** RequestEncrypt **/
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640485597585409', '1346775491550474240', 'RequestEncrypt', 'RequestEncrypt', '/plug/RequestEncrypt', 'RequestEncrypt', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640485702443008', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640485786329088', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640485857632256', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640485924741120', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640486046375936', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640486121873408', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640486205759488', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640486310617088', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1608640486390308864', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncrypt:modify', 1);
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640486046375936', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:add', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640486121873408', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:delete', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640486205759488', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:edit', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640486310617088', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncryptRule:query', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1608640486390308864', '1608640485597585409', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:RequestEncrypt:modify', 1) ON CONFLICT DO NOTHING;
 
 /** ResponseEncrypt **/
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902946591719424', '1346775491550474240', 'ResponseEncrypt', 'ResponseEncrypt', '/plug/ResponseEncrypt', 'ResponseEncrypt', 1, 0, 'block', 0, 0, '', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902946763685888', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902946881126400', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947002761216', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947128590336', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947258613760', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:add', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947405414400', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:delete', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947518660608', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:edit', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947661266944', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:query', 1);
-INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1610902947774513152', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncrypt:modify', 1);
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902946591719424', '1346775491550474240', 'ResponseEncrypt', 'ResponseEncrypt', '/plug/ResponseEncrypt', 'ResponseEncrypt', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902946763685888', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:add', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902946881126400', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:delete', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947002761216', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:edit', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947128590336', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptSelector:query', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947258613760', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:add', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947405414400', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:delete', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947518660608', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:edit', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947661266944', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncryptRule:query', 1) ON CONFLICT DO NOTHING;
+INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1610902947774513152', '1610902946591719424', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:ResponseEncrypt:modify', 1) ON CONFLICT DO NOTHING;
 
 /* token_info */
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1674315528022274148', '1346358560427216896', '1635193768842543116');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768850931813', '1346358560427216896', '1635193768850931812');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768859320421', '1346358560427216896', '1635193768859320420');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768867708039', '1346358560427216896', '1635193768867708038');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768876097637', '1346358560427216896', '1635193768876097636');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768880291941', '1346358560427216896', '1635193768880291940');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768888680549', '1346358560427216896', '1635193768888680548');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768897069157', '1346358560427216896', '1635193768897069156');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768905457765', '1346358560427216896', '1635193768905457764');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768913846373', '1346358560427216896', '1635193768913846372');
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1674315528022274148', '1346358560427216896', '1635193768842543116') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768850931813', '1346358560427216896', '1635193768850931812') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768859320421', '1346358560427216896', '1635193768859320420') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768867708039', '1346358560427216896', '1635193768867708038') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768876097637', '1346358560427216896', '1635193768876097636') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768880291941', '1346358560427216896', '1635193768880291940') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768888680549', '1346358560427216896', '1635193768888680548') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768897069157', '1346358560427216896', '1635193768897069156') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768905457765', '1346358560427216896', '1635193768905457764') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1635193768913846373', '1346358560427216896', '1635193768913846372') ON CONFLICT DO NOTHING;
 
 /* license */
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483904', '1346358560427216896', '1851223525346676736');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483905', '1346358560427216896', '1851223525346676737');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483906', '1346358560427216896', '1851223525346676738');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483907', '1346358560427216896', '1851223525346676739');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483908', '1346358560427216896', '1851223525346676740');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483909', '1346358560427216896', '1851223525346676741');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483910', '1346358560427216896', '1851223525346676742');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483911', '1346358560427216896', '1851223525346676743');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483912', '1346358560427216896', '1851223525346676744');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1851224028927483913', '1346358560427216896', '1851223525346676745');
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483904', '1346358560427216896', '1851223525346676736') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483905', '1346358560427216896', '1851223525346676737') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483906', '1346358560427216896', '1851223525346676738') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483907', '1346358560427216896', '1851223525346676739') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483908', '1346358560427216896', '1851223525346676740') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483909', '1346358560427216896', '1851223525346676741') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483910', '1346358560427216896', '1851223525346676742') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483911', '1346358560427216896', '1851223525346676743') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483912', '1346358560427216896', '1851223525346676744') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1851224028927483913', '1346358560427216896', '1851223525346676745') ON CONFLICT DO NOTHING;
 
 /* data-service */
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748490078314496', '1346358560427216896', '1579748490007011328');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748490615185408', '1346358560427216896', '1579748490577436672');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748490808123393', '1346358560427216896', '1579748490808123392');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748490971701249', '1346358560427216896', '1579748490971701248');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748491252719617', '1346358560427216896', '1579748491252719616');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748491458240513', '1346358560427216896', '1579748491458240512');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748491839922177', '1346358560427216896', '1579748491839922176');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748492129329153', '1346358560427216896', '1579748492129329152');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748492397764609', '1346358560427216896', '1579748492397764608');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1579748492716531713', '1346358560427216896', '1579748492716531712');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339248820224', '1346358560427216896', '1594532339244625921');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339378843649', '1346358560427216896', '1594532339378843648');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339479506945', '1346358560427216896', '1594532339479506944');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339592753153', '1346358560427216896', '1594532339592753152');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339693416449', '1346358560427216896', '1594532339693416448');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339781496833', '1346358560427216896', '1594532339781496832');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339869577217', '1346358560427216896', '1594532339869577216');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532339961851905', '1346358560427216896', '1594532339961851904');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532340045737985', '1346358560427216896', '1594532340045737984');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1594532340150595585', '1346358560427216896', '1594532340150595584');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299546215530496', '1346358560427216896', '1595299546211336192');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299546538491904', '1346358560427216896', '1595299546504937472');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299546739818497', '1346358560427216896', '1595299546739818496');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299546953728000', '1346358560427216896', '1595299546949533696');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299547146665985', '1346358560427216896', '1595299547146665984');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299547331215361', '1346358560427216896', '1595299547331215360');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299547545124865', '1346358560427216896', '1595299547545124864');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299547733868545', '1346358560427216896', '1595299547733868544');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299547935195137', '1346358560427216896', '1595299547935195136');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1595299548136521729', '1346358560427216896', '1595299548136521728');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640485601779712', '1346358560427216896', '1608640485597585409');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640485706637312', '1346358560427216896', '1608640485702443008');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640485786329089', '1346358560427216896', '1608640485786329088');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640485857632257', '1346358560427216896', '1608640485857632256');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640485924741121', '1346358560427216896', '1608640485924741120');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486050570240', '1346358560427216896', '1608640486046375936');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486121873409', '1346358560427216896', '1608640486121873408');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486205759489', '1346358560427216896', '1608640486205759488');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314811392', '1346358560427216896', '1608640486310617088');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486394503168', '1346358560427216896', '1608640486390308864');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902946604302336', '1346358560427216896', '1610902946591719424');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902946772074496', '1346358560427216896', '1610902946763685888');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902946885320704', '1346358560427216896', '1610902946881126400');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947002761217', '1346358560427216896', '1610902947002761216');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947132784640', '1346358560427216896', '1610902947128590336');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947262808064', '1346358560427216896', '1610902947258613760');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947409608704', '1346358560427216896', '1610902947405414400');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947518660609', '1346358560427216896', '1610902947518660608');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266945', '1346358560427216896', '1610902947661266944');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513153', '1346358560427216896', '1610902947774513152');
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748490078314496', '1346358560427216896', '1579748490007011328') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748490615185408', '1346358560427216896', '1579748490577436672') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748490808123393', '1346358560427216896', '1579748490808123392') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748490971701249', '1346358560427216896', '1579748490971701248') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748491252719617', '1346358560427216896', '1579748491252719616') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748491458240513', '1346358560427216896', '1579748491458240512') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748491839922177', '1346358560427216896', '1579748491839922176') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748492129329153', '1346358560427216896', '1579748492129329152') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748492397764609', '1346358560427216896', '1579748492397764608') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1579748492716531713', '1346358560427216896', '1579748492716531712') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339248820224', '1346358560427216896', '1594532339244625921') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339378843649', '1346358560427216896', '1594532339378843648') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339479506945', '1346358560427216896', '1594532339479506944') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339592753153', '1346358560427216896', '1594532339592753152') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339693416449', '1346358560427216896', '1594532339693416448') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339781496833', '1346358560427216896', '1594532339781496832') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339869577217', '1346358560427216896', '1594532339869577216') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532339961851905', '1346358560427216896', '1594532339961851904') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532340045737985', '1346358560427216896', '1594532340045737984') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1594532340150595585', '1346358560427216896', '1594532340150595584') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299546215530496', '1346358560427216896', '1595299546211336192') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299546538491904', '1346358560427216896', '1595299546504937472') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299546739818497', '1346358560427216896', '1595299546739818496') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299546953728000', '1346358560427216896', '1595299546949533696') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299547146665985', '1346358560427216896', '1595299547146665984') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299547331215361', '1346358560427216896', '1595299547331215360') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299547545124865', '1346358560427216896', '1595299547545124864') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299547733868545', '1346358560427216896', '1595299547733868544') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299547935195137', '1346358560427216896', '1595299547935195136') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1595299548136521729', '1346358560427216896', '1595299548136521728') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640485601779712', '1346358560427216896', '1608640485597585409') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640485706637312', '1346358560427216896', '1608640485702443008') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640485786329089', '1346358560427216896', '1608640485786329088') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640485857632257', '1346358560427216896', '1608640485857632256') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640485924741121', '1346358560427216896', '1608640485924741120') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640486050570240', '1346358560427216896', '1608640486046375936') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640486121873409', '1346358560427216896', '1608640486121873408') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640486205759489', '1346358560427216896', '1608640486205759488') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640486314811392', '1346358560427216896', '1608640486310617088') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1608640486394503168', '1346358560427216896', '1608640486390308864') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902946604302336', '1346358560427216896', '1610902946591719424') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902946772074496', '1346358560427216896', '1610902946763685888') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902946885320704', '1346358560427216896', '1610902946881126400') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947002761217', '1346358560427216896', '1610902947002761216') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947132784640', '1346358560427216896', '1610902947128590336') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947262808064', '1346358560427216896', '1610902947258613760') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947409608704', '1346358560427216896', '1610902947405414400') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947518660609', '1346358560427216896', '1610902947518660608') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947661266945', '1346358560427216896', '1610902947661266944') ON CONFLICT DO NOTHING;
+INSERT INTO permission (id, object_id, resource_id) VALUES ('1610902947774513153', '1346358560427216896', '1610902947774513152') ON CONFLICT DO NOTHING;
 
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822187','649330b6-c2d7-4edc-be8e-8a54df9eb385','1851223315614683136', '{"url":"localhost:6379"}', 99, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822188','649330b6-c2d7-4edc-be8e-8a54df9eb385','1635193768842543115', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 96, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822189','649330b6-c2d7-4edc-be8e-8a54df9eb385','1594532339244625920', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 22, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822190','649330b6-c2d7-4edc-be8e-8a54df9eb385','1595299545754157056', NULL, 21, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822191','649330b6-c2d7-4edc-be8e-8a54df9eb385','1608640485597585408', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 25, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822192','649330b6-c2d7-4edc-be8e-8a54df9eb385','1610902946579136512', NULL, 416, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822187', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1851223315614683136', '{"url":"localhost:6379"}', 99, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822188', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1635193768842543115', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 96, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822189', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1594532339244625920', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 22, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822190', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1595299545754157056', NULL, 21, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822191', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1608640485597585408', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 25, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
+INSERT INTO namespace_plugin_rel (id, namespace_id, plugin_id, config, sort, enabled, date_created, date_updated) VALUES ('1801816010882822192', '649330b6-c2d7-4edc-be8e-8a54df9eb385', '1610902946579136512', NULL, 416, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000') ON CONFLICT DO NOTHING;
