@@ -58,10 +58,20 @@ public enum PluginEnum {
     METRICS(15, 0, "metrics"),
     
     /**
-     * Sign plugin enum.
+     * sign plugin enum.
      */
     SIGN(20, 0, "sign"),
-    
+
+    /**
+     * CUSTOM_TIMEPERIOD_LIMITER plugin enum.
+     */
+    CUSTOM_TIMEPERIOD_LIMITER(21, 0, "customTimePeriodLimiter"),
+
+    /**
+     * CUSTOM_FREQUENCY_LIMITER plugin enum.
+     */
+    CUSTOM_FREQUENCY_LIMITER(22, 0, "customFrequencyLimiter"),
+
     /**
      * Jwt plugin enum.
      */

@@ -46,6 +46,16 @@ public enum Singleton {
     }
 
     /**
+     * Single.
+     *
+     * @param key the key
+     * @param o   the o
+     */
+    public void single(final String key, final Object o) {
+        SINGLES.put(key, o);
+    }
+
+    /**
      * Get t.
      *
      * @param <T>   the type parameter
@@ -56,4 +66,18 @@ public enum Singleton {
     public <T> T get(final Class<T> clazz) {
         return (T) SINGLES.get(clazz.getName());
     }
+
+    /**
+     * Get t.
+     *
+     * @param <T>   the type parameter
+     * @param clazz the clazz
+     * @param key   the key
+     * @return the t
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T get(final Class<T> clazz, final String key) {
+        return (T) SINGLES.get(key);
+    }
+
 }
