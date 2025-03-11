@@ -1,0 +1,172 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.shenyu.plugin.api.result;
+
+import java.io.Serializable;
+import java.time.Instant;
+
+/**
+ * CustomShenyuEntity.
+ */
+public class CustomShenyuEntity implements Serializable {
+
+    private static final long serialVersionUID = -2792556188993845048L;
+
+    private static final int ERROR = 500;
+
+    private Integer code;
+
+    private String msg;
+
+    private Object data;
+
+    private Long timestamp = Instant.now().toEpochMilli();
+
+
+    /**
+     * Instantiates a new shenyu result.
+     *
+     * @param code    the code
+     * @param msg the message
+     * @param data    the data
+     */
+    public CustomShenyuEntity(final Integer code, final String msg, final Object data) {
+        this.code = code;
+        this.msg = msg;
+        this.data = data;
+    }
+
+    /**
+     * Gets code.
+     *
+     * @return the code
+     */
+    public Integer getCode() {
+        return code;
+    }
+
+    /**
+     * Sets code.
+     *
+     * @param code the code
+     */
+    public void setCode(final Integer code) {
+        this.code = code;
+    }
+
+    /**
+     * Gets message.
+     *
+     * @return the message
+     */
+    public String getMsg() {
+        return msg;
+    }
+
+    /**
+     * Sets message.
+     *
+     * @param msg the msg
+     */
+    public void setMsg(final String msg) {
+        this.msg = msg;
+    }
+
+    /**
+     * Gets data.
+     *
+     * @return the data
+     */
+    public Object getData() {
+        return data;
+    }
+
+    /**
+     * Sets data.
+     *
+     * @param data the data
+     */
+    public void setData(final Object data) {
+        this.data = data;
+    }
+
+    /**
+     * Gets timestamp.
+     *
+     * @return the timestamp
+     */
+    public Long getTimestamp() {
+        return timestamp;
+    }
+
+    /**
+     * Sets timestamp.
+     *
+     * @param timestamp the timestamp
+     */
+    public void setTimestamp(final Long timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    /**
+     * return error .
+     *
+     * @param msg error msg
+     * @return {@linkplain CustomShenyuEntity}
+     */
+    public static CustomShenyuEntity error(final String msg) {
+        return error(ERROR, msg);
+    }
+
+    /**
+     * return error .
+     *
+     * @param code error code
+     * @param msg  error msg
+     * @return {@linkplain CustomShenyuEntity}
+     */
+    public static CustomShenyuEntity error(final int code, final String msg) {
+        return get(code, msg, null);
+    }
+
+    /**
+     * return error .
+     *
+     * @param code error code
+     * @param msg  error msg
+     * @param data the data
+     * @return {@linkplain CustomShenyuEntity}
+     */
+    public static CustomShenyuEntity error(final int code, final String msg, final Object data) {
+        return get(code, msg, data);
+    }
+
+    /**
+     * return timeout .
+     *
+     * @param msg error msg
+     * @return {@linkplain CustomShenyuEntity}
+     */
+    public static CustomShenyuEntity timeout(final String msg) {
+        return error(ERROR, msg);
+    }
+
+    private static CustomShenyuEntity get(final int code, final String msg, final Object data) {
+        return new CustomShenyuEntity(code, msg, data);
+    }
+}
