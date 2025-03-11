@@ -195,6 +195,11 @@ public enum PluginEnum {
      * Logging ElasticSearch plugin enum.
      */
     LOGGING_ELASTIC_SEARCH(190, 0, "loggingElasticSearch"),
+    
+    /**
+     * Logging Operation ElasticSearch plugin enum.
+     */
+    LOGGING_OPERATION_ELASTIC_SEARCH(190, 0, "loggingOperationElasticSearch"),
 
     /**
      * Logging ClickHouse plugin enum.
