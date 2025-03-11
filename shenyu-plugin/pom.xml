@@ -50,6 +50,7 @@
         <module>shenyu-plugin-security</module>
         <module>shenyu-plugin-fault-tolerance</module>
         <module>shenyu-plugin-frequencylimiter</module>
+        <module>shenyu-plugin-encrypt</module>
     </modules>
 
     <dependencies>
