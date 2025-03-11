@@ -17,7 +17,8 @@
 
 package org.apache.shenyu.plugin.logging.operation.elasticsearch.config;
 
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig.LogApiConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.LogApiConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -28,64 +29,64 @@ public final class ElasticSearchLogCollectConfigTest {
 
     @Test
     public void testSetLogApiConfigSampleRate() {
-        ElasticSearchLogCollectConfig.LogApiConfig logApiConfig = new ElasticSearchLogCollectConfig.LogApiConfig();
+        OperationElasticSearchLogCollectConfig.LogApiConfig logApiConfig = new OperationElasticSearchLogCollectConfig.LogApiConfig();
         logApiConfig.setSampleRate("1");
         Assertions.assertEquals(logApiConfig.getSampleRate(), "1");
     }
 
     @Test
     public void testGetGlobalLogConfigSampleRate() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setSampleRate("1");
         Assertions.assertEquals(elasticSearchLogConfig.getSampleRate(), "1");
     }
 
     @Test
     public void testSetGlobalLogConfigMaxResponseBody() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setMaxResponseBody(5);
         Assertions.assertEquals(elasticSearchLogConfig.getMaxResponseBody(), 5);
     }
 
     @Test
     public void testSetGlobalLogConfigMaxRequestBody() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setMaxRequestBody(5);
         Assertions.assertEquals(elasticSearchLogConfig.getMaxRequestBody(), 5);
     }
 
     @Test
     public void testSetGlobalLogConfigHost() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setHost("localhost");
         Assertions.assertEquals(elasticSearchLogConfig.getHost(), "localhost");
     }
 
     @Test
     public void testSetGlobalLogConfigPort() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setPort("9200");
         Assertions.assertEquals(elasticSearchLogConfig.getPort(), "9200");
     }
 
     @Test
     public void testGetGlobalLogConfig() {
-        ElasticSearchLogCollectConfig elasticSearchLogCollectConfig = new ElasticSearchLogCollectConfig();
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
-        elasticSearchLogCollectConfig.setElasticSearchLogConfig(elasticSearchLogConfig);
-        Assertions.assertEquals(elasticSearchLogCollectConfig.getElasticSearchLogConfig(), elasticSearchLogConfig);
+        OperationElasticSearchLogCollectConfig elasticSearchLogCollectConfig = new OperationElasticSearchLogCollectConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
+        elasticSearchLogCollectConfig.setOperationElasticSearchLogConfig(elasticSearchLogConfig);
+        Assertions.assertEquals(elasticSearchLogCollectConfig.getOperationElasticSearchLogConfig(), elasticSearchLogConfig);
     }
 
     @Test
     public void testCompressAlg() {
-        ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig = new ElasticSearchLogCollectConfig.ElasticSearchLogConfig();
+        OperationElasticSearchLogConfig elasticSearchLogConfig = new OperationElasticSearchLogConfig();
         elasticSearchLogConfig.setCompressAlg("LZ4");
         Assertions.assertEquals(elasticSearchLogConfig.getCompressAlg(), "LZ4");
     }
 
     @Test
     public void testIndex() {
-        ElasticSearchLogCollectConfig.LogApiConfig logApiConfig = new LogApiConfig();
+        OperationElasticSearchLogCollectConfig.LogApiConfig logApiConfig = new LogApiConfig();
         logApiConfig.setIndex("shenyu-access-logging");
         Assertions.assertEquals(logApiConfig.getIndex(), "shenyu-access-logging");
     }

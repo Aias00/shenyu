@@ -18,26 +18,34 @@
 package org.apache.shenyu.plugin.logging.operation.elasticsearch.handler;
 
 import org.apache.shenyu.common.enums.PluginEnum;
+import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.config.GenericApiConfig;
 import org.apache.shenyu.plugin.logging.common.handler.AbstractLogPluginDataHandler;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.ElasticSearchLogCollector;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationElasticSearchLogCollector;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.redis.RedisConfigProperties;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.redis.RedisConnectionFactory;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.redis.serializer.ShenyuRedisSerializationContext;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
+
+import java.util.Objects;
 
 /**
  * The type logging operation elasticsearch plugin data handler.
  */
-public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogPluginDataHandler<ElasticSearchLogCollectConfig.ElasticSearchLogConfig, GenericApiConfig> {
+public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogPluginDataHandler<OperationElasticSearchLogConfig, GenericApiConfig> {
 
     private static final ElasticSearchLogCollectClient ELASTICSEARCH_LOG_COLLECT_CLIENT = new ElasticSearchLogCollectClient();
-
+    
     /**
      * logCollector.
      */
     @Override
     protected LogCollector logCollector() {
-        return ElasticSearchLogCollector.getInstance();
+        return OperationElasticSearchLogCollector.getInstance();
     }
 
     /**
@@ -46,9 +54,30 @@ public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogP
      * @param globalLogConfig globalLogConfig
      */
     @Override
-    protected void doRefreshConfig(final ElasticSearchLogCollectConfig.ElasticSearchLogConfig globalLogConfig) {
-        ElasticSearchLogCollectConfig.INSTANCE.setElasticSearchLogConfig(globalLogConfig);
+    protected void doRefreshConfig(final OperationElasticSearchLogConfig globalLogConfig) {
+        OperationElasticSearchLogCollectConfig.INSTANCE.setOperationElasticSearchLogConfig(globalLogConfig);
         ELASTICSEARCH_LOG_COLLECT_CLIENT.initClient(globalLogConfig);
+        
+        RedisConfigProperties redisConfigProperties = new RedisConfigProperties();
+        redisConfigProperties.setUrl(globalLogConfig.getUrl());
+        redisConfigProperties.setPassword(globalLogConfig.getRedisPassword());
+        redisConfigProperties.setDatabase(globalLogConfig.getDatabase());
+        redisConfigProperties.setMode(globalLogConfig.getMode());
+        redisConfigProperties.setMaxIdle(globalLogConfig.getMaxIdle());
+        redisConfigProperties.setMaxActive(globalLogConfig.getMaxActive());
+        redisConfigProperties.setMaxWait(globalLogConfig.getMaxWait());
+        redisConfigProperties.setMinIdle(globalLogConfig.getMinIdle());
+        
+        if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis")) || Objects.isNull(
+                Singleton.INST.get(RedisConfigProperties.class, "OperationEsRedisConfig")) || !redisConfigProperties.equals(Singleton.INST.get(RedisConfigProperties.class))) {
+            final RedisConnectionFactory redisConnectionFactory = new RedisConnectionFactory(redisConfigProperties);
+            ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
+                    redisConnectionFactory.getLettuceConnectionFactory(),
+                    ShenyuRedisSerializationContext.stringSerializationContext());
+            Singleton.INST.single("OperationEsRedis", reactiveRedisTemplate);
+            Singleton.INST.single("OperationEsRedisConfig", redisConfigProperties);
+        }
+        
     }
 
     /**

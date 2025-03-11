@@ -42,20 +42,20 @@ public final class ElasticSearchLogCollectorTest {
 
     @Test
     public void testAbstractLogCollector() throws Exception {
-        ElasticSearchLogCollector.getInstance().start();
+        OperationElasticSearchLogCollector.getInstance().start();
         Field field1 = AbstractLogCollector.class.getDeclaredField("started");
         field1.setAccessible(true);
-        Assertions.assertEquals(field1.get(ElasticSearchLogCollector.getInstance()).toString(), "true");
-        ElasticSearchLogCollector.getInstance().collect(shenyuRequestLog);
-        ElasticSearchLogCollector.getInstance().close();
+        Assertions.assertEquals(field1.get(OperationElasticSearchLogCollector.getInstance()).toString(), "true");
+        OperationElasticSearchLogCollector.getInstance().collect(shenyuRequestLog);
+        OperationElasticSearchLogCollector.getInstance().close();
         Field field2 = AbstractLogCollector.class.getDeclaredField("started");
         field2.setAccessible(true);
-        Assertions.assertEquals(field2.get(ElasticSearchLogCollector.getInstance()).toString(), "false");
+        Assertions.assertEquals(field2.get(OperationElasticSearchLogCollector.getInstance()).toString(), "false");
     }
 
     @Test
     public void testGetLogConsumeClient() {
-        LogConsumeClient logConsumeClient = new ElasticSearchLogCollector().getLogConsumeClient();
+        LogConsumeClient logConsumeClient = new OperationElasticSearchLogCollector().getLogConsumeClient();
         Assertions.assertEquals(ElasticSearchLogCollectClient.class, logConsumeClient.getClass());
     }
 }

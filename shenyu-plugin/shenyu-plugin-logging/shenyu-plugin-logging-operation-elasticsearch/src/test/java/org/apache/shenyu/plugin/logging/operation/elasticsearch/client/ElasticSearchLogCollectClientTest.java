@@ -20,7 +20,8 @@ package org.apache.shenyu.plugin.logging.operation.elasticsearch.client;
 import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ public class ElasticSearchLogCollectClientTest {
 
     private final PluginData pluginData = new PluginData();
 
-    private ElasticSearchLogCollectConfig.ElasticSearchLogConfig elasticSearchLogConfig;
+    private OperationElasticSearchLogConfig elasticSearchLogConfig;
 
     private final List<ShenyuRequestLog> logs = new ArrayList<>();
 
@@ -49,7 +50,7 @@ public class ElasticSearchLogCollectClientTest {
         pluginData.setEnabled(true);
         pluginData.setConfig("{\"host\":\"localhost\", \"port\":\"9200\", \"userName\": \"shenyu\",\"password\": \"shenyu\", \"authCache\": \"true\"}");
         elasticSearchLogConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(),
-                ElasticSearchLogCollectConfig.ElasticSearchLogConfig.class);
+                OperationElasticSearchLogConfig.class);
         
         shenyuRequestLog.setClientIp("0.0.0.0");
         shenyuRequestLog.setPath("org/apache/shenyu/plugin/logging");
@@ -59,7 +60,7 @@ public class ElasticSearchLogCollectClientTest {
     @Test
     public void testConsume() {
         String msg = "";
-        ElasticSearchLogCollectConfig.INSTANCE.setElasticSearchLogConfig(elasticSearchLogConfig);
+        OperationElasticSearchLogCollectConfig.INSTANCE.setOperationElasticSearchLogConfig(elasticSearchLogConfig);
         elasticSearchLogCollectClient.initClient(elasticSearchLogConfig);
         try {
             elasticSearchLogCollectClient.consume(logs);
@@ -72,7 +73,7 @@ public class ElasticSearchLogCollectClientTest {
 
     @Test
     public void testCreateIndex() {
-        ElasticSearchLogCollectConfig.INSTANCE.setElasticSearchLogConfig(elasticSearchLogConfig);
+        OperationElasticSearchLogCollectConfig.INSTANCE.setOperationElasticSearchLogConfig(elasticSearchLogConfig);
         elasticSearchLogCollectClient.initClient(elasticSearchLogConfig);
         elasticSearchLogCollectClient.createIndex("test");
     }

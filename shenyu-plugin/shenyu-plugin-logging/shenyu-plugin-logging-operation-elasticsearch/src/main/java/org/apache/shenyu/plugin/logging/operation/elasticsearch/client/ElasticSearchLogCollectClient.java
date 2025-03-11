@@ -33,7 +33,7 @@ import org.apache.shenyu.common.utils.LogUtils;
 import org.apache.shenyu.plugin.logging.common.client.AbstractLogConsumeClient;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
 import org.slf4j.Logger;
@@ -50,7 +50,7 @@ import java.util.Objects;
 /**
  * queue-based logging collector.
  */
-public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<ElasticSearchLogCollectConfig.ElasticSearchLogConfig, ShenyuRequestLog> {
+public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<OperationElasticSearchLogConfig, ShenyuRequestLog> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ElasticSearchLogCollectClient.class);
 
@@ -105,7 +105,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
      * @param config elasticsearch client config
      */
     @Override
-    public void initClient0(@NonNull final ElasticSearchLogCollectConfig.ElasticSearchLogConfig config) {
+    public void initClient0(@NonNull final OperationElasticSearchLogConfig config) {
         RestClientBuilder builder = RestClient
                 .builder(new HttpHost(config.getHost(), Integer.parseInt(config.getPort())));
 
@@ -122,6 +122,9 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
             });
         }
 
+        builder.setRequestConfigCallback(requestConfigBuilder -> 
+            requestConfigBuilder.setConnectTimeout(5000)
+                .setSocketTimeout(60000));
         restClient = builder.build();
         transport = new RestClientTransport(restClient, new JacksonJsonpMapper());
         client = new ElasticsearchClient(transport);

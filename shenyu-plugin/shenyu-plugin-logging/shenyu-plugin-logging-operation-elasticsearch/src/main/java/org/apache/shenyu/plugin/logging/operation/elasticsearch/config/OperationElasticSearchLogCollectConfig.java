@@ -27,34 +27,34 @@ import java.util.Optional;
  * Host and port must be included, and others are optional.
  * We should operate the configuration through admin instead of the configuration file.
  */
-public class ElasticSearchLogCollectConfig {
+public class OperationElasticSearchLogCollectConfig {
 
-    public static final ElasticSearchLogCollectConfig INSTANCE = new ElasticSearchLogCollectConfig();
+    public static final OperationElasticSearchLogCollectConfig INSTANCE = new OperationElasticSearchLogCollectConfig();
 
-    private ElasticSearchLogConfig elasticSearchLogConfig;
+    private OperationElasticSearchLogConfig operationElasticSearchLogConfig;
 
     /**
      * get elastic search log config.
      *
      * @return log config
      */
-    public ElasticSearchLogConfig getElasticSearchLogConfig() {
-        return Optional.ofNullable(elasticSearchLogConfig).orElse(new ElasticSearchLogConfig());
+    public OperationElasticSearchLogConfig getOperationElasticSearchLogConfig() {
+        return Optional.ofNullable(operationElasticSearchLogConfig).orElse(new OperationElasticSearchLogConfig());
     }
 
     /**
      * set elastic search log config.
      *
-     * @param elasticSearchLogConfig log config.
+     * @param operationElasticSearchLogConfig log config.
      */
-    public void setElasticSearchLogConfig(final ElasticSearchLogConfig elasticSearchLogConfig) {
-        this.elasticSearchLogConfig = elasticSearchLogConfig;
+    public void setOperationElasticSearchLogConfig(final OperationElasticSearchLogConfig operationElasticSearchLogConfig) {
+        this.operationElasticSearchLogConfig = operationElasticSearchLogConfig;
     }
 
     /**
      * elastic search log config.
      */
-    public static class ElasticSearchLogConfig extends GenericGlobalConfig {
+    public static class OperationElasticSearchLogConfig extends GenericGlobalConfig {
 
         private String host;
 
@@ -69,6 +69,24 @@ public class ElasticSearchLogCollectConfig {
         private String compressAlg;
 
         private String indexName;
+        
+        private Integer database;
+        
+        private String master;
+        
+        private String mode;
+        
+        private String url;
+        
+        private String redisPassword;
+        
+        private Integer maxIdle;
+        
+        private Integer minIdle;
+        
+        private Integer maxActive;
+        
+        private Integer maxWait;
 
         /**
          * getIndexName.
@@ -190,7 +208,79 @@ public class ElasticSearchLogCollectConfig {
         public void setAuthCache(final Boolean authCache) {
             this.authCache = authCache;
         }
-
+        
+        public Integer getDatabase() {
+            return database;
+        }
+        
+        public void setDatabase(final Integer database) {
+            this.database = database;
+        }
+        
+        public String getMaster() {
+            return master;
+        }
+        
+        public void setMaster(final String master) {
+            this.master = master;
+        }
+        
+        public String getMode() {
+            return mode;
+        }
+        
+        public void setMode(final String mode) {
+            this.mode = mode;
+        }
+        
+        public String getUrl() {
+            return url;
+        }
+        
+        public void setUrl(final String url) {
+            this.url = url;
+        }
+        
+        public String getRedisPassword() {
+            return redisPassword;
+        }
+        
+        public void setRedisPassword(final String redisPassword) {
+            this.redisPassword = redisPassword;
+        }
+        
+        public Integer getMaxIdle() {
+            return maxIdle;
+        }
+        
+        public void setMaxIdle(final Integer maxIdle) {
+            this.maxIdle = maxIdle;
+        }
+        
+        public Integer getMinIdle() {
+            return minIdle;
+        }
+        
+        public void setMinIdle(final Integer minIdle) {
+            this.minIdle = minIdle;
+        }
+        
+        public Integer getMaxActive() {
+            return maxActive;
+        }
+        
+        public void setMaxActive(final Integer maxActive) {
+            this.maxActive = maxActive;
+        }
+        
+        public Integer getMaxWait() {
+            return maxWait;
+        }
+        
+        public void setMaxWait(final Integer maxWait) {
+            this.maxWait = maxWait;
+        }
+        
         @Override
         public boolean equals(final Object o) {
             if (this == o) {
@@ -201,7 +291,7 @@ public class ElasticSearchLogCollectConfig {
                 return Boolean.FALSE;
             }
 
-            ElasticSearchLogConfig that = (ElasticSearchLogConfig) o;
+            OperationElasticSearchLogConfig that = (OperationElasticSearchLogConfig) o;
             return Objects.equals(getHost(), that.getHost())
                     && Objects.equals(getCompressAlg(), that.getCompressAlg())
                     && Objects.equals(getPort(), that.getPort())
@@ -209,12 +299,27 @@ public class ElasticSearchLogCollectConfig {
                     && Objects.equals(getBufferQueueSize(), that.getBufferQueueSize())
                     && Objects.equals(getMaxRequestBody(), that.getMaxRequestBody())
                     && Objects.equals(getMaxResponseBody(), that.getMaxResponseBody())
-                    && Objects.equals(getIndexName(), that.getIndexName());
+                    && Objects.equals(getIndexName(), that.getIndexName())
+                    && Objects.equals(getUsername(), that.getUsername())
+                    && Objects.equals(getPassword(), that.getPassword())
+                    && Objects.equals(getAuthCache(), that.getAuthCache())
+                    && Objects.equals(getDatabase(), that.getDatabase())
+                    && Objects.equals(getMaster(), that.getMaster())
+                    && Objects.equals(getMode(), that.getMode())
+                    && Objects.equals(getUrl(), that.getUrl())
+                    && Objects.equals(getRedisPassword(), that.getRedisPassword())
+                    && Objects.equals(getMaxIdle(), that.getMaxIdle())
+                    && Objects.equals(getMinIdle(), that.getMinIdle())
+                    && Objects.equals(getMaxActive(), that.getMaxActive())
+                    && Objects.equals(getMaxWait(), that.getMaxWait());
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(host, compressAlg, port);
+            return Objects.hash(host, compressAlg, port, getSampleRate(), 
+                    getBufferQueueSize(), getMaxRequestBody(), getMaxResponseBody(), 
+                    indexName, username, password, authCache, database, master, mode, 
+                    url, redisPassword, maxIdle, minIdle, maxActive, maxWait);
         }
     }
 
