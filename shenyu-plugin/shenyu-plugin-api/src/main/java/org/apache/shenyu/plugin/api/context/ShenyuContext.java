@@ -225,4 +225,29 @@ public class ShenyuContext implements Serializable {
     public void setStartDateTime(final LocalDateTime startDateTime) {
         this.startDateTime = startDateTime;
     }
+
+    public String getSign() {
+        return sign;
+    }
+
+    public void setSign(final String sign) {
+        this.sign = sign;
+    }
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(final String timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public String getAppKey() {
+        return appKey;
+    }
+
+    public void setAppKey(final String appKey) {
+        this.appKey = appKey;
+    }
+
 }

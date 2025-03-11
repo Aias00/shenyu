@@ -73,6 +73,10 @@ public enum PluginEnum {
     CUSTOM_FREQUENCY_LIMITER(22, 0, "customFrequencyLimiter"),
 
     /**
+     * customEncrypt plugin enum.
+     */
+    CUSTOM_ENCRYPT(24, 0, "customEncrypt"),
+    /**
      * Jwt plugin enum.
      */
     JWT(30, 0, "jwt"),
@@ -271,7 +275,12 @@ public enum PluginEnum {
      * Cryptor response plugin enum.
      */
     CRYPTOR_RESPONSE(410, 0, "cryptorResponse"),
-    
+
+    /**
+     * customResponseEncrypt plugin enum.
+     */
+    CUSTOM_RESPONSE_ENCRYPT(416, 0, "customResponseEncrypt"),
+
     /**
      * Response plugin enum.
      */
