@@ -184,6 +184,18 @@ Accept: application/json
 Content-Type: application/json
 
 ### shengyu getway proxy request
+GET http://localhost:9195/http/test/token-info
+Cookie: dgcc_authorization=eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJqd3QiLCJpYXQiOjE3NDE2NzM0NzEsInN1YiI6Indhbmd3ZWkifQ.DqmWbUoy5L9fc6ZZ4vhNugENaiYxN5LwXH9fasR_LHc
+Accept: application/json
+Content-Type: application/json
+
+### shengyu getway proxy request
+GET http://localhost:9195/http/test/license
+Cookie: dgcc_authorization=eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJqd3QiLCJpYXQiOjE3NDE2NzM0NzEsInN1YiI6Indhbmd3ZWkifQ.DqmWbUoy5L9fc6ZZ4vhNugENaiYxN5LwXH9fasR_LHc;
+Accept: application/json
+Content-Type: application/json
+
+### shengyu getway proxy request
 POST http://localhost:9195/http/request/parameter?parameter_key1=shenyu_request_plugin
 Accept: application/json
 Content-Type: application/json

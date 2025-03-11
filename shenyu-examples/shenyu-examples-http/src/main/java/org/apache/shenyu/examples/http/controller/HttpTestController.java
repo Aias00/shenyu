@@ -488,4 +488,28 @@ public class HttpTestController {
         resultBean.setData(param);
         return resultBean;
     }
+
+    /**
+     * token-info plugin.
+     * @return
+     */
+    @GetMapping("/token-info")
+    public ResultBean tokenInfo(@CookieValue("dgcc_authorization") final String cookie) {
+        ResultBean resultBean = new ResultBean();
+        resultBean.setCode(200);
+        resultBean.setData("token-info："+cookie);
+        return resultBean;
+    }
+
+    /**
+     * license plugin.
+     * @return
+     */
+    @GetMapping("/license")
+    public ResultBean license(@CookieValue("dgcc_authorization") final String cookie) {
+        ResultBean resultBean = new ResultBean();
+        resultBean.setCode(200);
+        resultBean.setData("token-info："+cookie);
+        return resultBean;
+    }
 }
