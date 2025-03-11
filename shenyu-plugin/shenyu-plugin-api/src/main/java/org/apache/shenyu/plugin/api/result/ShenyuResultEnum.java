@@ -41,6 +41,11 @@ public enum ShenyuResultEnum {
      * Authorization is incorrect.
      */
     ERROR_TOKEN(401, "Illegal authorization"),
+
+    /**
+     * License is incorrect.
+     */
+    LICENSE_EXPIRATION(9401, "license expiration"),
     
     /**
      * Payload too large shenyu result enum.

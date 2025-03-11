@@ -74,5 +74,7 @@
         <module>shenyu-spring-boot-starter-plugin-transform</module>
         <module>shenyu-spring-boot-starter-plugin-logging-huawei-lts</module>
         <module>shenyu-spring-boot-starter-plugin-basic-auth</module>
+        <module>shenyu-spring-boot-starter-plugin-license</module>
+        <module>shenyu-spring-boot-starter-plugin-token-info</module>
     </modules>
 </project>

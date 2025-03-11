@@ -28,10 +28,13 @@
 
     <modules>
         <module>shenyu-plugin-api</module>
+        <module>shenyu-plugin-api-custom</module>
         <module>shenyu-plugin-wasm-api</module>
         <module>shenyu-plugin-base</module>
         <module>shenyu-plugin-wasm-base</module>
         <module>shenyu-plugin-httpclient</module>
+        <module>shenyu-plugin-license</module>
+        <module>shenyu-plugin-token-info</module>
         <module>shenyu-plugin-rewrite</module>
         <module>shenyu-plugin-waf</module>
         <module>shenyu-plugin-global</module>
