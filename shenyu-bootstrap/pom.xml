@@ -56,6 +56,22 @@
         </dependency>
         <!--shenyu param mapping end-->
 
+        <!--shenyu  token-info plugin start -->
+        <dependency>
+            <groupId>org.apache.shenyu</groupId>
+            <artifactId>shenyu-spring-boot-starter-plugin-token-info</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!--shenyu token-info plugin end-->
+
+        <!--shenyu  license plugin start -->
+        <dependency>
+            <groupId>org.apache.shenyu</groupId>
+            <artifactId>shenyu-spring-boot-starter-plugin-license</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!--shenyu license plugin end-->
+
         <!-- shenyu waf plugin starter-->
         <dependency>
             <groupId>org.apache.shenyu</groupId>
