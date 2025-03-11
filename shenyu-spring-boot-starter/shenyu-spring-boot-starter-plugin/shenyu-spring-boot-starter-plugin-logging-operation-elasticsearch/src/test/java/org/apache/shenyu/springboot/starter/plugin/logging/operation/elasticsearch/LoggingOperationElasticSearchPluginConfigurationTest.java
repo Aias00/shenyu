@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.springboot.starter.plugin.logging.elasticsearch;
+package org.apache.shenyu.springboot.starter.plugin.logging.operation.elasticsearch;
 
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.plugin.api.ShenyuPlugin;
@@ -35,15 +35,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 @Configuration
 @EnableConfigurationProperties
-public class LoggingElasticSearchPluginConfigurationTest {
+public class LoggingOperationElasticSearchPluginConfigurationTest {
 
     private ApplicationContextRunner applicationContextRunner;
 
     @BeforeEach
     public void before() {
         applicationContextRunner = new ApplicationContextRunner()
-                .withConfiguration(AutoConfigurations.of(LoggingElasticSearchPluginConfiguration.class))
-                .withBean(LoggingElasticSearchPluginConfigurationTest.class);
+                .withConfiguration(AutoConfigurations.of(LoggingOperationElasticSearchPluginConfiguration.class))
+                .withBean(LoggingOperationElasticSearchPluginConfigurationTest.class);
     }
 
     @Test
@@ -54,11 +54,11 @@ public class LoggingElasticSearchPluginConfigurationTest {
                         "shenyu.logging.elasticsearch.enabled=true"
                 )
                 .run(context -> {
-                    PluginDataHandler pluginDataHandler = context.getBean("loggingElasticSearchPluginDataHandler", PluginDataHandler.class);
+                    PluginDataHandler pluginDataHandler = context.getBean("loggingOperationElasticSearchPluginDataHandler", PluginDataHandler.class);
                     assertNotNull(pluginDataHandler);
-                    ShenyuPlugin plugin = context.getBean("loggingElasticSearchPlugin", ShenyuPlugin.class);
+                    ShenyuPlugin plugin = context.getBean("loggingOperationElasticSearchPlugin", ShenyuPlugin.class);
                     assertNotNull(plugin);
-                    assertThat(plugin.named()).isEqualTo(PluginEnum.LOGGING_ELASTIC_SEARCH.getName());
+                    assertThat(plugin.named()).isEqualTo(PluginEnum.LOGGING_OPERATION_ELASTIC_SEARCH.getName());
                 });
     }
 }

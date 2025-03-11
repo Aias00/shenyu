@@ -15,13 +15,12 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.plugin.logging.elasticsearch.collector;
+package org.apache.shenyu.plugin.logging.operation.elasticsearch.collector;
 
 import org.apache.shenyu.plugin.logging.common.client.LogConsumeClient;
 import org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollector;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.ElasticSearchLogCollector;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

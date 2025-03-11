@@ -15,4 +15,4 @@
 # limitations under the License.
 #
 
-org.apache.shenyu.springboot.starter.plugin.logging.elasticsearch.LoggingElasticSearchPluginConfiguration
+org.apache.shenyu.springboot.starter.plugin.logging.operation.elasticsearch.LoggingOperationElasticSearchPluginConfiguration

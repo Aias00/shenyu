@@ -15,13 +15,12 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.plugin.logging.elasticsearch.handler;
+package org.apache.shenyu.plugin.logging.operation.elasticsearch.handler;
 
 import org.apache.shenyu.common.dto.ConditionData;
 import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -95,7 +94,7 @@ public final class LoggingElasticSearchPluginDataHandlerTest {
 
     @Test
     public void testPluginNamed() {
-        Assertions.assertEquals(loggingElasticSearchPluginDataHandler.pluginNamed(), "loggingElasticSearch");
+        Assertions.assertEquals(loggingElasticSearchPluginDataHandler.pluginNamed(), "loggingOperationElasticSearch");
     }
 
     @Test

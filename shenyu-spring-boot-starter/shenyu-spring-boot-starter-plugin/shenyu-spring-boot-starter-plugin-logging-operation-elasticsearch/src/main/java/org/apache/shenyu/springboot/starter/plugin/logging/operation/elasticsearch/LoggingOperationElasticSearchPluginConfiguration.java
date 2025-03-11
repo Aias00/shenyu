@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.springboot.starter.plugin.logging.elasticsearch;
+package org.apache.shenyu.springboot.starter.plugin.logging.operation.elasticsearch;
 
 import org.apache.shenyu.plugin.api.ShenyuPlugin;
 import org.apache.shenyu.plugin.base.handler.PluginDataHandler;
@@ -30,14 +30,14 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ConditionalOnProperty(value = {"shenyu.plugins.logging-elasticsearch.enabled"}, havingValue = "true", matchIfMissing = true)
-public class LoggingElasticSearchPluginConfiguration {
+public class LoggingOperationElasticSearchPluginConfiguration {
 
     /**
      * logging elasticsearch plugin data handler.
      * @return logging elasticsearch PluginDataHandler
      */
     @Bean
-    public PluginDataHandler loggingElasticSearchPluginDataHandler() {
+    public PluginDataHandler loggingOperationElasticSearchPluginDataHandler() {
         return new LoggingOperationElasticSearchPluginDataHandler();
     }
 

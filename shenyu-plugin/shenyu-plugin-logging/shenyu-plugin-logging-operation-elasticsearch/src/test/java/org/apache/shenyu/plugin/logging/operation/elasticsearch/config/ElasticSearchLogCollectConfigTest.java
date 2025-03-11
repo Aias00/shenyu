@@ -15,9 +15,8 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.plugin.logging.elasticsearch.config;
+package org.apache.shenyu.plugin.logging.operation.elasticsearch.config;
 
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig.LogApiConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

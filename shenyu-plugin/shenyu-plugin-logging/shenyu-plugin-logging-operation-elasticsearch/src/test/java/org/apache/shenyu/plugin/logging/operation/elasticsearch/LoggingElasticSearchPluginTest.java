@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-package org.apache.shenyu.plugin.logging.elasticsearch;
+package org.apache.shenyu.plugin.logging.operation.elasticsearch;
 
 import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.dto.RuleData;
@@ -26,7 +26,6 @@ import org.apache.shenyu.plugin.api.ShenyuPluginChain;
 import org.apache.shenyu.plugin.api.context.ShenyuContext;
 import org.apache.shenyu.plugin.api.utils.SpringBeanUtils;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.LoggingOperationElasticSearchPlugin;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -99,11 +98,11 @@ public final class LoggingElasticSearchPluginTest {
 
     @Test
     public void testGetOrder() {
-        Assertions.assertEquals(loggingElasticSearchPlugin.getOrder(), PluginEnum.LOGGING_ELASTIC_SEARCH.getCode());
+        Assertions.assertEquals(loggingElasticSearchPlugin.getOrder(), PluginEnum.LOGGING_OPERATION_ELASTIC_SEARCH.getCode());
     }
 
     @Test
     public void testNamed() {
-        Assertions.assertEquals(loggingElasticSearchPlugin.named(), PluginEnum.LOGGING_ELASTIC_SEARCH.getName());
+        Assertions.assertEquals(loggingElasticSearchPlugin.named(), PluginEnum.LOGGING_OPERATION_ELASTIC_SEARCH.getName());
     }
 }
