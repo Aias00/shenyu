@@ -33,6 +33,7 @@ import org.apache.shenyu.common.utils.LogUtils;
 import org.apache.shenyu.plugin.logging.common.client.AbstractLogConsumeClient;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.OperationLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
@@ -50,7 +51,7 @@ import java.util.Objects;
 /**
  * queue-based logging collector.
  */
-public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<OperationElasticSearchLogConfig, ShenyuRequestLog> {
+public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<OperationElasticSearchLogConfig, OperationLog> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ElasticSearchLogCollectClient.class);
 
@@ -140,7 +141,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
      * @param logs logs
      */
     @Override
-    public void consume0(@NonNull final List<ShenyuRequestLog> logs) {
+    public void consume0(@NonNull final List<OperationLog> logs) {
         String actualIndex = getActualIndexName();
         // Ensure the current day's index exists
         if (!existsIndex(actualIndex)) {

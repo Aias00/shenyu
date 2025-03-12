@@ -17,12 +17,22 @@
 
 package org.apache.shenyu.admin.controller;
 
+import com.google.common.collect.Lists;
 import jakarta.annotation.Resource;
 
+import org.apache.shenyu.admin.model.dto.RuleConditionDTO;
+import org.apache.shenyu.admin.model.dto.RuleDTO;
+import org.apache.shenyu.admin.model.entity.RuleDO;
+import org.apache.shenyu.admin.model.entity.SelectorDO;
 import org.apache.shenyu.admin.model.vo.NamespaceVO;
 import org.apache.shenyu.admin.register.ShenyuClientServerRegisterPublisher;
 import org.apache.shenyu.admin.service.NamespaceService;
+import org.apache.shenyu.admin.service.RuleService;
+import org.apache.shenyu.admin.service.SelectorService;
 import org.apache.shenyu.admin.utils.ShenyuResultMessage;
+import org.apache.shenyu.common.enums.MatchModeEnum;
+import org.apache.shenyu.common.enums.OperatorEnum;
+import org.apache.shenyu.common.enums.ParamTypeEnum;
 import org.apache.shenyu.register.common.dto.ApiDocRegisterDTO;
 import org.apache.shenyu.register.common.dto.DiscoveryConfigRegisterDTO;
 import org.apache.shenyu.register.common.dto.MetaDataRegisterDTO;
@@ -33,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Collections;
 import java.util.Objects;
 
 /**
@@ -47,6 +58,18 @@ public class ShenyuClientHttpRegistryController {
 
     @Resource
     private NamespaceService namespaceService;
+
+    /**
+     * The Selector service.
+     */
+    @Resource
+    private SelectorService selectorService;
+
+    /**
+     * The Rule service.
+     */
+    @Resource
+    private RuleService ruleService;
 
     /**
      * Register metadata string.
@@ -117,10 +140,73 @@ public class ShenyuClientHttpRegistryController {
         return ShenyuResultMessage.SUCCESS;
     }
 
+    /**
+     * remove rule.
+     *
+     * @param metaDataRegisterDTO the meta data register dto
+     * @return the string
+     */
+    @PostMapping("/remove-rule")
+    @ResponseBody
+    public String removeDivideRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
+        SelectorDO selectorDO = selectorService.findByNameAndPluginNameAndNamespaceId(metaDataRegisterDTO.getContextPath(), metaDataRegisterDTO.getPluginNames().get(0),metaDataRegisterDTO.getNamespaceId());
+        if (null != selectorDO) {
+            RuleDO ruleDO = ruleService.findBySelectorIdAndName(selectorDO.getId(), metaDataRegisterDTO.getRuleName());
+            if (null != ruleDO) {
+                ruleService.deleteByIdsAndNamespaceId(Lists.newArrayList(ruleDO.getId()),metaDataRegisterDTO.getNamespaceId());
+            }
+        }
+        return ShenyuResultMessage.SUCCESS;
+    }
+
+    /**
+     * Register rule.
+     *
+     * @param metaDataRegisterDTO the meta data register dto
+     * @return the string
+     */
+    @PostMapping("/register-rule")
+    @ResponseBody
+    public String registerRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
+        String selectorId = selectorService.registerDefault(metaDataRegisterDTO, metaDataRegisterDTO.getPluginNames().get(0),metaDataRegisterDTO.getRpcExt());
+        RuleDTO ruleDTO = buildRpcDefaultRuleDTO(selectorId,metaDataRegisterDTO,metaDataRegisterDTO.getRpcExt());
+        ruleService.registerDefault(ruleDTO);
+        return ShenyuResultMessage.SUCCESS;
+    }
+
     public void checkClientNamespaceExist(final String namespaceId) {
         NamespaceVO namespaceVO = namespaceService.findByNamespaceId(namespaceId);
         if (Objects.isNull(namespaceVO)) {
             throw new IllegalArgumentException("namespaceId is not exist");
         }
+    }
+
+    private RuleDTO buildRpcDefaultRuleDTO(final String selectorId, final MetaDataRegisterDTO metaDataDTO, final String ruleHandler) {
+        return buildRuleDTO(selectorId, ruleHandler, metaDataDTO, metaDataDTO.getPath());
+    }
+
+    private RuleDTO buildRuleDTO(final String selectorId, final String ruleHandler, final MetaDataRegisterDTO metaDataDTO, final String path) {
+        RuleDTO ruleDTO = RuleDTO.builder()
+                .selectorId(selectorId)
+                .name(metaDataDTO.getRuleName())
+                .namespaceId(metaDataDTO.getNamespaceId())
+                .matchMode(MatchModeEnum.AND.getCode())
+                .enabled(Boolean.TRUE)
+                .loged(Boolean.TRUE)
+                .sort(1)
+                .handle(ruleHandler)
+                .build();
+        RuleConditionDTO ruleConditionDTO = RuleConditionDTO.builder()
+                .paramType(ParamTypeEnum.URI.getName())
+                .paramName("/")
+                .paramValue(path)
+                .build();
+        if (path.indexOf("*") > 1) {
+            ruleConditionDTO.setOperator(OperatorEnum.MATCH.getAlias());
+        } else {
+            ruleConditionDTO.setOperator(OperatorEnum.EQ.getAlias());
+        }
+        ruleDTO.setRuleConditions(Collections.singletonList(ruleConditionDTO));
+        return ruleDTO;
     }
 }

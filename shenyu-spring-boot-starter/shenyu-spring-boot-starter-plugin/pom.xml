@@ -78,5 +78,7 @@
         <module>shenyu-spring-boot-starter-plugin-license</module>
         <module>shenyu-spring-boot-starter-plugin-token-info</module>
         <module>shenyu-spring-boot-starter-plugin-custom-sign</module>
+        <module>shenyu-spring-boot-starter-plugin-encrypt</module>
+        <module>shenyu-spring-boot-starter-plugin-frequencylimiter</module>
     </modules>
 </project>

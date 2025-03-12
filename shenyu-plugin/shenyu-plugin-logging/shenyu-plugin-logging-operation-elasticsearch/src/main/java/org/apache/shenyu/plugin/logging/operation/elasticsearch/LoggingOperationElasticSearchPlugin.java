@@ -25,19 +25,15 @@ import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
-import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.base.utils.HostAddressUtils;
 import org.apache.shenyu.plugin.base.utils.PathMatchUtils;
 import org.apache.shenyu.plugin.logging.common.AbstractLoggingPlugin;
 import org.apache.shenyu.plugin.logging.common.body.LoggingServerHttpRequest;
-import org.apache.shenyu.plugin.logging.common.body.LoggingServerHttpResponse;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
-import org.apache.shenyu.plugin.logging.common.entity.CommonLoggingRuleHandle;
-import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
-import org.apache.shenyu.plugin.logging.common.handler.AbstractLogPluginDataHandler;
 import org.apache.shenyu.plugin.logging.common.utils.LogCollectUtils;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationElasticSearchLogCollector;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationEsServerHttpResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
@@ -53,12 +49,12 @@ import java.util.Objects;
 /**
  * Integrated elasticsearch collect log.
  */
-public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<ShenyuRequestLog> {
+public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<OperationLog> {
     
     private static final Logger LOG = LoggerFactory.getLogger(LoggingOperationElasticSearchPlugin.class);
     
     @Override
-    protected LogCollector<ShenyuRequestLog> logCollector() {
+    protected LogCollector<OperationLog> logCollector() {
         return OperationElasticSearchLogCollector.getInstance();
     }
     
@@ -82,18 +78,19 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<S
      * @return base ShenyuRequestLog
      */
     @Override
-    protected ShenyuRequestLog doLogExecute(final ServerWebExchange exchange, final SelectorData selector, final RuleData rule) {
-        return new ShenyuRequestLog();
+    protected OperationLog doLogExecute(final ServerWebExchange exchange, final SelectorData selector, final RuleData rule) {
+        return new OperationLog();
     }
     
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
-        CommonLoggingRuleHandle commonLoggingRuleHandle = AbstractLogPluginDataHandler.CACHED_HANDLE.get().obtainHandle(CacheKeyUtils.INST.getKey(rule));
         
         ServerHttpRequest request = exchange.getRequest();
         // Get the current request method and URI
         String requestMethod = request.getMethod().name();
         String requestUri = request.getURI().getRawPath();
+        String userId = request.getHeaders().getFirst("userId");
+        String userName = request.getHeaders().getFirst("userName");
         LOG.info("request method: {}, request uri: {}", requestMethod, requestUri);
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
@@ -105,7 +102,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<S
                 LOG.info("Redis value does not exist, skipping logging");
                 return chain.execute(exchange);
             }
-
+            
             // Convert Redis value to List<Map>
             ObjectMapper objectMapper = new ObjectMapper();
             List<Map<String, Object>> functionList;
@@ -116,22 +113,21 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<S
                 LOG.error("Failed to parse Redis value to List<Map>", e);
                 return chain.execute(exchange);
             }
-
+            
             // Check if any map contains matching method and URI
-            boolean shouldLog = functionList.stream()
-                    .anyMatch(map -> {
-                        String configMethod = String.valueOf(map.get("method"));
-                        String configUri = String.valueOf(map.get("url"));
-                        return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
-                    });
-
-            if (!shouldLog) {
+            Map<String, Object> matchedConfig = functionList.stream().filter(map -> {
+                String configMethod = String.valueOf(map.get("method"));
+                String configUri = String.valueOf(map.get("url"));
+                return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
+            }).findFirst().orElse(null);
+            
+            if (matchedConfig == null) {
                 LOG.info("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
                 return chain.execute(exchange);
             }
-
+            
             // Redis key exists, continue with logging logic
-            ShenyuRequestLog requestInfo = new ShenyuRequestLog();
+            OperationLog requestInfo = new OperationLog();
             requestInfo.setRequestUri(request.getURI().toString());
             requestInfo.setMethod(request.getMethod().name());
             requestInfo.setRequestMethod(request.getMethod().name());
@@ -144,14 +140,19 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<S
             requestInfo.setSelectorId(selector.getId());
             requestInfo.setRuleId(rule.getId());
             requestInfo.setNamespaceId(rule.getNamespaceId());
-            LoggingServerHttpRequest<ShenyuRequestLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
-            LoggingServerHttpResponse<ShenyuRequestLog> loggingServerHttpResponse = 
-                    new LoggingServerHttpResponse<>(exchange.getResponse(), 
-                            requestInfo, 
-                            this.logCollector(), 
-                            false,
-                            null,
-                            null);
+            
+            requestInfo.setModuleCode(String.valueOf(matchedConfig.get("moduleCode")));
+            requestInfo.setModuleName(String.valueOf(matchedConfig.get("moduleName")));
+            requestInfo.setTitle(String.valueOf(matchedConfig.get("title")));
+            requestInfo.setOpType(String.valueOf(matchedConfig.get("opType")));
+            requestInfo.setOpContent(String.valueOf(matchedConfig.get("opContent")));
+            requestInfo.setUri(String.valueOf(matchedConfig.get("url")));
+            requestInfo.setMenuCode(String.valueOf(matchedConfig.get("menuCode")));
+            requestInfo.setUserId(userId);
+            requestInfo.setUserName(userName);
+            
+            LoggingServerHttpRequest<OperationLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
+            OperationEsServerHttpResponse<OperationLog> loggingServerHttpResponse = new OperationEsServerHttpResponse<>(exchange.getResponse(), requestInfo, this.logCollector());
             ServerWebExchange webExchange = exchange.mutate().request(loggingServerHttpRequest).response(loggingServerHttpResponse).build();
             loggingServerHttpResponse.setExchange(webExchange);
             try {
