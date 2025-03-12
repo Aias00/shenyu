@@ -21,6 +21,7 @@ import org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollector;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.desensitize.api.matcher.KeyWordMatch;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.OperationLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandler;
@@ -29,16 +30,16 @@ import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.Operation
 /**
  * elastic search log collector，depend a LogConsumeClient for consume logs.
  */
-public class OperationElasticSearchLogCollector extends AbstractLogCollector<ElasticSearchLogCollectClient, ShenyuRequestLog, OperationElasticSearchLogConfig> {
+public class OperationElasticSearchLogCollector extends AbstractLogCollector<ElasticSearchLogCollectClient, OperationLog, OperationElasticSearchLogConfig> {
 
-    private static final LogCollector<ShenyuRequestLog> INSTANCE = new OperationElasticSearchLogCollector();
+    private static final LogCollector<OperationLog> INSTANCE = new OperationElasticSearchLogCollector();
 
     /**
      * get LogCollector instance.
      *
      * @return LogCollector instance
      */
-    public static LogCollector<ShenyuRequestLog> getInstance() {
+    public static LogCollector<OperationLog> getInstance() {
         return INSTANCE;
     }
 
@@ -60,6 +61,6 @@ public class OperationElasticSearchLogCollector extends AbstractLogCollector<Ela
      * @param desensitizeAlg data desensitize algorithm
      */
     @Override
-    protected void desensitizeLog(final ShenyuRequestLog log, final KeyWordMatch keyWordMatch, final String desensitizeAlg) {
+    protected void desensitizeLog(final OperationLog log, final KeyWordMatch keyWordMatch, final String desensitizeAlg) {
     }
 }
