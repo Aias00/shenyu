@@ -22,16 +22,16 @@ import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.desensitize.api.matcher.KeyWordMatch;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandler;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.ElasticSearchLogCollectConfig.ElasticSearchLogConfig;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 
 /**
  * elastic search log collector，depend a LogConsumeClient for consume logs.
  */
-public class ElasticSearchLogCollector extends AbstractLogCollector<ElasticSearchLogCollectClient, ShenyuRequestLog, ElasticSearchLogConfig> {
+public class OperationElasticSearchLogCollector extends AbstractLogCollector<ElasticSearchLogCollectClient, ShenyuRequestLog, OperationElasticSearchLogConfig> {
 
-    private static final LogCollector<ShenyuRequestLog> INSTANCE = new ElasticSearchLogCollector();
+    private static final LogCollector<ShenyuRequestLog> INSTANCE = new OperationElasticSearchLogCollector();
 
     /**
      * get LogCollector instance.
@@ -48,8 +48,8 @@ public class ElasticSearchLogCollector extends AbstractLogCollector<ElasticSearc
     }
 
     @Override
-    protected ElasticSearchLogConfig getLogCollectConfig() {
-        return ElasticSearchLogCollectConfig.INSTANCE.getElasticSearchLogConfig();
+    protected OperationElasticSearchLogConfig getLogCollectConfig() {
+        return OperationElasticSearchLogCollectConfig.INSTANCE.getOperationElasticSearchLogConfig();
     }
 
     /**

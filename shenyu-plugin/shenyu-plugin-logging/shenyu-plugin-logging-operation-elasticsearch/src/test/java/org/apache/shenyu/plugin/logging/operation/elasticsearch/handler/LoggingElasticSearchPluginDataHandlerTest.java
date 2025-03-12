@@ -59,7 +59,7 @@ public final class LoggingElasticSearchPluginDataHandlerTest {
         selectorData.setConditionList(list);
         pluginData.setEnabled(true);
         pluginData.setId(UUID.randomUUID().toString().replace("-", ""));
-        pluginData.setConfig("{\"host\":\"localhost\", \"port\":\"9200\"}");
+        pluginData.setConfig("{\"host\":\"localhost\", \"port\":\"9200\",\"url\":\"localhost:6379\", \"maxIdle\":10, \"minIdle\":10, \"maxActive\":10, \"database\":0}");
     }
 
     @Test
@@ -94,7 +94,7 @@ public final class LoggingElasticSearchPluginDataHandlerTest {
 
     @Test
     public void testPluginNamed() {
-        Assertions.assertEquals(loggingElasticSearchPluginDataHandler.pluginNamed(), "loggingOperationElasticSearch");
+        Assertions.assertEquals(loggingElasticSearchPluginDataHandler.pluginNamed(), "operationEs");
     }
 
     @Test
