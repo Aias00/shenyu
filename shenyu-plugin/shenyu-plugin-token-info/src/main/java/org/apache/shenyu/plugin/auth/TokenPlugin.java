@@ -39,7 +39,9 @@ import reactor.core.publisher.Mono;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 public class TokenPlugin extends AbstractShenyuPlugin {
@@ -89,17 +91,18 @@ public class TokenPlugin extends AbstractShenyuPlugin {
                     // 在这里处理异步结果tokenValue
                     String userInfo = GsonUtils.getInstance().toJson(tokenValue.get());
                     LOG.info("get userInfo:{}", userInfo);
+                    // 将userInfo转换成map
+                    Map<String, String> userInfoMap = GsonUtils.getInstance().fromJson(userInfo, Map.class);
                     String encoded;
-                    try {
-                        encoded = URLEncoder.encode(userInfo, "UTF-8");
-                        
-                    } catch (UnsupportedEncodingException e) {
-                        LOG.error("获取用户信息失败", e);
-                        return WebFluxResultUtils.result(exchange, error);
-                    }
+                    encoded = URLEncoder.encode(userInfo, StandardCharsets.UTF_8);
+                    
                     ServerHttpRequest modifiedRequest = exchange.getRequest()
                             .mutate()
-                            .headers(httpHeaders -> httpHeaders.set(pluginConfig.getInfoKeyName(), encoded))
+                            .headers(httpHeaders -> {
+                                httpHeaders.set("userId", userInfoMap.getOrDefault("userId", ""));
+                                httpHeaders.set("userName", userInfoMap.getOrDefault("userName", ""));
+                                httpHeaders.set(pluginConfig.getInfoKeyName(), encoded);
+                            })
                             .build();
                     ServerWebExchange modifiedExchange =
                             exchange.mutate().request(modifiedRequest).build();

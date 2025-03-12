@@ -25,16 +25,12 @@ import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
-import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.base.utils.HostAddressUtils;
 import org.apache.shenyu.plugin.base.utils.PathMatchUtils;
 import org.apache.shenyu.plugin.logging.common.AbstractLoggingPlugin;
 import org.apache.shenyu.plugin.logging.common.body.LoggingServerHttpRequest;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
-import org.apache.shenyu.plugin.logging.common.entity.CommonLoggingRuleHandle;
-
-import org.apache.shenyu.plugin.logging.common.handler.AbstractLogPluginDataHandler;
 import org.apache.shenyu.plugin.logging.common.utils.LogCollectUtils;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationElasticSearchLogCollector;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationEsServerHttpResponse;
@@ -88,12 +84,13 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
     
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
-        CommonLoggingRuleHandle commonLoggingRuleHandle = AbstractLogPluginDataHandler.CACHED_HANDLE.get().obtainHandle(CacheKeyUtils.INST.getKey(rule));
         
         ServerHttpRequest request = exchange.getRequest();
         // Get the current request method and URI
         String requestMethod = request.getMethod().name();
         String requestUri = request.getURI().getRawPath();
+        String userId = request.getHeaders().getFirst("userId");
+        String userName = request.getHeaders().getFirst("userName");
         LOG.info("request method: {}, request uri: {}", requestMethod, requestUri);
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
@@ -151,9 +148,8 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setOpContent(String.valueOf(matchedConfig.get("opContent")));
             requestInfo.setUri(String.valueOf(matchedConfig.get("url")));
             requestInfo.setMenuCode(String.valueOf(matchedConfig.get("menuCode")));
-            // TODO get userId
-            requestInfo.setUserId("");
-            requestInfo.setUserName("");
+            requestInfo.setUserId(userId);
+            requestInfo.setUserName(userName);
             
             LoggingServerHttpRequest<OperationLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
             OperationEsServerHttpResponse<OperationLog> loggingServerHttpResponse = new OperationEsServerHttpResponse<>(exchange.getResponse(), requestInfo, this.logCollector());
