@@ -54,6 +54,7 @@
         <module>shenyu-plugin-fault-tolerance</module>
         <module>shenyu-plugin-frequencylimiter</module>
         <module>shenyu-plugin-encrypt</module>
+        <module>shenyu-plugin-custom-sign</module>
     </modules>
 
     <dependencies>

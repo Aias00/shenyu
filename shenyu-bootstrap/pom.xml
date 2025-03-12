@@ -72,6 +72,14 @@
         </dependency>
         <!--shenyu license plugin end-->
 
+        <!--shenyu  sign plugin start -->
+        <dependency>
+            <groupId>org.apache.shenyu</groupId>
+            <artifactId>shenyu-spring-boot-starter-plugin-custom-sign</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!--shenyu sign plugin end-->
+
         <!-- shenyu waf plugin starter-->
         <dependency>
             <groupId>org.apache.shenyu</groupId>

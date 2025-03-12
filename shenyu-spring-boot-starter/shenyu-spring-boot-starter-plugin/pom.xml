@@ -77,5 +77,6 @@
         <module>shenyu-spring-boot-starter-plugin-basic-auth</module>
         <module>shenyu-spring-boot-starter-plugin-license</module>
         <module>shenyu-spring-boot-starter-plugin-token-info</module>
+        <module>shenyu-spring-boot-starter-plugin-custom-sign</module>
     </modules>
 </project>
