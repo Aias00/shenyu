@@ -51,11 +51,13 @@
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-plugin-encrypt</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-spring-boot-starter-plugin-frequencylimiter</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!--shenyu param mapping plugin start-->
