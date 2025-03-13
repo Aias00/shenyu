@@ -149,11 +149,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/remove-rule")
     @ResponseBody
     public String removeDivideRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
-        SelectorDO selectorDO = selectorService.findByNameAndPluginNameAndNamespaceId(metaDataRegisterDTO.getContextPath(), metaDataRegisterDTO.getPluginNames().get(0),metaDataRegisterDTO.getNamespaceId());
+        SelectorDO selectorDO = selectorService.findByNameAndPluginNameAndNamespaceId(metaDataRegisterDTO.getContextPath(),
+                metaDataRegisterDTO.getPluginNames().get(0), metaDataRegisterDTO.getNamespaceId());
         if (null != selectorDO) {
             RuleDO ruleDO = ruleService.findBySelectorIdAndName(selectorDO.getId(), metaDataRegisterDTO.getRuleName());
             if (null != ruleDO) {
-                ruleService.deleteByIdsAndNamespaceId(Lists.newArrayList(ruleDO.getId()),metaDataRegisterDTO.getNamespaceId());
+                ruleService.deleteByIdsAndNamespaceId(Lists.newArrayList(ruleDO.getId()), metaDataRegisterDTO.getNamespaceId());
             }
         }
         return ShenyuResultMessage.SUCCESS;
@@ -168,8 +169,9 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/register-rule")
     @ResponseBody
     public String registerRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
-        String selectorId = selectorService.registerDefault(metaDataRegisterDTO, metaDataRegisterDTO.getPluginNames().get(0),metaDataRegisterDTO.getRpcExt());
-        RuleDTO ruleDTO = buildRpcDefaultRuleDTO(selectorId,metaDataRegisterDTO,metaDataRegisterDTO.getRpcExt());
+        String selectorId = selectorService.registerDefault(metaDataRegisterDTO,
+                metaDataRegisterDTO.getPluginNames().get(0), metaDataRegisterDTO.getRpcExt());
+        RuleDTO ruleDTO = buildRpcDefaultRuleDTO(selectorId, metaDataRegisterDTO, metaDataRegisterDTO.getRpcExt());
         ruleService.registerDefault(ruleDTO);
         return ShenyuResultMessage.SUCCESS;
     }
