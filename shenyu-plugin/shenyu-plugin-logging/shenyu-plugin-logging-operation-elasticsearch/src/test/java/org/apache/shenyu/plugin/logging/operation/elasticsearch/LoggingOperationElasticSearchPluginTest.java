@@ -61,7 +61,7 @@ public final class LoggingOperationElasticSearchPluginTest {
 
     private ServerHttpRequest request;
 
-    private ShenyuRequestLog requestLog;
+    private OperationLog requestLog;
 
     @BeforeEach
     public void setUp() {
@@ -71,7 +71,7 @@ public final class LoggingOperationElasticSearchPluginTest {
         this.selectorData = Mockito.mock(SelectorData.class);
         this.request = Mockito.mock(ServerHttpRequest.class);
         this.reactiveRedisTemplate = Mockito.mock(ReactiveRedisTemplate.class);
-        this.requestLog = new ShenyuRequestLog();
+        this.requestLog = new OperationLog();
         MockServerHttpRequest request = MockServerHttpRequest
                 .get("localhost")
                 .remoteAddress(new InetSocketAddress(8090))

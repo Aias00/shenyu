@@ -32,7 +32,6 @@ import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.shenyu.common.utils.LogUtils;
 import org.apache.shenyu.plugin.logging.common.client.AbstractLogConsumeClient;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
-import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.OperationLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.elasticsearch.client.RestClient;

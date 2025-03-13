@@ -78,7 +78,18 @@
         <system>GitHub Issues</system>
         <url>https://github.com/apache/shenyu/issues</url>
     </issueManagement>
-
+    <distributionManagement>
+        <repository>
+            <!-- 这里的ID要和setting的id一致 -->
+            <id>releases</id>
+            <url>http://10.126.138.142:8081/nexus/content/repositories/releases</url>
+        </repository>
+        <!--这是打成快照版本的配置，如果不用这个snapshotRepository标签，打包失败，会报权限问题 -->
+        <snapshotRepository>
+            <id>snapshots</id>
+            <url>http://10.126.138.142:8081/nexus/content/repositories/snapshots</url>
+        </snapshotRepository>
+    </distributionManagement>
     <properties>
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

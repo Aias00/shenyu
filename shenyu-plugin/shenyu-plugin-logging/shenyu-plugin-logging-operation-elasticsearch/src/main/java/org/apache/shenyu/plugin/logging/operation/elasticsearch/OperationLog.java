@@ -25,16 +25,24 @@ import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 public class OperationLog extends ShenyuRequestLog {
     
     private String moduleCode;
-    private String method;
-    private String opType;
-    private String opContent;
-    private String moduleName;
-    private String title;
-    private String uri;
-    private String menuCode;
-    private String userName;
-    private String userId;
     
+    private String method;
+    
+    private String opType;
+    
+    private String opContent;
+    
+    private String moduleName;
+    
+    private String title;
+    
+    private String uri;
+    
+    private String menuCode;
+    
+    private String userName;
+    
+    private String userId;
     
     public String getModuleCode() {
         return moduleCode;
