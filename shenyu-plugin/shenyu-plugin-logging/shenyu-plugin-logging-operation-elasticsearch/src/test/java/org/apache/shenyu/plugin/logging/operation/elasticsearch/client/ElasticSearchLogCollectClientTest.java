@@ -19,7 +19,7 @@ package org.apache.shenyu.plugin.logging.operation.elasticsearch.client;
 
 import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.utils.GsonUtils;
-import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.OperationLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig.OperationElasticSearchLogConfig;
 import org.junit.jupiter.api.Assertions;
@@ -40,9 +40,9 @@ public class ElasticSearchLogCollectClientTest {
 
     private OperationElasticSearchLogConfig elasticSearchLogConfig;
 
-    private final List<ShenyuRequestLog> logs = new ArrayList<>();
+    private final List<OperationLog> logs = new ArrayList<>();
 
-    private final ShenyuRequestLog shenyuRequestLog = new ShenyuRequestLog();
+    private final OperationLog shenyuRequestLog = new OperationLog();
 
     @BeforeEach
     public void setUp() {

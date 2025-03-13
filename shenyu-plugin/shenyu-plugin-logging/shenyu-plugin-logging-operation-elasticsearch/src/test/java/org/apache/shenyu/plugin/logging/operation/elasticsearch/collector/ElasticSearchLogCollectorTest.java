@@ -19,7 +19,7 @@ package org.apache.shenyu.plugin.logging.operation.elasticsearch.collector;
 
 import org.apache.shenyu.plugin.logging.common.client.LogConsumeClient;
 import org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollector;
-import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.OperationLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.ElasticSearchLogCollectClient;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +32,7 @@ import java.lang.reflect.Field;
  */
 public final class ElasticSearchLogCollectorTest {
 
-    private final ShenyuRequestLog shenyuRequestLog = new ShenyuRequestLog();
+    private final OperationLog shenyuRequestLog = new OperationLog();
 
     @BeforeEach
     public void setUp() {
