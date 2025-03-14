@@ -65,17 +65,17 @@ public enum PluginEnum {
     /**
      * CUSTOM_TIMEPERIOD_LIMITER plugin enum.
      */
-    CUSTOM_TIMEPERIOD_LIMITER(21, 0, "customTimePeriodLimiter"),
+    CUSTOM_TIMEPERIOD_LIMITER(21, 0, "TimeLimiter"),
 
     /**
      * CUSTOM_FREQUENCY_LIMITER plugin enum.
      */
-    CUSTOM_FREQUENCY_LIMITER(22, 0, "customFrequencyLimiter"),
+    CUSTOM_FREQUENCY_LIMITER(22, 0, "FrequencyLimiter"),
 
     /**
      * customEncrypt plugin enum.
      */
-    CUSTOM_ENCRYPT(24, 0, "customEncrypt"),
+    CUSTOM_ENCRYPT(24, 0, "RequestEncrypt"),
     /**
      * Jwt plugin enum.
      */
@@ -279,7 +279,7 @@ public enum PluginEnum {
     /**
      * customResponseEncrypt plugin enum.
      */
-    CUSTOM_RESPONSE_ENCRYPT(416, 0, "customResponseEncrypt"),
+    CUSTOM_RESPONSE_ENCRYPT(416, 0, "ResponseEncrypt"),
 
     /**
      * Response plugin enum.
