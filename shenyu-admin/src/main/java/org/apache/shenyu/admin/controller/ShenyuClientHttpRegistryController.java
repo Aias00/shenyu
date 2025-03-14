@@ -194,6 +194,7 @@ public class ShenyuClientHttpRegistryController {
                 .namespaceId(metaDataDTO.getNamespaceId())
                 .matchMode(MatchModeEnum.AND.getCode())
                 .enabled(Boolean.TRUE)
+                .matchRestful(Boolean.FALSE)
                 .loged(Boolean.TRUE)
                 .sort(1)
                 .handle(ruleHandler)
