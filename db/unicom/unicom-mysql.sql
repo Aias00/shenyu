@@ -16,6 +16,7 @@
 
 -- this file works for MySQL.
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1851223315614683136', 'license', '{"url":"localhost:6379"}', 'Authentication', 99, 1);
+
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1635193768842543115', 'token_info', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 'Authentication', 96, 1);
 
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1594532339244625920', 'FrequencyLimiter', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 'DataService', 22, 1);
@@ -25,51 +26,52 @@ INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) 
 
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136513', 'operationEs', NULL, 'Logging', 190, 1);
 
+INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136514', 'customSign', '{"url":"localhost:6379"}', 'Authentication', 190, 1);
 
 /*insert plugin_handle data for FrequencyLimiter */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507031', '1594532339244625920', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507032', '1594532339244625920', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507033', '1594532339244625920', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507034', '1594532339244625920', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507035', '1594532339244625920', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507036', '1594532339244625920', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507037', '1594532339244625920', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507038', '1594532339244625920', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507031', '1594532339244625920', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507032', '1594532339244625920', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507033', '1594532339244625920', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507034', '1594532339244625920', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507035', '1594532339244625920', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507036', '1594532339244625920', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507037', '1594532339244625920', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507038', '1594532339244625920', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 
 /*insert plugin_handle data for RequestEncrypt */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507041', '1608640485597585408', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507042', '1608640485597585408', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507043', '1608640485597585408', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507044', '1608640485597585408', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507045', '1608640485597585408', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507046', '1608640485597585408', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507047', '1608640485597585408', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507048', '1608640485597585408', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507041', '1608640485597585408', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507042', '1608640485597585408', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507043', '1608640485597585408', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507044', '1608640485597585408', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507045', '1608640485597585408', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507046', '1608640485597585408', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507047', '1608640485597585408', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507048', '1608640485597585408', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 
 
 /*insert plugin_handle data for token_info */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507051', '1635193768842543115', 'tokenName', 'token在请求头中的名称', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507052', '1635193768842543115', 'tokenCacheKeyPrefix', '用户信息缓存key', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507053', '1635193768842543115', 'infoKeyName', '用户信息存入请求头key', 2, 3, 0, '{"required":"1","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507054', '1635193768842543115', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507055', '1635193768842543115', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507056', '1635193768842543115', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507057', '1635193768842543115', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507058', '1635193768842543115', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507059', '1635193768842543115', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507060', '1635193768842543115', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507061', '1635193768842543115', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507051', '1635193768842543115', 'tokenName', 'token在请求头中的名称', 2, 3, 0, '{"required":"1","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507052', '1635193768842543115', 'tokenCacheKeyPrefix', '用户信息缓存key', 2, 3, 0, '{"required":"1","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507053', '1635193768842543115', 'infoKeyName', '用户信息存入请求头key', 2, 3, 0, '{"required":"1","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507054', '1635193768842543115', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507055', '1635193768842543115', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507056', '1635193768842543115', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507057', '1635193768842543115', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507058', '1635193768842543115', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507059', '1635193768842543115', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507060', '1635193768842543115', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507061', '1635193768842543115', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 
 
 /*insert plugin_handle data for license */
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507062', '1851223315614683136', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507063', '1851223315614683136', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507064', '1851223315614683136', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507065', '1851223315614683136', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507066', '1851223315614683136', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507067', '1851223315614683136', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507068', '1851223315614683136', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}');
-INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507069', '1851223315614683136', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507062', '1851223315614683136', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507063', '1851223315614683136', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507064', '1851223315614683136', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507065', '1851223315614683136', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507066', '1851223315614683136', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507067', '1851223315614683136', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507068', '1851223315614683136', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507069', '1851223315614683136', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 
 /*insert plugin_handle data for operationEs */
 INSERT IGNORE INTO `plugin_handle` VALUES ('1722804548510507070', '1610902946579136513', 'host', 'host', 2, 3, 1, '{\"required\":\"1\",\"defaultValue\":\"localhost\"}', '2022-06-19 22:00:00', '2022-06-19 22:00:00');
@@ -92,6 +94,17 @@ INSERT IGNORE INTO `plugin_handle` VALUES ('1722804548510507086', '1610902946579
 INSERT IGNORE INTO `plugin_handle` VALUES ('1722804548510507087', '1610902946579136513', 'minIdle', 'minIdle', 1, 3, 8, '{\"required\":\"0\",\"defaultValue\":\"0\",\"rule\":\"\"}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 INSERT IGNORE INTO `plugin_handle` VALUES ('1722804548510507088', '1610902946579136513', 'maxActive', 'maxActive', 1, 3, 9, '{\"required\":\"0\",\"defaultValue\":\"8\",\"rule\":\"\"}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 INSERT IGNORE INTO `plugin_handle` VALUES ('1722804548510507089', '1610902946579136513', 'maxWait', 'maxWait', 3, 3, 10, '{\"required\":\"0\",\"defaultValue\":\"-1\",\"rule\":\"\"}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+
+/*insert plugin_handle data for license */
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507090', '1610902946579136514', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507091', '1610902946579136514', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507092', '1610902946579136514', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507093', '1610902946579136514', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507094', '1610902946579136514', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507095', '1610902946579136514', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507096', '1610902946579136514', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507097', '1610902946579136514', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
+INSERT IGNORE INTO plugin_handle VALUES ('1722804548510507098', '1610902946579136514', 'delayMills', 'delayMills', 1, 3, 10, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 
 /* token_info resource */
 INSERT IGNORE INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('1635193768842543116', '1346775491550474240', 'token_info', 'token_info', '/plug/token_info', 'token_info', 1, 0, 'block', 0, 0, '', 1);
@@ -178,6 +191,18 @@ INSERT IGNORE INTO `resource` VALUES ('1610902947774513160', '161090294777451315
 INSERT IGNORE INTO `resource` VALUES ('1610902947774513161', '1610902947774513153', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:operationEsRule:delete', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
 INSERT IGNORE INTO `resource` VALUES ('1610902947774513162', '1610902947774513153', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:operationEs:modify', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
 
+/** CustomSign **/
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513163', '1346775491550474240', 'customSign', 'customSign', '/plug/customSign', 'customSign', 1, 0, 'pic-center', 0, 0, '', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513164', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignSelector:add', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513165', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.SELECTOR.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignSelector:query', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513166', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.SELECTOR.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignSelector:edit', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513167', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignSelector:delete', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513168', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.RULE.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignRule:add', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513169', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.RULE.QUERY', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignRule:query', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513170', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.RULE.EDIT', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignRule:edit', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513171', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.RULE.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:customSignRule:delete', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+INSERT IGNORE INTO `resource` VALUES ('1610902947774513172', '1610902947774513163', 'SHENYU.BUTTON.PLUGIN.SYNCHRONIZE', '', '', '', 2, 0, '', 1, 0, 'plugin:customSign:modify', 1, '2022-05-25 18:02:58', '2022-05-25 18:02:58');
+
 /* token_info */
 INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1674315528022274148', '1346358560427216896', '1635193768842543116');
 INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1635193768850931813', '1346358560427216896', '1635193768850931812');
@@ -252,19 +277,31 @@ INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610
 INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947409608704', '1346358560427216896', '1610902947405414400');
 INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947518660609', '1346358560427216896', '1610902947518660608');
 INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266945', '1346358560427216896', '1610902947661266944');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513153', '1346358560427216896', '1610902947774513152');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266946', '1346358560427216896', '1610902947774513152');
 
 /* operationElasticsearch */
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513154', '1346358560427216896', '1610902947774513153');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513155', '1346358560427216896', '1610902947774513154');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513156', '1346358560427216896', '1610902947774513155');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513157', '1346358560427216896', '1610902947774513156');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513158', '1346358560427216896', '1610902947774513157');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513159', '1346358560427216896', '1610902947774513158');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513160', '1346358560427216896', '1610902947774513159');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513161', '1346358560427216896', '1610902947774513160');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513162', '1346358560427216896', '1610902947774513161');
-INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947774513163', '1346358560427216896', '1610902947774513162');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266947', '1346358560427216896', '1610902947774513153');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266948', '1346358560427216896', '1610902947774513154');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266949', '1346358560427216896', '1610902947774513155');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266950', '1346358560427216896', '1610902947774513156');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266951', '1346358560427216896', '1610902947774513157');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266952', '1346358560427216896', '1610902947774513158');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266953', '1346358560427216896', '1610902947774513159');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266954', '1346358560427216896', '1610902947774513160');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266955', '1346358560427216896', '1610902947774513161');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1610902947661266956', '1346358560427216896', '1610902947774513162');
+
+/* customSign */
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812392', '1346358560427216896', '1610902947774513163');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812393', '1346358560427216896', '1610902947774513164');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812394', '1346358560427216896', '1610902947774513165');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812395', '1346358560427216896', '1610902947774513166');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812396', '1346358560427216896', '1610902947774513167');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812397', '1346358560427216896', '1610902947774513168');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812398', '1346358560427216896', '1610902947774513169');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812399', '1346358560427216896', '1610902947774513170');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812400', '1346358560427216896', '1610902947774513171');
+INSERT IGNORE INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('1608640486314812401', '1346358560427216896', '1610902947774513172');
 
 INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822187','649330b6-c2d7-4edc-be8e-8a54df9eb385','1851223315614683136', '{"url":"localhost:6379"}', 99, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
 INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822188','649330b6-c2d7-4edc-be8e-8a54df9eb385','1635193768842543115', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 96, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
@@ -272,4 +309,5 @@ INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `con
 INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822190','649330b6-c2d7-4edc-be8e-8a54df9eb385','1595299545754157056', NULL, 21, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
 INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822191','649330b6-c2d7-4edc-be8e-8a54df9eb385','1608640485597585408', '{"mode":"standalone","master":"master","url":"localhost:6379","password":"password4redis"}', 25, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
 INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822192','649330b6-c2d7-4edc-be8e-8a54df9eb385','1610902946579136512', NULL, 416, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
-INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822193','649330b6-c2d7-4edc-be8e-8a54df9eb385','1610902946579136513', NULL, 416, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
+INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822193','649330b6-c2d7-4edc-be8e-8a54df9eb385','1610902946579136513', NULL, 190, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
+INSERT IGNORE INTO `namespace_plugin_rel` (`id`,`namespace_id`,`plugin_id`, `config`, `sort`, `enabled`, `date_created`, `date_updated`) VALUES ('1801816010882822194','649330b6-c2d7-4edc-be8e-8a54df9eb385','1610902946579136514', NULL, 190, 0, '2022-05-25 18:02:53.000', '2022-05-25 18:02:53.000');
