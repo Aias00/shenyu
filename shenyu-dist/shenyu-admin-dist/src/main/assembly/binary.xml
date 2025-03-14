@@ -24,7 +24,7 @@
         <format>tar.gz</format>
     </formats>
     <includeBaseDirectory>true</includeBaseDirectory>
-    <baseDirectory>${project.build.finalName}-admin-bin</baseDirectory>
+    <baseDirectory>apache-shenyu-admin-bin</baseDirectory>
 
     <fileSets>
         <fileSet>
