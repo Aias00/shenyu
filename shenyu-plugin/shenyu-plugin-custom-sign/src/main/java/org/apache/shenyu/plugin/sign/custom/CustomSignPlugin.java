@@ -17,6 +17,9 @@
 
 package org.apache.shenyu.plugin.sign.custom;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
@@ -34,12 +37,12 @@ import org.apache.shenyu.plugin.sign.custom.factory.HandlerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ReactiveHttpOutputMessage;
 import org.springframework.http.codec.HttpMessageReader;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.BodyInserter;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.HandlerStrategies;
@@ -49,22 +52,23 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 import static org.apache.shenyu.plugin.base.utils.ResponseUtils.release;
 
 public class CustomSignPlugin extends AbstractShenyuPlugin {
-
+    
     private static final Logger LOG = LoggerFactory.getLogger(CustomSignPlugin.class);
-
+    
     private static final List<HttpMessageReader<?>> MESSAGE_READERS = HandlerStrategies.builder().build().messageReaders();
-
+    
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
-
         CustomSignPluginConfig pluginConfig = Singleton.INST.get(CustomSignPluginConfig.class);
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_IS_NOT_PASS, null);
-//        LOG.info("error obj:{}", JsonUtils.toJson(error));
+        //        LOG.info("error obj:{}", JsonUtils.toJson(error));
         String appKey = exchange.getRequest().getHeaders().getFirst("appKey");
         String timestamp = exchange.getRequest().getHeaders().getFirst("timestamp");
         String sign = exchange.getRequest().getHeaders().getFirst("sign");
@@ -89,93 +93,106 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
             error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_TIME_IS_TIMEOUT.getCode(), "请求时间无效", null);
             return WebFluxResultUtils.result(exchange, error);
         }
-        AppInfoDTO infoDTO = null;
-        try {
-            // TODO http调用改为从redis拿 通过redis交互
-            RestTemplate restTemplate = new RestTemplate();
-            String json = restTemplate.getForEntity(pluginConfig.getAppUrl() + "?appKey=" + appKey, String.class).getBody();
-            LOG.info("got app info :{}", json);
-            if (StringUtils.isNoneBlank(json)) {
-                infoDTO = GsonUtils.getInstance().fromJson(json, AppInfoDTO.class);
+        
+        final Object finalError = error;
+        return this.getAppInfo().flatMap(appInfoString -> {
+            if (!appInfoString.isPresent()) {
+                LOG.info("appInfo not present");
+                return WebFluxResultUtils.result(exchange, finalError);
             }
-            if (null == infoDTO) {
-                LOG.info("无法获取签名验证信息 appKey: {}", appKey);
-                // 没有颁发过这个appKey
-                return WebFluxResultUtils.result(exchange, error);
-            }
-            if (infoDTO.getEnabled() == 0) {
-                LOG.info("应用未启用 appKey: {}", appKey);
-                // 没有颁发过这个appKey
-                error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_IS_NOT_PASS.getCode(), "应用未启用", null);
-                return WebFluxResultUtils.result(exchange, error);
-            }
-        } catch (Exception e) {
-            LOG.info("getting sign info error", e);
-            return WebFluxResultUtils.result(exchange, error);
-        }
-        ServerRequest serverRequest = ServerRequest.create(exchange, MESSAGE_READERS);
-//        Mono<String> mono = serverRequest.bodyToMono(String.class).switchIfEmpty(Mono.defer(() -> Mono.just(""))).flatMap(originalBody -> {
-//            LOG.info("get body data success, data:{}", originalBody);
-//            //process entity
-////            String modify = operation(originalBody, paramMappingRuleHandle);
-//            return Mono.just(originalBody);
-//        });
-        // 缓存 request body
-        BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(serverRequest.bodyToMono(String.class), String.class);
-        HttpHeaders headers = new HttpHeaders();
-        headers.putAll(exchange.getRequest().getHeaders());
-        headers.remove(HttpHeaders.CONTENT_LENGTH);
-        CachedBodyOutputMessage outputMessage = new CachedBodyOutputMessage(exchange, headers);
-        AppInfoDTO appInfoDTO = infoDTO;
-        return bodyInserter.insert(outputMessage, new BodyInserterContext())
-                .then(Mono.defer(() -> {
+            // 在这里处理异步结果 appInfo
+            try {
+                String appInfo = GsonUtils.getInstance().toJson(appInfoString.get());
+                LOG.info("appInfo :{}", appInfo);
+                // Convert Redis value to List<Map>
+                ObjectMapper objectMapper = new ObjectMapper();
+                List<Map<String, Object>> appList;
+                try {
+                    appList = objectMapper.readValue(appInfo.toString(), new TypeReference<>() {
+                    });
+                } catch (JsonProcessingException e) {
+                    LOG.error("Failed to parse Redis value to List<Map>", e);
+                    return chain.execute(exchange);
+                }
+                
+                // Check if any map contains matching method and URI
+                Map<String, Object> appConfig = appList.stream().filter(map -> appKey.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
+                
+                if (appConfig == null) {
+                    LOG.info("appKey {} not configured, skipping", appKey);
+                    return WebFluxResultUtils.result(exchange, finalError);
+                }
+                
+                ServerRequest serverRequest = ServerRequest.create(exchange, MESSAGE_READERS);
+                // 缓存 request body
+                BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(serverRequest.bodyToMono(String.class), String.class);
+                HttpHeaders headers = new HttpHeaders();
+                headers.putAll(exchange.getRequest().getHeaders());
+                headers.remove(HttpHeaders.CONTENT_LENGTH);
+                CachedBodyOutputMessage outputMessage = new CachedBodyOutputMessage(exchange, headers);
+                return bodyInserter.insert(outputMessage, new BodyInserterContext()).then(Mono.defer(() -> {
                     ServerHttpRequestDecorator decorator = new ModifyServerHttpRequestDecorator(headers, exchange.getRequest(), outputMessage);
-                    boolean verified = HandlerFactory.handle(decorator, appInfoDTO);
+                    boolean verified = HandlerFactory.handle(decorator, appConfig);
                     if (!verified) {
                         return WebFluxResultUtils.result(exchange, ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_IS_NOT_PASS, null));
                     }
                     return chain.execute(exchange.mutate().request(decorator).build());
                 })).onErrorResume((Function<Throwable, Mono<Void>>) throwable -> release(outputMessage, throwable));
+            } catch (Exception e) {
+                LOG.error("验证sign失败", e);
+                return WebFluxResultUtils.result(exchange, finalError);
+            }
+        });
+        
     }
-
+    
+    
+    @SuppressWarnings("unchecked")
+    private Mono<Optional<Object>> getAppInfo() {
+        //a、以reactive的方式查询redis，获取token对应value值
+        return Singleton.INST.get(ReactiveRedisTemplate.class, "CustomSignPluginReactiveRedisTemplate").opsForValue().get("EXPOS:ADMIN:SYS_APP_PARTNER_LIST")
+                //b、对redis返回结果进行Optional封装，这里v为String类型的用户id
+                .map(Optional::ofNullable)
+                //                //c、如果token无效，b不会执行，在这里返回1个值为null的Optional对象
+                .switchIfEmpty(Mono.just(Optional.empty()));
+    }
+    
     @Override
     public int getOrder() {
         return 97;
     }
-
+    
     @Override
     public String named() {
         return "custom_sign";
     }
-
+    
     static class ModifyServerHttpRequestDecorator extends ServerHttpRequestDecorator {
-
+        
         private final HttpHeaders headers;
-
+        
         private final CachedBodyOutputMessage cachedBodyOutputMessage;
-
-        ModifyServerHttpRequestDecorator(final HttpHeaders headers,
-                                         final ServerHttpRequest delegate,
-                                         final CachedBodyOutputMessage cachedBodyOutputMessage) {
+        
+        ModifyServerHttpRequestDecorator(final HttpHeaders headers, final ServerHttpRequest delegate, final CachedBodyOutputMessage cachedBodyOutputMessage) {
             super(delegate);
             this.headers = headers;
             this.cachedBodyOutputMessage = cachedBodyOutputMessage;
         }
-
-//        @SuppressWarnings("NullableProblems")
-//        @Override
-//        public HttpHeaders getHeaders() {
-//            long contentLength = headers.getContentLength();
-//            HttpHeaders httpHeaders = new HttpHeaders();
-//            httpHeaders.putAll(headers);
-//            if (contentLength > 0) {
-//                httpHeaders.setContentLength(contentLength);
-//            } else {
-//                httpHeaders.set(HttpHeaders.TRANSFER_ENCODING, "chunked");
-//            }
-//            return httpHeaders;
-//        }
-
+        
+        //        @SuppressWarnings("NullableProblems")
+        //        @Override
+        //        public HttpHeaders getHeaders() {
+        //            long contentLength = headers.getContentLength();
+        //            HttpHeaders httpHeaders = new HttpHeaders();
+        //            httpHeaders.putAll(headers);
+        //            if (contentLength > 0) {
+        //                httpHeaders.setContentLength(contentLength);
+        //            } else {
+        //                httpHeaders.set(HttpHeaders.TRANSFER_ENCODING, "chunked");
+        //            }
+        //            return httpHeaders;
+        //        }
+        
         @SuppressWarnings("NullableProblems")
         @Override
         public Flux<DataBuffer> getBody() {

@@ -17,9 +17,10 @@
 
 package org.apache.shenyu.plugin.sign.custom.factory;
 
-import org.apache.shenyu.plugin.sign.custom.AppInfoDTO;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 
+import java.util.Map;
+
 public interface SignHandler {
-    boolean handle(ServerHttpRequest request, AppInfoDTO signInfo);
+    boolean handle(ServerHttpRequest request, Map<String, Object> signInfo);
 }

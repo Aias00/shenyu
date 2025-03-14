@@ -18,7 +18,6 @@
 package org.apache.shenyu.plugin.sign.custom.factory;
 
 import com.google.common.collect.Maps;
-import org.apache.shenyu.plugin.sign.custom.AppInfoDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -35,15 +34,15 @@ public class HandlerFactory {
         HANDLER_MAP.put(type, signHandler);
     }
 
-    public static boolean handle(final ServerHttpRequest request, final AppInfoDTO signInfo) {
-        String signType = signInfo.getSignType();
-        SignHandler handler = HANDLER_MAP.get(signType);
-        if (null == handler) {
-            LOG.error("无法获取签名验证处理器 signType: {}", signType);
-            return false;
-        }
-        LOG.info("获取签名验证处理器 signType: {}, 开始处理签名信息", signType);
-        return handler.handle(request, signInfo);
+    public static boolean handle(final ServerHttpRequest request, final Map<String, Object> signInfo) {
+//        String signType = signInfo.getSignType();
+//        SignHandler handler = HANDLER_MAP.get(signType);
+//        if (null == handler) {
+//            LOG.error("无法获取签名验证处理器 signType: {}", signType);
+//            return false;
+//        }
+//        LOG.info("获取签名验证处理器 signType: {}, 开始处理签名信息", signType);
+        return new CommonSignHandler().handle(request, signInfo);
     }
 
 }

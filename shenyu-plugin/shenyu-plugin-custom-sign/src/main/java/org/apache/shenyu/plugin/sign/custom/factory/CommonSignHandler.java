@@ -19,7 +19,6 @@ package org.apache.shenyu.plugin.sign.custom.factory;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.shenyu.common.utils.GsonUtils;
-import org.apache.shenyu.plugin.sign.custom.AppInfoDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -49,11 +48,11 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
      * 3. 用申请的appSecret连接到拼装字符串的头部和尾部，然后进行32位MD5加密，最后得到的MD5加密摘要转化为大写。
      */
     @Override
-    public boolean handle(final ServerHttpRequest request, final AppInfoDTO signInfo) {
+    public boolean handle(final ServerHttpRequest request, final Map<String, Object> signInfo) {
         // 获取全部参数(包括URL和body上的)
 //        SortedMap<String, String> requestParams;
         try {
-            String appSecret = signInfo.getAppSecret();
+            String appSecret = signInfo.get("appSecret").toString();
 //            requestParams = getParams(request);
             String built = buildSignature(request, appSecret);
             String in = request.getHeaders().getFirst("sign");
