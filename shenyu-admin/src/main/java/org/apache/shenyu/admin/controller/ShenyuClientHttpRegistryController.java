@@ -30,6 +30,7 @@ import org.apache.shenyu.admin.service.NamespaceService;
 import org.apache.shenyu.admin.service.RuleService;
 import org.apache.shenyu.admin.service.SelectorService;
 import org.apache.shenyu.admin.utils.ShenyuResultMessage;
+import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.enums.MatchModeEnum;
 import org.apache.shenyu.common.enums.OperatorEnum;
 import org.apache.shenyu.common.enums.ParamTypeEnum;
@@ -80,7 +81,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/register-metadata")
     @ResponseBody
     public String registerMetadata(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
-        checkClientNamespaceExist(metaDataRegisterDTO.getNamespaceId());
+        String namespaceId = metaDataRegisterDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            metaDataRegisterDTO.setNamespaceId(namespaceId);
+        }
+//        checkClientNamespaceExist(namespaceId);
         publisher.publish(metaDataRegisterDTO);
         return ShenyuResultMessage.SUCCESS;
     }
@@ -94,7 +100,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/register-uri")
     @ResponseBody
     public String registerURI(@RequestBody final URIRegisterDTO uriRegisterDTO) {
-        checkClientNamespaceExist(uriRegisterDTO.getNamespaceId());
+        String namespaceId = uriRegisterDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            uriRegisterDTO.setNamespaceId(namespaceId);
+        }
+//        checkClientNamespaceExist(uriRegisterDTO.getNamespaceId());
         publisher.publish(uriRegisterDTO);
         return ShenyuResultMessage.SUCCESS;
     }
@@ -121,7 +132,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/register-discoveryConfig")
     @ResponseBody
     public String registerDiscoveryConfig(@RequestBody final DiscoveryConfigRegisterDTO discoveryConfigRegisterDTO) {
-        checkClientNamespaceExist(discoveryConfigRegisterDTO.getNamespaceId());
+        String namespaceId = discoveryConfigRegisterDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            discoveryConfigRegisterDTO.setNamespaceId(namespaceId);
+        }
+//        checkClientNamespaceExist(discoveryConfigRegisterDTO.getNamespaceId());
         publisher.publish(discoveryConfigRegisterDTO);
         return ShenyuResultMessage.SUCCESS;
     }
@@ -135,7 +151,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/offline")
     @ResponseBody
     public String offline(@RequestBody final URIRegisterDTO offlineDTO) {
-        checkClientNamespaceExist(offlineDTO.getNamespaceId());
+        String namespaceId = offlineDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            offlineDTO.setNamespaceId(namespaceId);
+        }
+//        checkClientNamespaceExist(offlineDTO.getNamespaceId());
         publisher.publish(offlineDTO);
         return ShenyuResultMessage.SUCCESS;
     }
@@ -149,6 +170,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/remove-rule")
     @ResponseBody
     public String removeDivideRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
+        
+        String namespaceId = metaDataRegisterDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            metaDataRegisterDTO.setNamespaceId(namespaceId);
+        }
         SelectorDO selectorDO = selectorService.findByNameAndPluginNameAndNamespaceId(metaDataRegisterDTO.getContextPath(),
                 metaDataRegisterDTO.getPluginNames().get(0), metaDataRegisterDTO.getNamespaceId());
         if (null != selectorDO) {
@@ -169,6 +196,12 @@ public class ShenyuClientHttpRegistryController {
     @PostMapping("/register-rule")
     @ResponseBody
     public String registerRule(@RequestBody final MetaDataRegisterDTO metaDataRegisterDTO) {
+        
+        String namespaceId = metaDataRegisterDTO.getNamespaceId();
+        if (Objects.isNull(namespaceId)) {
+            namespaceId = Constants.SYS_DEFAULT_NAMESPACE_ID;
+            metaDataRegisterDTO.setNamespaceId(namespaceId);
+        }
         String selectorId = selectorService.registerDefault(metaDataRegisterDTO,
                 metaDataRegisterDTO.getPluginNames().get(0), metaDataRegisterDTO.getRpcExt());
         RuleDTO ruleDTO = buildRpcDefaultRuleDTO(selectorId, metaDataRegisterDTO, metaDataRegisterDTO.getRpcExt());
