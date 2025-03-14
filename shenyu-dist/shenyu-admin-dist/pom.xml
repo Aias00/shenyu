@@ -33,6 +33,11 @@
             <artifactId>shenyu-admin</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>compile</scope>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -65,7 +70,7 @@
                 <activeByDefault>false</activeByDefault>
             </activation>
             <build>
-                <finalName>apache-shenyu-${project.version}</finalName>
+                <finalName>apache-shenyu</finalName>
                 <plugins>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
@@ -98,7 +103,7 @@
         <profile>
             <id>docker</id>
             <properties>
-                <docker.buildArg.APP_NAME>apache-shenyu-${project.version}-admin-bin</docker.buildArg.APP_NAME>
+                <docker.buildArg.APP_NAME>apache-shenyu-admin-bin</docker.buildArg.APP_NAME>
             </properties>
             <activation>
                 <activeByDefault>false</activeByDefault>
@@ -111,15 +116,15 @@
                         <version>${docker-maven-plugin.version}</version>
                         <configuration>
                             <images>
+<!--                                <image>-->
+<!--                                    <name>harbor.dap.local/demo/shenyu-admin:latest</name>-->
+<!--                                    <build>-->
+<!--                                        <contextDir>${project.basedir}</contextDir>-->
+<!--                                        <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>-->
+<!--                                    </build>-->
+<!--                                </image>-->
                                 <image>
-                                    <name>apache/shenyu-admin:latest</name>
-                                    <build>
-                                        <contextDir>${project.basedir}</contextDir>
-                                        <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>
-                                    </build>
-                                </image>
-                                <image>
-                                    <name>apache/shenyu-admin:${project.version}</name>
+                                    <name>harbor.dap.local/demo/shenyu-admin:2.7.0</name>
                                     <build>
                                         <contextDir>${project.basedir}</contextDir>
                                         <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>
