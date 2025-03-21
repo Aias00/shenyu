@@ -34,7 +34,7 @@ public class UpstreamCheckUtils {
 
     private static final String HTTPS = "https://";
 
-    private static final int DEFAULT_TIMEOUT = 3000;
+    private static final int DEFAULT_TIMEOUT = 30000;
 
     /**
      * logger.
