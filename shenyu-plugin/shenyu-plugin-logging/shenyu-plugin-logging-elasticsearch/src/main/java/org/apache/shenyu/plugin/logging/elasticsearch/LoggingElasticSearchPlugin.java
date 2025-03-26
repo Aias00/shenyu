@@ -24,7 +24,10 @@ import org.apache.shenyu.plugin.logging.common.AbstractLoggingPlugin;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.elasticsearch.collector.ElasticSearchLogCollector;
+import org.apache.shenyu.plugin.logging.elasticsearch.model.ShenyuESRequestLog;
 import org.springframework.web.server.ServerWebExchange;
+
+import java.util.Date;
 
 /**
  * Integrated elasticsearch collect log.
@@ -57,6 +60,8 @@ public class LoggingElasticSearchPlugin extends AbstractLoggingPlugin<ShenyuRequ
      */
     @Override
     protected ShenyuRequestLog doLogExecute(final ServerWebExchange exchange, final SelectorData selector, final RuleData rule) {
-        return new ShenyuRequestLog();
+        ShenyuESRequestLog shenyuESRequestLog = new ShenyuESRequestLog();
+        shenyuESRequestLog.setTimestamp(new Date());
+        return shenyuESRequestLog;
     }
 }
