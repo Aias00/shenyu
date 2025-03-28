@@ -27,6 +27,7 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.net.SocketException;
 import java.net.NetworkInterface;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -120,6 +121,11 @@ public final class IpUtils {
         if (Objects.nonNull(dockerHostIp) && StringUtils.isNoneBlank(dockerHostIp)) {
             return dockerHostIp;
         }
+        dockerHostIp = System.getenv(SYSTEM_ENV_DOCKER_HOST_IP.toUpperCase(Locale.ROOT));
+        if (Objects.nonNull(dockerHostIp) && StringUtils.isNoneBlank(dockerHostIp)) {
+            return dockerHostIp;
+        }
+        
 
         // Traversal Network interface to scan all network interface
         List<NetCard> ipv4Result = new ArrayList<>();
