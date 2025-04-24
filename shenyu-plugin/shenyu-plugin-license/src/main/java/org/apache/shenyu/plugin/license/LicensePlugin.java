@@ -65,8 +65,8 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     }
                     // 在这里处理异步结果license
                     try {
-                        String cacheValue = licenseValue.get().toString();
-                        String licenseInfo = GsonUtils.getInstance().toJson(licenseValue.get());
+                        String licenseInfo = licenseValue.get().toString();
+//                        String licenseInfo = GsonUtils.getInstance().toJson(licenseValue.get());
                         LOG.info("licenseInfo :{}", licenseInfo);
                         Map<String, Object> stringObjectMap = GsonUtils.getInstance().convertToMap(licenseInfo);
                         String decrypted = AES.decrypt(stringObjectMap.get("licenseInfo").toString(), "DQyA2XoJ3vORH4Wb3ckMVpjFPh2tVYV3ibkRgWzmhQc=", "U8TA8pMUq7Sz1VYsut+95w==");

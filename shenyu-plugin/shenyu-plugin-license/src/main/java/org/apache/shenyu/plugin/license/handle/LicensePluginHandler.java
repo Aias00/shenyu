@@ -17,9 +17,6 @@
 
 package org.apache.shenyu.plugin.license.handle;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
@@ -38,7 +35,6 @@ import org.springframework.data.redis.connection.lettuce.LettuceClientConfigurat
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettucePoolingClientConfiguration;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
@@ -49,68 +45,52 @@ import java.util.List;
 import java.util.Objects;
 
 public class LicensePluginHandler implements PluginDataHandler {
-    
+
     @Override
     public void handlerPlugin(final PluginData pluginData) {
         if (Objects.nonNull(pluginData) && pluginData.getEnabled()) {
-            //init redis
-            LicensePluginConfig pluginConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(), LicensePluginConfig.class);
-            //spring data redisTemplate.
-            if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate")) || Objects.isNull(
-                    Singleton.INST.get(LicensePluginConfig.class)) || !pluginConfig.equals(Singleton.INST.get(LicensePluginConfig.class))) {
+            // init redis
+            LicensePluginConfig pluginConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(),
+                    LicensePluginConfig.class);
+            // spring data redisTemplate.
+            if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate"))
+                    || Objects.isNull(
+                            Singleton.INST.get(LicensePluginConfig.class))
+                    || !pluginConfig.equals(Singleton.INST.get(LicensePluginConfig.class))) {
                 LettuceConnectionFactory lettuceConnectionFactory = createLettuceConnectionFactory(pluginConfig);
                 lettuceConnectionFactory.afterPropertiesSet();
                 RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
-//                Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
-//                ObjectMapper om = new ObjectMapper();
-//                // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
-//                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-//                // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会跑出异常
-//                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-//                jacksonSerializer.setObjectMapper(om);
 
-                // setObjectMapper方法在Spring Data Redis 3.0中被标记为过时，改用构造函数直接注入配置
-                ObjectMapper om = new ObjectMapper();
-                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                // 替换enableDefaultTyping
-                om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL);
-                // 通过构造函数注入
-                Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
-
-                RedisSerializationContext.SerializationPair<String> keySerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
-                RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
+                RedisSerializationContext.SerializationPair<String> serializationPair = RedisSerializationContext.SerializationPair
+                        .fromSerializer(stringRedisSerializer);
+                RedisSerializationContext<String, String> context = new RedisSerializationContext<>() {
                     @Override
                     public SerializationPair<String> getKeySerializationPair() {
-                        return keySerializationPair;
+                        return serializationPair;
                     }
 
                     @Override
-                    public SerializationPair<Object> getValueSerializationPair() {
-                        return valueSerializationPair;
+                    public SerializationPair<String> getValueSerializationPair() {
+                        return serializationPair;
                     }
 
                     @Override
-                    public SerializationPair getHashKeySerializationPair() {
-                        return keySerializationPair;
+                    public SerializationPair<String> getHashKeySerializationPair() {
+                        return serializationPair;
                     }
 
                     @Override
-                    public SerializationPair getHashValueSerializationPair() {
-                        return hashValueSerializationPair;
+                    public SerializationPair<String> getHashValueSerializationPair() {
+                        return serializationPair;
                     }
 
                     @Override
                     public SerializationPair<String> getStringSerializationPair() {
-                        return keySerializationPair;
+                        return serializationPair;
                     }
                 };
-                ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
-                        new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
+                ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
+                        lettuceConnectionFactory, context);
                 Singleton.INST.single("LicensePluginReactiveRedisTemplate", reactiveRedisTemplate);
                 Singleton.INST.single(LicensePluginConfig.class, pluginConfig);
             }
@@ -142,9 +122,9 @@ public class LicensePluginHandler implements PluginDataHandler {
         config.setMaxTotal(pluginConfig.getMaxActive());
         config.setMaxIdle(pluginConfig.getMaxIdle());
         config.setMinIdle(pluginConfig.getMinIdle());
-//      if (pluginConfig.getMaxWait() != null) {
+        // if (pluginConfig.getMaxWait() != null) {
         config.setMaxWaitMillis(5000L);
-//      }
+        // }
         return config;
     }
 
