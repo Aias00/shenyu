@@ -185,6 +185,8 @@ public enum PluginEnum {
      * Logging Kafka plugin enum.
      */
     LOGGING_KAFKA(180, 0, "loggingKafka"),
+    
+    LOGGING_KAFKA_OPERATION(180, 0, "operationKafka"),
 
     /**
      * Logging Pulsar plugin enum.

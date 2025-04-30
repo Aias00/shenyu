@@ -93,12 +93,14 @@ public class TokenPlugin extends AbstractShenyuPlugin {
                     Map<String, String> userInfoMap = GsonUtils.getInstance().fromJson(userInfo, Map.class);
                     String encoded;
                     encoded = URLEncoder.encode(userInfo, StandardCharsets.UTF_8);
-                    
+                    exchange.getAttributes().put("userInfo", userInfoMap);
                     ServerHttpRequest modifiedRequest = exchange.getRequest()
                             .mutate()
                             .headers(httpHeaders -> {
                                 httpHeaders.set("userId", userInfoMap.getOrDefault("userId", ""));
                                 httpHeaders.set("userName", userInfoMap.getOrDefault("userName", ""));
+                                httpHeaders.set("account", userInfoMap.getOrDefault("account", ""));
+                                httpHeaders.set("deptId", userInfoMap.getOrDefault("deptId", ""));
                                 httpHeaders.set(pluginConfig.getInfoKeyName(), encoded);
                             })
                             .build();

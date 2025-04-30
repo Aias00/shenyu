@@ -19,7 +19,9 @@ package org.apache.shenyu.springboot.starter.plugin.logging.operation.elasticsea
 
 import org.apache.shenyu.plugin.api.ShenyuPlugin;
 import org.apache.shenyu.plugin.base.handler.PluginDataHandler;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.LoggingOperationKafkaPlugin;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.LoggingOperationElasticSearchPlugin;
+import org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingKafkaPluginDataHandler;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandler;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -48,5 +50,22 @@ public class LoggingOperationElasticSearchPluginConfiguration {
     @Bean
     public ShenyuPlugin loggingOperationElasticSearchPlugin() {
         return new LoggingOperationElasticSearchPlugin();
+    }
+    /**
+     * logging elasticsearch plugin data handler.
+     * @return logging elasticsearch PluginDataHandler
+     */
+    @Bean
+    public PluginDataHandler loggingOperationKafkaPluginDataHandler() {
+        return new LoggingKafkaPluginDataHandler();
+    }
+
+    /**
+     * Logging Operation ElasticSearch plugin.
+     * @return LoggingOperationElasticSearchPlugin
+     */
+    @Bean
+    public ShenyuPlugin loggingOperationKafkaPlugin() {
+        return new LoggingOperationKafkaPlugin();
     }
 }

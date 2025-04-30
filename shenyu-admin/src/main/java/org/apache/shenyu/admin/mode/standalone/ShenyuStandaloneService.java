@@ -20,8 +20,12 @@ package org.apache.shenyu.admin.mode.standalone;
 import org.apache.shenyu.admin.mode.ShenyuRunningModeService;
 import org.apache.shenyu.admin.service.impl.UpstreamCheckService;
 import org.apache.shenyu.admin.service.manager.LoadServiceDocEntry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ShenyuStandaloneService implements ShenyuRunningModeService {
+    
+    private static final Logger LOG = LoggerFactory.getLogger(ShenyuStandaloneService.class);
     
     private final UpstreamCheckService upstreamCheckService;
     

@@ -61,20 +61,20 @@ import static org.apache.shenyu.common.constant.Constants.SYS_DEFAULT_NAMESPACE_
 @Service
 public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
     private static final Logger LOG = LoggerFactory.getLogger(LoadServiceDocEntryImpl.class);
-
+    
     @SuppressWarnings("unchecked")
     private static Set<String> supportSwaggerPluginSet = Collections.emptySet();
-
+    
     private final SelectorService selectorService;
-
+    
     private final DiscoveryUpstreamService discoveryUpstreamService;
-
+    
     private final PluginMapper pluginMapper;
-
+    
     private final PullSwaggerDocService pullSwaggerDocService;
-
+    
     private final ShenyuDictService shenyuDictService;
-
+    
     public LoadServiceDocEntryImpl(final SelectorService selectorService,
                                    final DiscoveryUpstreamService discoveryUpstreamService,
                                    final PluginMapper pluginMapper,
@@ -86,7 +86,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         this.pullSwaggerDocService = pullSwaggerDocService;
         this.shenyuDictService = shenyuDictService;
     }
-
+    
     @Override
     public synchronized void loadApiDocument() {
         if (!isEnabledLoad()) {
@@ -97,11 +97,16 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
             LOG.info("load api document No service registered.");
             return;
         }
-        final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
-        LOG.info("load api document, serviceList={}", JsonUtils.toJson(currentServices));
-        pullSwaggerDocService.pullApiDocument(currentServices);
+        try {
+            final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
+            LOG.info("load api document, serviceList={}", JsonUtils.toJson(currentServices));
+            pullSwaggerDocService.pullApiDocument(currentServices);
+        } catch (Exception e) {
+            LOG.error("pull api document err", e);
+        }
+        
     }
-
+    
     @Override
     public void loadDocOnUpstreamChanged(final List<DiscoverySyncData> discoverySyncDataList, final DataEventTypeEnum eventType) {
         if (Objects.nonNull(eventType) && (eventType == DataEventTypeEnum.CREATE || eventType == DataEventTypeEnum.UPDATE)) {
@@ -118,7 +123,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
             pullSwaggerDocService.pullApiDocument(currentServices);
         }
     }
-
+    
     private boolean isEnabledLoad() {
         ShenyuDictVO shenyuInitData = shenyuDictService.findByDictCodeName(AdminConstants.DICT_API_DOC_FLAG_DICTCODE, AdminConstants.DICT_API_DOC_FLAG_DICTNAME);
         if (Objects.nonNull(shenyuInitData) && Boolean.TRUE.toString().equals(shenyuInitData.getDictValue())) {
@@ -127,7 +132,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         LOG.info("load api document global switch is close.");
         return false;
     }
-
+    
     private List<UpstreamInstance> getLastUpdateInstanceList(final List<DiscoverySyncData> discoverySyncDataList) {
         if (CollectionUtils.isEmpty(discoverySyncDataList)) {
             LOG.info("getLastUpdateInstanceList, changedList is empty.");
@@ -138,7 +143,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
-
+    
     private List<UpstreamInstance> getInstances2(final List<DiscoveryUpstreamData> discoveryUpstreamDataList, final String contextPath) {
         List<UpstreamInstance> allInstances = null;
         // Get service instance.
@@ -164,7 +169,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         }
         return allInstances;
     }
-
+    
     /**
      * Get the last started healthy instance of each cluster.
      *
@@ -191,7 +196,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
-
+    
     private UpstreamInstance getClusterLastUpdateInstance(final SelectorVO selectorVO) {
         List<UpstreamInstance> allInstances = getInstances(selectorVO.getId(), selectorVO.getName(), selectorVO.getEnabled());
         if (CollectionUtils.isEmpty(allInstances)) {
@@ -199,7 +204,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         }
         return getClusterLastUpdateInstance(allInstances);
     }
-
+    
     private UpstreamInstance getClusterLastUpdateInstance(final DiscoverySyncData discoverySyncData) {
         if (!supportSwaggerPluginSet.contains(discoverySyncData.getPluginName())) {
             LOG.info("getClusterLastUpdateInstance. pluginName={} does not support pulling API documents.", discoverySyncData.getPluginName());
@@ -211,7 +216,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         }
         return getClusterLastUpdateInstance(allInstances);
     }
-
+    
     private UpstreamInstance getClusterLastUpdateInstance(final List<UpstreamInstance> allInstances) {
         if (CollectionUtils.isEmpty(allInstances)) {
             return null;
@@ -222,7 +227,7 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
                 .max(Comparator.comparing(UpstreamInstance::getStartupTime))
                 .orElse(null);
     }
-
+    
     private List<UpstreamInstance> getInstances(final String selectorId, final String contextPath, final boolean enabled) {
         List<UpstreamInstance> allInstances = null;
         List<DiscoveryUpstreamData> discoveryUpstreamDataList = discoveryUpstreamService.findBySelectorId(selectorId);
@@ -249,5 +254,5 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
         }
         return allInstances;
     }
-
+    
 }

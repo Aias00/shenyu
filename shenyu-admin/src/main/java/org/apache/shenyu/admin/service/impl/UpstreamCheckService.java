@@ -248,14 +248,16 @@ public class UpstreamCheckService {
      * @return whether this module handles
      */
     public boolean checkAndSubmit(final String selectorId, final CommonUpstream commonUpstream) {
-        final boolean pass = UpstreamCheckUtils.checkUrl(commonUpstream.getUpstreamUrl());
-        if (pass) {
-            this.submit(selectorId, commonUpstream);
-            return false;
+        if (checked) {
+            final boolean pass = UpstreamCheckUtils.checkUrl(commonUpstream.getUpstreamUrl());
+            if (pass) {
+                this.submit(selectorId, commonUpstream);
+                return false;
+            }
+            ZOMBIE_SET.add(ZombieUpstream.transform(commonUpstream, zombieCheckTimes, selectorId));
+            LOG.error("add zombie node, url={}", commonUpstream.getUpstreamUrl());
         }
-        ZOMBIE_SET.add(ZombieUpstream.transform(commonUpstream, zombieCheckTimes, selectorId));
-        LOG.error("add zombie node, url={}", commonUpstream.getUpstreamUrl());
-        return true;
+        return false;
     }
 
     /**
