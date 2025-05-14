@@ -125,7 +125,6 @@ public final class IpUtils {
         if (Objects.nonNull(dockerHostIp) && StringUtils.isNoneBlank(dockerHostIp)) {
             return dockerHostIp;
         }
-        
 
         // Traversal Network interface to scan all network interface
         List<NetCard> ipv4Result = new ArrayList<>();
