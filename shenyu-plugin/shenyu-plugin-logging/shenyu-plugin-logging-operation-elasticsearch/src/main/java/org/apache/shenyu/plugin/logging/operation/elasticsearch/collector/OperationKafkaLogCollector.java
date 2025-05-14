@@ -19,7 +19,6 @@ package org.apache.shenyu.plugin.logging.operation.elasticsearch.collector;
 
 import org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollector;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
-import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import org.apache.shenyu.plugin.logging.desensitize.api.matcher.KeyWordMatch;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.ShenyuKafkaRequestLog;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.KafkaLogCollectClient;
