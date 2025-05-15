@@ -72,7 +72,11 @@ public class PullSwaggerDocServiceImpl implements PullSwaggerDocService {
 
     @Override
     public void pullApiDocument(final Set<UpstreamInstance> currentServices) {
-        currentServices.forEach(this::pullApiDocument);
+        try {
+            currentServices.forEach(this::pullApiDocument);
+        }catch (Exception e) {
+            LOG.error("pullApiDocument error", e);
+        }
     }
 
     /**
