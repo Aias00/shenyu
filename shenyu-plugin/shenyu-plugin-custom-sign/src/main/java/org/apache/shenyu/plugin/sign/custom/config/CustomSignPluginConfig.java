@@ -27,6 +27,8 @@ import java.io.Serializable;
  */
 public class CustomSignPluginConfig implements Serializable {
     
+    private String cacheKey;
+    
     /**
      * redis properties.
      */
@@ -229,5 +231,13 @@ public class CustomSignPluginConfig implements Serializable {
      */
     public void setMaxActive(final int maxActive) {
         this.maxActive = maxActive;
+    }
+    
+    public String getCacheKey() {
+        return cacheKey;
+    }
+    
+    public void setCacheKey(final String cacheKey) {
+        this.cacheKey = cacheKey;
     }
 }
