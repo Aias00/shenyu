@@ -68,6 +68,19 @@ INSERT INTO plugin_handle VALUES ('1722804548510507067', '1851223315614683136', 
 INSERT INTO plugin_handle VALUES ('1722804548510507068', '1851223315614683136', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
 INSERT INTO plugin_handle VALUES ('1722804548510507069', '1851223315614683136', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
 
+
+/*insert plugin_handle data for custom_sign */
+INSERT INTO plugin_handle VALUES ('1722804548510508090', '1610902946579136514', 'cacheKey', 'cacheKey', 2, 3, 0, '{"required":"1","defaultValue":"EXPOS:ADMIN:SYS_APP_PARTNER_LIST","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508091', '1610902946579136514', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508092', '1610902946579136514', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508093', '1610902946579136514', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508094', '1610902946579136514', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508095', '1610902946579136514', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508096', '1610902946579136514', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508097', '1610902946579136514', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}') ON CONFLICT DO NOTHING;
+INSERT INTO plugin_handle VALUES ('1722804548510508098', '1610902946579136514', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}') ON CONFLICT DO NOTHING;
+
+
 /* token_info resource */
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768842543116', '1346775491550474240', 'token_info', 'token_info', '/plug/token_info', 'token_info', 1, 0, 'block', 0, 0, '', 1) ON CONFLICT DO NOTHING;
 INSERT INTO resource (id, parent_id, title, name, url, component, resource_type, sort, icon, is_leaf, is_route, perms, status) VALUES ('1635193768850931812', '1635193768842543116', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:add', 1) ON CONFLICT DO NOTHING;
