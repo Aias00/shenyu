@@ -74,7 +74,7 @@ public class PullSwaggerDocServiceImpl implements PullSwaggerDocService {
     public void pullApiDocument(final Set<UpstreamInstance> currentServices) {
         try {
             currentServices.forEach(this::pullApiDocument);
-        }catch (Exception e) {
+        } catch (Exception e) {
             LOG.error("pullApiDocument error", e);
         }
     }
