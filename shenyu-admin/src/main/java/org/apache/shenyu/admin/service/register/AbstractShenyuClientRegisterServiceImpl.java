@@ -368,6 +368,9 @@ public abstract class AbstractShenyuClientRegisterServiceImpl extends FallbackSh
                 .build();
 
         String conditionPath = this.rewritePath(path);
+        if (!conditionPath.endsWith(AdminConstants.URI_SUFFIX) && !conditionPath.contains("*")) {
+            conditionPath = conditionPath + AdminConstants.URI_SUFFIX;
+        }
         LOG.info("rewrite path: {} to {}", path, conditionPath);
         RuleConditionDTO ruleConditionDTO = RuleConditionDTO.builder()
                 .paramType(ParamTypeEnum.URI.getName())
