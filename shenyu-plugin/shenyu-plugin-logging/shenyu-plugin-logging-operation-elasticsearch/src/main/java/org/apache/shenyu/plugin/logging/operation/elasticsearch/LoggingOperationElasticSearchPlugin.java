@@ -117,7 +117,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             // Check if any map contains matching method and URI
             Map<String, Object> matchedConfig = functionList.stream().filter(map -> {
                 String configMethod = String.valueOf(map.get("method"));
-                String configUri = String.valueOf(map.get("url"));
+                String configUri = String.valueOf(map.get("uri"));
                 return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
             }).findFirst().orElse(null);
             
@@ -146,7 +146,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setTitle(String.valueOf(matchedConfig.get("title")));
             requestInfo.setOpType(String.valueOf(matchedConfig.get("opType")));
             requestInfo.setOpContent(String.valueOf(matchedConfig.get("opContent")));
-            requestInfo.setUri(String.valueOf(matchedConfig.get("url")));
+            requestInfo.setUri(String.valueOf(matchedConfig.get("uri")));
             requestInfo.setMenuCode(String.valueOf(matchedConfig.get("menuCode")));
             requestInfo.setUserId(userId);
             requestInfo.setUserName(userName);

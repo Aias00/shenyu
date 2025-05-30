@@ -36,10 +36,8 @@ import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.constant.GenericLoggingConstant;
 import org.apache.shenyu.plugin.logging.common.entity.CommonLoggingRuleHandle;
 import org.apache.shenyu.plugin.logging.common.handler.AbstractLogPluginDataHandler;
-import org.apache.shenyu.plugin.logging.common.utils.LogCollectConfigUtils;
 import org.apache.shenyu.plugin.logging.common.utils.LogCollectUtils;
 import org.apache.shenyu.plugin.logging.desensitize.api.enums.DataDesensitizeEnum;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationEsServerHttpResponse;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationKafkaLogCollector;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationKafkaServerHttpResponse;
 import org.slf4j.Logger;
@@ -98,7 +96,6 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
         return requestLog;
     }
     
-    
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                                 final SelectorData selector, final RuleData rule) {
@@ -143,7 +140,7 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
             // Check if any map contains matching method and URI
             Map<String, Object> matchedConfig = functionList.stream().filter(map -> {
                 String configMethod = String.valueOf(map.get("method"));
-                String configUri = String.valueOf(map.get("url"));
+                String configUri = String.valueOf(map.get("uri"));
                 return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
             }).findFirst().orElse(null);
             
