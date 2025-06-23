@@ -56,6 +56,8 @@ public class LicensePlugin extends AbstractShenyuPlugin {
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.LICENSE_EXPIRATION, null);
         LicensePluginConfig pluginConfig = Singleton.INST.get(LicensePluginConfig.class);
+        String path = exchange.getRequest().getURI().getPath();
+        LOG.info("license plugin path:{}", path);
         LOG.info("get config:{}", JsonUtils.toJson(pluginConfig));
         return this.getLicenseInfo()
                 .flatMap(licenseValue -> {
@@ -65,13 +67,32 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     }
                     // 在这里处理异步结果license
                     try {
-                        String licenseInfo = licenseValue.get().toString();
-//                        String licenseInfo = GsonUtils.getInstance().toJson(licenseValue.get());
+                        Object valueObj = licenseValue.get();
+                        String licenseInfo;
+                        try {
+                            String temp = GsonUtils.getInstance().toJson(valueObj);
+                            Map<String, Object> stringObjectMap = GsonUtils.getInstance().convertToMap(temp);
+                            licenseInfo = stringObjectMap.get("licenseInfo").toString();
+                            LOG.info("licenseValue转换json成功:{}", licenseInfo);
+                        } catch (Exception e) {
+                            LOG.error("licenseValue转换json失败，使用string方式解析license", e);
+                            String temp = valueObj.toString();
+                            Map<String, Object> stringObjectMap = GsonUtils.getInstance().convertToMap(temp);
+                            licenseInfo = stringObjectMap.get("licenseInfo").toString();
+                        }
                         LOG.info("licenseInfo :{}", licenseInfo);
-                        Map<String, Object> stringObjectMap = GsonUtils.getInstance().convertToMap(licenseInfo);
-                        String decrypted = AES.decrypt(stringObjectMap.get("licenseInfo").toString(), "DQyA2XoJ3vORH4Wb3ckMVpjFPh2tVYV3ibkRgWzmhQc=", "U8TA8pMUq7Sz1VYsut+95w==");
+                        
+                        String decrypted = AES.decrypt(licenseInfo, "DQyA2XoJ3vORH4Wb3ckMVpjFPh2tVYV3ibkRgWzmhQc=", "U8TA8pMUq7Sz1VYsut+95w==");
                         LOG.info("license decrypted:{}", decrypted);
                         Map<String, Object> licenseMap = GsonUtils.getInstance().convertToMap(decrypted);
+                        // 检查license是否可以和系统配置进行匹配
+                        String productUUID = System.getenv("PRODUCT_UUID");
+                        LOG.info("获取到的productUUID env:{}", productUUID);
+                        if (productUUID == null || !licenseMap.containsKey("productUUID") || !productUUID.equals(licenseMap.get("productUUID"))) {
+                            LOG.error("license productUUID不匹配");
+                            return WebFluxResultUtils.result(exchange, error);
+                        }
+                        
                         Object licenseExpired = licenseMap.get("licenseExpired");
                         if (licenseExpired == null || "true".equals(licenseExpired.toString())) {
                             LOG.error("license已过期");
