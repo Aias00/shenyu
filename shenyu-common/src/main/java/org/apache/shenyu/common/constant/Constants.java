@@ -296,7 +296,7 @@ public interface Constants {
     /**
      * The constant TIME_OUT.
      */
-    long TIME_OUT = 3000;
+    long TIME_OUT = 150000;
     
     /**
      * The constant COLONS.
