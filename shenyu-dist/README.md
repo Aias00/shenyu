@@ -5,7 +5,7 @@ The `shenyu-dist` module is used to build packages and releases.
 ### Quickstart
 
 * git clone https://github.com/apache/shenyu.git
-* mvn clean package -Dmaven.javadoc.skip=true -Dmaven.test.skip=true
+* mvn clean package -Dmaven.javadoc.skip=true -Dmaven.test.skip=true -Dcheckstyle.skip=true
 
 Then you will see the `dist` directory in root directory.
 
@@ -15,7 +15,7 @@ Then you will see the `dist` directory in root directory.
 docker build
 ```
 cd shenyu 
-mvn clean package -Prelease,docker -Dmaven.javadoc.skip=true -Dmaven.test.skip=true
+mvn clean package -Prelease,docker -Dmaven.javadoc.skip=true -Dmaven.test.skip=true -Dcheckstyle.skip=true
 ```
 
 If build success, run `docker images` and you will see like this.
