@@ -44,6 +44,10 @@ public class OperationLog extends ShenyuRequestLog {
     
     private String userId;
     
+    private String deptId;
+    
+    private String tenantId;
+    
     public String getModuleCode() {
         return moduleCode;
     }
@@ -124,5 +128,21 @@ public class OperationLog extends ShenyuRequestLog {
     
     public void setUserId(final String userId) {
         this.userId = userId;
+    }
+    
+    public String getDeptId() {
+        return deptId;
+    }
+    
+    public void setDeptId(final String deptId) {
+        this.deptId = deptId;
+    }
+    
+    public String getTenantId() {
+        return tenantId;
+    }
+    
+    public void setTenantId(final String tenantId) {
+        this.tenantId = tenantId;
     }
 }

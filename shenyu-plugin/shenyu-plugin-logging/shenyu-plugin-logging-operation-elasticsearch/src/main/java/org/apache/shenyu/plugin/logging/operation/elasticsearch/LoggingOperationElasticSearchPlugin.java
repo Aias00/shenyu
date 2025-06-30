@@ -91,6 +91,8 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         String requestUri = request.getURI().getRawPath();
         String userId = request.getHeaders().getFirst("userId");
         String userName = request.getHeaders().getFirst("userName");
+        String deptId = request.getHeaders().getFirst("deptId");
+        String tenantId = request.getHeaders().getFirst("tenantId");
         LOG.info("request method: {}, request uri: {}", requestMethod, requestUri);
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
@@ -149,6 +151,8 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setUri(String.valueOf(matchedConfig.get("uri")));
             requestInfo.setMenuCode(String.valueOf(matchedConfig.get("menuCode")));
             requestInfo.setUserId(userId);
+            requestInfo.setDeptId(deptId);
+            requestInfo.setTenantId(tenantId);
             requestInfo.setUserName(userName);
             
             LoggingServerHttpRequest<OperationLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
