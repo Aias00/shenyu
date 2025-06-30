@@ -78,37 +78,37 @@ public class TokenPluginHandler implements PluginDataHandler {
 
                 RedisSerializationContext.SerializationPair<String> keySerializationPair =
                         RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
-                RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
+                RedisSerializationContext.SerializationPair<String> valueSerializationPair =
+                        RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
                 RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
                         RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
+                RedisSerializationContext<String, String> context = new RedisSerializationContext<>() {
                     @Override
                     public SerializationPair<String> getKeySerializationPair() {
                         return keySerializationPair;
                     }
-
+                    
                     @Override
-                    public SerializationPair<Object> getValueSerializationPair() {
+                    public SerializationPair<String> getValueSerializationPair() {
                         return valueSerializationPair;
                     }
-
+                    
                     @Override
                     public SerializationPair getHashKeySerializationPair() {
                         return keySerializationPair;
                     }
-
+                    
                     @Override
                     public SerializationPair getHashValueSerializationPair() {
                         return hashValueSerializationPair;
                     }
-
+                    
                     @Override
                     public SerializationPair<String> getStringSerializationPair() {
                         return keySerializationPair;
                     }
                 };
-                ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
+                ReactiveRedisTemplate<String, String> reactiveRedisTemplate =
                         new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
                 Singleton.INST.single("TokenPluginReactiveRedisTemplate", reactiveRedisTemplate);
                 Singleton.INST.single(TokenPluginConfig.class, pluginConfig);

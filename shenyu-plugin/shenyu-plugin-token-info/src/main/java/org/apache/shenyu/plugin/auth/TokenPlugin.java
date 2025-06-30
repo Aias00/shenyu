@@ -20,7 +20,6 @@ package org.apache.shenyu.plugin.auth;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
-import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.JsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
@@ -87,20 +86,28 @@ public class TokenPlugin extends AbstractShenyuPlugin {
                         return chain.execute(exchange);
                     }
                     // 在这里处理异步结果tokenValue
-                    String userInfo = GsonUtils.getInstance().toJson(tokenValue.get());
+                    String userInfo = tokenValue.get();
                     LOG.info("get userInfo:{}", userInfo);
                     // 将userInfo转换成map
-                    Map<String, String> userInfoMap = GsonUtils.getInstance().fromJson(userInfo, Map.class);
-                    String encoded;
-                    encoded = URLEncoder.encode(userInfo, StandardCharsets.UTF_8);
+                    Map<String, Object> userInfoMap = JsonUtils.jsonToMap(userInfo, Object.class);
+//                    Map<String, String> userInfoMap = GsonUtils.getInstance().fromJson(userInfo, Map.class);
+                    String encoded = URLEncoder.encode(userInfo, StandardCharsets.UTF_8);
                     exchange.getAttributes().put("userInfo", userInfoMap);
+                    LOG.info("get userInfoMap:{}", JsonUtils.toJson(userInfoMap));
                     ServerHttpRequest modifiedRequest = exchange.getRequest()
                             .mutate()
                             .headers(httpHeaders -> {
-                                httpHeaders.set("userId", userInfoMap.getOrDefault("userId", ""));
-                                httpHeaders.set("userName", userInfoMap.getOrDefault("userName", ""));
-                                httpHeaders.set("account", userInfoMap.getOrDefault("account", ""));
-                                httpHeaders.set("deptId", userInfoMap.getOrDefault("deptId", ""));
+                                if (userInfoMap.get("id") != null) {
+                                    httpHeaders.set("userId", userInfoMap.get("id").toString());
+                                }
+                                httpHeaders.set("userName", (String) userInfoMap.getOrDefault("username", ""));
+                                httpHeaders.set("account", (String) userInfoMap.getOrDefault("account", ""));
+                                if (userInfoMap.get("deptId") != null) {
+                                    httpHeaders.set("deptId", userInfoMap.get("deptId").toString());
+                                }
+                                if (userInfoMap.get("tenantId") != null) {
+                                    httpHeaders.set("tenantId", userInfoMap.get("tenantId").toString());
+                                }
                                 httpHeaders.set(pluginConfig.getInfoKeyName(), encoded);
                             })
                             .build();
@@ -112,7 +119,7 @@ public class TokenPlugin extends AbstractShenyuPlugin {
     }
 
     @SuppressWarnings("unchecked")
-    private Mono<Optional<Object>> getUserTokenInfo(final String tokenCacheKeyPrefix, final String token) {
+    private Mono<Optional<String>> getUserTokenInfo(final String tokenCacheKeyPrefix, final String token) {
         LOG.info("get userInfo, tokenKey:{}", tokenCacheKeyPrefix + token);
         //a、以reactive的方式查询redis，获取token对应value值
         return Singleton.INST.get(ReactiveRedisTemplate.class, "TokenPluginReactiveRedisTemplate").opsForValue().get(tokenCacheKeyPrefix + token)
