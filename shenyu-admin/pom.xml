@@ -372,11 +372,6 @@
             <scope>compile</scope>
         </dependency>
         <!-- shenyu-admin-listener end-->
-        <dependency>
-            <groupId>com.highgo</groupId>
-            <artifactId>HgdbJdbc</artifactId>
-            <version>6.2.4</version>
-        </dependency>
     </dependencies>
 
     <profiles>
