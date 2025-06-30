@@ -93,7 +93,7 @@ public class DividePlugin extends AbstractShenyuPlugin {
         }
         List<Upstream> upstreamList = UpstreamCacheManager.getInstance().findUpstreamListBySelectorId(selector.getId());
         if (CollectionUtils.isEmpty(upstreamList)) {
-            LOG.error("divide upstream configuration error： {}", selector);
+            LOG.error("divide upstream list is empty： {}", selector);
             Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.CANNOT_FIND_HEALTHY_UPSTREAM_URL);
             return WebFluxResultUtils.result(exchange, error);
         }
