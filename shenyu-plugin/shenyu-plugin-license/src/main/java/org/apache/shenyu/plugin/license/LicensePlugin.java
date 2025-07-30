@@ -75,7 +75,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                             licenseInfo = stringObjectMap.get("licenseInfo").toString();
                             LOG.info("licenseValue转换json成功:{}", licenseInfo);
                         } catch (Exception e) {
-                            LOG.error("licenseValue转换json失败，使用string方式解析license", e);
+                            LOG.error("licenseValue转换json失败，使用string方式解析license");
                             String temp = valueObj.toString();
                             Map<String, Object> stringObjectMap = GsonUtils.getInstance().convertToMap(temp);
                             licenseInfo = stringObjectMap.get("licenseInfo").toString();
