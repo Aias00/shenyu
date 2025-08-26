@@ -54,12 +54,12 @@ public class DivideRuleHandle implements RuleHandle {
     /**
      * headerMaxSize.
      */
-    private long headerMaxSize;
+    private long headerMaxSize = 65535L;
 
     /**
      * requestMaxSize.
      */
-    private long requestMaxSize;
+    private long requestMaxSize = 65535L;
     
     /**
      * New instance divide rule handle.
