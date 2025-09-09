@@ -88,7 +88,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                         // 检查license是否可以和系统配置进行匹配
                         String productUUID = System.getenv("PRODUCT_UUID");
                         LOG.info("获取到的productUUID env:{}", productUUID);
-                        if (productUUID == null || !licenseMap.containsKey("productUUID") || !productUUID.equals(licenseMap.get("productUUID"))) {
+                        if (productUUID == null || !licenseMap.containsKey("productUUID") || !licenseMap.get("productUUID").toString().contains(productUUID)) {
                             LOG.error("license productUUID不匹配");
                             return WebFluxResultUtils.result(exchange, error);
                         }
