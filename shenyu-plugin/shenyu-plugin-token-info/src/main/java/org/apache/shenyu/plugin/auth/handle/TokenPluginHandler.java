@@ -18,7 +18,9 @@
 package org.apache.shenyu.plugin.auth.handle;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
@@ -60,19 +62,22 @@ public class TokenPluginHandler implements PluginDataHandler {
                 LettuceConnectionFactory lettuceConnectionFactory = createLettuceConnectionFactory(pluginConfig);
                 lettuceConnectionFactory.afterPropertiesSet();
                 RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
-//                Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
-//                ObjectMapper om = new ObjectMapper();
-//                // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
-//                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-//                // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会跑出异常
-//                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-//                jacksonSerializer.setObjectMapper(om);
-
-                // setObjectMapper方法在Spring Data Redis 3.0中被标记为过时，改用构造函数直接注入配置
+                
+                // 配置 ObjectMapper
                 ObjectMapper om = new ObjectMapper();
                 om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                // 替换enableDefaultTyping
-                om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL);
+                
+                // *** 关键修改：指定使用 PROPERTY 方式而不是默认的 WRAPPER_ARRAY ***
+                om.activateDefaultTyping(
+                        om.getPolymorphicTypeValidator(),
+                        ObjectMapper.DefaultTyping.NON_FINAL,
+                        JsonTypeInfo.As.PROPERTY  // 添加这个参数
+                );
+                
+                // 添加容错配置
+                om.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+                om.configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false);
+                
                 // 通过构造函数注入
                 Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
 
