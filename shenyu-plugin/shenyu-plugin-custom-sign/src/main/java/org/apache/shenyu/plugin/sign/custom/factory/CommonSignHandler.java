@@ -31,6 +31,9 @@ import org.springframework.util.MultiValueMap;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -52,9 +55,10 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         // 获取全部参数(包括URL和body上的)
 //        SortedMap<String, String> requestParams;
         try {
+            String appKey = signInfo.get("appKey").toString();
             String appSecret = signInfo.get("appSecret").toString();
 //            requestParams = getParams(request);
-            String built = buildSignature(request, appSecret);
+            String built = buildSignature(request, appKey, appSecret);
             String in = request.getHeaders().getFirst("sign");
             LOG.info("生成的签名信息:{}, 传入的签名信息:{}", built, in);
             return built.equals(in);
@@ -76,10 +80,10 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
      * @param appSecret appSecret
      * @return sign
      */
-    private String buildSignature(final ServerHttpRequest request, final String appSecret) {
-        SortedMap<String, String> param = new TreeMap<>();
+    private String buildSignature(final ServerHttpRequest request, final String appKey, final String appSecret) {
+        SortedMap<String, Object> param = new TreeMap<>();
         // 获取header头上的参数
-        param.put("appKey", request.getHeaders().getFirst("appKey"));
+        param.put("appKey", appKey);
         param.put("timestamp", request.getHeaders().getFirst("timestamp"));
         // 获取URL上的参数
         Map<String, String> urlParams = getQueryParams(request);
@@ -87,31 +91,46 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             param.putAll(urlParams);
         }
         // get请求不需要拿body参数
-        if (!HttpMethod.GET.equals(request.getMethod())) {
-//            Map<String, String> requestBodyParam = getRequestBodyParam(request);
-            StringBuilder sb = new StringBuilder();
-            request.getBody().subscribe(buffer -> {
-                byte[] bytes = new byte[buffer.readableByteCount()];
-                buffer.read(bytes);
-                DataBufferUtils.release(buffer);
-                String bodyString = new String(bytes, StandardCharsets.UTF_8);
-                sb.append(bodyString);
-            });
-            LOG.debug("request body:{}", sb);
-            //转化成json对象
-            Map<String, String> requestBodyParam = GsonUtils.getInstance().fromJson(sb.toString(), Map.class);
-            // 将URL的参数和body参数进行合并
-            if (requestBodyParam != null) {
-                param.putAll(requestBodyParam);
-            }
-        }
+//        if (!HttpMethod.GET.equals(request.getMethod())) {
+////            Map<String, String> requestBodyParam = getRequestBodyParam(request);
+//            StringBuilder sb = new StringBuilder();
+//            request.getBody().subscribe(buffer -> {
+//                byte[] bytes = new byte[buffer.readableByteCount()];
+//                buffer.read(bytes);
+//                DataBufferUtils.release(buffer);
+//                String bodyString = new String(bytes, StandardCharsets.UTF_8);
+//                sb.append(bodyString);
+//            });
+//            LOG.debug("request body:{}", sb);
+//            //转化成json对象，使用 Object 类型以支持各种值类型（String、Number、List、Map 等）
+//            Map<String, Object> requestBodyParam = GsonUtils.getInstance().fromJson(sb.toString(), Map.class);
+//            // 将URL的参数和body参数进行合并
+//            if (requestBodyParam != null) {
+//                param.putAll(requestBodyParam);
+//            }
+//        }
         String trim = param.entrySet().stream().map(entry -> {
             Object value = entry.getValue();
             String valueStr;
+            // 处理 Map 类型，转换为 JSON 字符串
+            // 需要规范化数字类型，确保整数保持为整数格式（1.0 -> 1）
             if (value instanceof Map) {
-                valueStr = GsonUtils.getInstance().toJson(value);
-            } else {
+                Object normalizedValue = normalizeNumbers(value);
+                valueStr = GsonUtils.getInstance().toJson(normalizedValue);
+            } 
+            // 处理 List/Collection 类型，转换为 JSON 字符串
+            // 需要规范化数字类型，确保整数保持为整数格式（1.0 -> 1）
+            else if (value instanceof java.util.Collection) {
+                Object normalizedValue = normalizeNumbers(value);
+                valueStr = GsonUtils.getInstance().toJson(normalizedValue);
+            }
+            // 处理 String 类型，直接使用
+            else if (value instanceof String) {
                 valueStr = (String) value;
+            }
+            // 处理其他类型（Number、Boolean 等），转换为字符串
+            else {
+                valueStr = String.valueOf(value);
             }
 
             return String.join("=", entry.getKey(), valueStr);
@@ -182,5 +201,49 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         return params.toSingleValueMap();
     }
 
+    /**
+     * 规范化数字类型，确保整数保持为整数格式（1.0 -> 1）
+     * 递归处理集合和 Map 中的数字
+     *
+     * @param value 需要规范化的值
+     * @return 规范化后的值
+     */
+    private Object normalizeNumbers(Object value) {
+        if (value == null) {
+            return null;
+        }
+        
+        // 处理集合类型
+        if (value instanceof Collection) {
+            Collection<?> collection = (Collection<?>) value;
+            List<Object> normalizedList = new ArrayList<>();
+            for (Object item : collection) {
+                normalizedList.add(normalizeNumbers(item));
+            }
+            return normalizedList;
+        }
+        
+        // 处理 Map 类型
+        if (value instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) value;
+            Map<Object, Object> normalizedMap = new java.util.LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                normalizedMap.put(entry.getKey(), normalizeNumbers(entry.getValue()));
+            }
+            return normalizedMap;
+        }
+        
+        // 处理数字类型：将 Double 类型的整数值转换为 Integer
+        if (value instanceof Double) {
+            Double doubleValue = (Double) value;
+            // 检查是否为整数值（没有小数部分）
+            if (doubleValue == doubleValue.intValue()) {
+                return doubleValue.intValue();
+            }
+        }
+        
+        // 其他类型直接返回
+        return value;
+    }
 
 }

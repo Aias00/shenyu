@@ -18,7 +18,9 @@
 package org.apache.shenyu.plugin.sign.custom;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
@@ -73,11 +75,20 @@ public class CustomSignPluginHandler implements PluginDataHandler {
                 //                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
                 //                jacksonSerializer.setObjectMapper(om);
                 
-                // setObjectMapper方法在Spring Data Redis 3.0中被标记为过时，改用构造函数直接注入配置
+                // 配置 ObjectMapper
                 ObjectMapper om = new ObjectMapper();
                 om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                // 替换enableDefaultTyping
-                om.activateDefaultTyping(om.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL);
+                
+                // 配置更宽松的反序列化设置，避免类型信息不匹配问题
+                om.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+                om.configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false);
+                om.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
+                om.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+                
+                // 不启用类型信息，因为存储的是简单的 JSON 数据（List<Map>），不需要多态支持
+                // 这样可以避免类型信息格式不匹配导致的反序列化错误
+                // 默认情况下 ObjectMapper 不包含类型信息，这样可以兼容 Redis 中已有的纯 JSON 数据
+                
                 // 通过构造函数注入
                 Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
                 
