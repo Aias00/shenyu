@@ -69,17 +69,11 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         CustomSignPluginConfig pluginConfig = Singleton.INST.get(CustomSignPluginConfig.class);
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_IS_NOT_PASS, null);
         //        LOG.info("error obj:{}", JsonUtils.toJson(error));
-        String appKey = exchange.getRequest().getHeaders().getFirst("appKey");
+        String clientId = exchange.getRequest().getHeaders().getFirst("clientId");
         String timestamp = exchange.getRequest().getHeaders().getFirst("timestamp");
         String sign = exchange.getRequest().getHeaders().getFirst("sign");
-        if (StringUtils.isBlank(appKey)) {
-            LOG.info("appKey is blank, try clientId");
-            appKey = exchange.getRequest().getHeaders().getFirst("clientId");
-            if (StringUtils.isBlank(appKey)) {
-                LOG.info("clientId is also blank");
-                return WebFluxResultUtils.result(exchange, error);
-            }
-//            return WebFluxResultUtils.result(exchange, error);
+        if (StringUtils.isBlank(clientId)) {
+            return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(sign)) {
             LOG.info("sign is blank");
@@ -103,8 +97,6 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         }
         
         final Object finalError = error;
-        final String finalAppKey = appKey;
-        final String finalAppKey1 = appKey;
         return this.getAppInfo(pluginConfig).flatMap(appInfoString -> {
             if (!appInfoString.isPresent()) {
                 LOG.info("appInfo not present");
@@ -113,7 +105,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
             // 在这里处理异步结果 appInfo
             try {
                 String appInfo = GsonUtils.getInstance().toJson(appInfoString.get());
-                LOG.info("appInfo :{}", appInfo);
+                LOG.info("appInfo : {}", appInfo);
                 // Convert Redis value to List<Map>
                 ObjectMapper objectMapper = new ObjectMapper();
                 List<Map<String, Object>> appList;
@@ -126,10 +118,10 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 }
                 
                 // Check if any map contains matching method and URI
-                Map<String, Object> appConfig = appList.stream().filter(map -> finalAppKey.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
+                Map<String, Object> appConfig = appList.stream().filter(map -> clientId.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
                 
                 if (appConfig == null) {
-                    LOG.info("appKey {} not configured, skipping", finalAppKey1);
+                    LOG.info("clientId {} not configured, skipping", clientId);
                     return WebFluxResultUtils.result(exchange, finalError);
                 }
                 

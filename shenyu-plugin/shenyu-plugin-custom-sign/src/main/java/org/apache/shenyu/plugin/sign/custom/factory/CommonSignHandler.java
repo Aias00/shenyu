@@ -45,7 +45,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
     private static final Logger LOG = LoggerFactory.getLogger(CommonSignHandler.class);
 
     /**
-     * 1. 对除签名外的所有请求参数按key做升序排列，value无需编码。（假设当前时间戳是1251234334，有三个参数，c=1,b=2,a=3,加上时间戳之后，
+     * 1. 对除签名外的所有请求参数按key做升序排列，value无需编码，body中的数据不参与签名。（假设当前时间戳是1251234334，有三个参数，c=1,b=2,a=3,加上时间戳之后，
      * 按key排序为：a=3,b=2,c=1,timestamp=1251234334）
      * 2. 把参数名和参数值连接成字符串并排序，得到拼装字符：a3b2c1timestamp1251234334
      * 3. 用申请的appSecret连接到拼装字符串的头部和尾部，然后进行32位MD5加密，最后得到的MD5加密摘要转化为大写。
@@ -55,10 +55,10 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         // 获取全部参数(包括URL和body上的)
 //        SortedMap<String, String> requestParams;
         try {
-            String appKey = signInfo.get("appKey").toString();
-            String appSecret = signInfo.get("appSecret").toString();
+            String clientId = signInfo.get("appKey").toString();
+            String clientSecret = signInfo.get("appSecret").toString();
 //            requestParams = getParams(request);
-            String built = buildSignature(request, appKey, appSecret);
+            String built = buildSignature(request, clientId, clientSecret);
             String in = request.getHeaders().getFirst("sign");
             LOG.info("生成的签名信息:{}, 传入的签名信息:{}", built, in);
             return built.equals(in);
@@ -77,13 +77,13 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
      * 构建sign.
      *
      * @param request   request
-     * @param appSecret appSecret
+     * @param clientSecret clientSecret
      * @return sign
      */
-    private String buildSignature(final ServerHttpRequest request, final String appKey, final String appSecret) {
+    private String buildSignature(final ServerHttpRequest request, final String clientId, final String clientSecret) {
         SortedMap<String, Object> param = new TreeMap<>();
         // 获取header头上的参数
-        param.put("appKey", appKey);
+        param.put("clientId", clientId);
         param.put("timestamp", request.getHeaders().getFirst("timestamp"));
         // 获取URL上的参数
         Map<String, String> urlParams = getQueryParams(request);
@@ -134,7 +134,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             }
 
             return String.join("=", entry.getKey(), valueStr);
-        }).collect(Collectors.joining("&")).trim().concat("&" + "appSecret" + "=" + appSecret);
+        }).collect(Collectors.joining("&")).trim().concat("&" + "clientSecret" + "=" + clientSecret);
         LOG.info("trim for sign:{}", trim);
         return DigestUtils.md5DigestAsHex(trim.getBytes()).toUpperCase();
     }
