@@ -73,12 +73,20 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         String timestamp = exchange.getRequest().getHeaders().getFirst("timestamp");
         String sign = exchange.getRequest().getHeaders().getFirst("sign");
         if (StringUtils.isBlank(appKey)) {
-            return WebFluxResultUtils.result(exchange, error);
+            LOG.info("appKey is blank, try clientId");
+            appKey = exchange.getRequest().getHeaders().getFirst("clientId");
+            if (StringUtils.isBlank(appKey)) {
+                LOG.info("clientId is also blank");
+                return WebFluxResultUtils.result(exchange, error);
+            }
+//            return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(sign)) {
+            LOG.info("sign is blank");
             return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(timestamp)) {
+            LOG.info("timestamp is blank");
             error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_TIME_IS_TIMEOUT.getCode(), "请求时间不存在", null);
             return WebFluxResultUtils.result(exchange, error);
         }
@@ -95,6 +103,8 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         }
         
         final Object finalError = error;
+        final String finalAppKey = appKey;
+        final String finalAppKey1 = appKey;
         return this.getAppInfo(pluginConfig).flatMap(appInfoString -> {
             if (!appInfoString.isPresent()) {
                 LOG.info("appInfo not present");
@@ -116,10 +126,10 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 }
                 
                 // Check if any map contains matching method and URI
-                Map<String, Object> appConfig = appList.stream().filter(map -> appKey.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
+                Map<String, Object> appConfig = appList.stream().filter(map -> finalAppKey.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
                 
                 if (appConfig == null) {
-                    LOG.info("appKey {} not configured, skipping", appKey);
+                    LOG.info("appKey {} not configured, skipping", finalAppKey1);
                     return WebFluxResultUtils.result(exchange, finalError);
                 }
                 
