@@ -26,7 +26,7 @@ INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) 
 
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136513', 'operationEs', NULL, 'Logging', 190, 1);
 
-INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136514', 'customSign', '{"url":"localhost:6379"}', 'Authentication', 190, 1);
+INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136514', 'custom_sign', '{"url":"localhost:6379"}', 'Authentication', 190, 1);
 
 INSERT IGNORE INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1610902946579136515', 'operationKafka', NULL, 'Logging', 190, 1);
 
