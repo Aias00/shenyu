@@ -73,6 +73,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         String timestamp = exchange.getRequest().getHeaders().getFirst("timestamp");
         String sign = exchange.getRequest().getHeaders().getFirst("sign");
         if (StringUtils.isBlank(clientId)) {
+            LOG.info("clientId is blank");
             return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(sign)) {
