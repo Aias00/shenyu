@@ -18,17 +18,11 @@
 package org.apache.shenyu.admin.listener;
 
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.admin.mode.ShenyuRunningModeService;
-import org.apache.shenyu.admin.utils.ShenyuDomain;
-import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.utils.IpUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 
@@ -38,39 +32,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class ApplicationStartListener implements ApplicationListener<WebServerInitializedEvent> {
     
-    private static final Logger LOGGER = LoggerFactory.getLogger(ApplicationStartListener.class);
-    
     @Value("${server.servlet.context-path:}")
     private String contextPath;
     
     @Resource
     private ShenyuRunningModeService shenyuRunningModeService;
     
-    @Resource
-    private Environment environment;
-    
     @Override
     public void onApplicationEvent(final WebServerInitializedEvent event) {
         int port = event.getWebServer().getPort();
         final String host = IpUtils.getHost();
-
-        String domain = environment.getProperty(Constants.HTTP_PATH);
-        LOGGER.info("shenyu admin httpPath from environment:{}", domain);
-        if (StringUtils.isBlank(domain)) {
-            domain = System.getenv(Constants.HTTP_PATH);
-            LOGGER.info("shenyu admin httpPath from env:{}", domain);
-        }
-        if (StringUtils.isBlank(domain)) {
-            domain = System.getProperty(Constants.HTTP_PATH);
-            LOGGER.info("shenyu admin httpPath from properties:{}", domain);
-        }
-        if (StringUtils.isBlank(domain)) {
-            LOGGER.info("shenyu admin domain is null");
-            ShenyuDomain.getInstance().setHttpPath("http://" + String.join(":", host, String.valueOf(port)) + contextPath);
-        } else {
-            LOGGER.info("shenyu admin domain is :{}", domain);
-            ShenyuDomain.getInstance().setHttpPath(domain);
-        }
         
         shenyuRunningModeService.start(host, port, contextPath);
     }
