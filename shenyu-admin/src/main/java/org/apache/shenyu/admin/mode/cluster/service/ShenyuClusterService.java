@@ -87,7 +87,7 @@ public class ShenyuClusterService implements ShenyuRunningModeService {
             upstreamCheckService.setup();
             
             // load api
-            loadServiceDocEntry.loadApiDocument();
+//            loadServiceDocEntry.loadApiDocument();
             
             boolean renewed = shenyuClusterSelectMasterService.checkMasterStatus();
             

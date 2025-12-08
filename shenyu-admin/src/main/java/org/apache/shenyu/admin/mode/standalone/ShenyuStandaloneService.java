@@ -42,7 +42,7 @@ public class ShenyuStandaloneService implements ShenyuRunningModeService {
         // start upstream check task
         upstreamCheckService.setup();
         // load api
-        loadServiceDocEntry.loadApiDocument();
+//        loadServiceDocEntry.loadApiDocument();
     }
     
     @Override

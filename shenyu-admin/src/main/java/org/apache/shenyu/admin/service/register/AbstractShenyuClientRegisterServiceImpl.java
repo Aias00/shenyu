@@ -165,9 +165,9 @@ public abstract class AbstractShenyuClientRegisterServiceImpl extends FallbackSh
         registerMetadata(dto);
         //handler context path
         String contextPath = dto.getContextPath();
-        if (StringUtils.isNotEmpty(contextPath)) {
+//        if (StringUtils.isNotEmpty(contextPath)) {
 //            registerContextPath(dto);
-        }
+//        }
         return ShenyuResultMessage.SUCCESS;
     }
 
