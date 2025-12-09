@@ -293,12 +293,12 @@ public class DashboardUserServiceImpl implements DashboardUserService {
                     if (Boolean.FALSE.equals(loginUser.getEnabled())) {
                         return loginUser;
                     }
-                    if (clientId != null) {
-                        DashboardUserDO userDO = new DashboardUserDO();
-                        userDO.setId(loginUser.getId());
-                        userDO.setClientId(clientId);
-                        dashboardUserMapper.updateSelective(userDO);
-                    }
+//                    if (clientId != null) {
+//                        DashboardUserDO userDO = new DashboardUserDO();
+//                        userDO.setId(loginUser.getId());
+//                        userDO.setClientId(clientId);
+//                        dashboardUserMapper.updateSelective(userDO);
+//                    }
                     return loginUser.setToken(JwtUtils.generateToken(finalDashboardUserVO.getUserName(), finalDashboardUserVO.getPassword(),
                             clientId, jwtProperties.getExpiredSeconds())).setExpiredTime(jwtProperties.getExpiredSeconds());
                 })
