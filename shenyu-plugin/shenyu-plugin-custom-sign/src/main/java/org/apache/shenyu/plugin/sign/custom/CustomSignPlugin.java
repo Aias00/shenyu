@@ -69,9 +69,9 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         CustomSignPluginConfig pluginConfig = Singleton.INST.get(CustomSignPluginConfig.class);
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_IS_NOT_PASS, null);
         //        LOG.info("error obj:{}", JsonUtils.toJson(error));
-        String clientId = exchange.getRequest().getHeaders().getFirst("clientId");
-        String timestamp = exchange.getRequest().getHeaders().getFirst("timestamp");
-        String sign = exchange.getRequest().getHeaders().getFirst("sign");
+        String clientId = getHeaderIgnoreCase(exchange.getRequest().getHeaders(), "clientId");
+        String timestamp = getHeaderIgnoreCase(exchange.getRequest().getHeaders(), "timestamp");
+        String sign = getHeaderIgnoreCase(exchange.getRequest().getHeaders(), "sign");
         if (StringUtils.isBlank(clientId)) {
             LOG.info("clientId is blank");
             return WebFluxResultUtils.result(exchange, error);
@@ -158,6 +158,21 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 .map(Optional::ofNullable)
                 //                //c、如果token无效，b不会执行，在这里返回1个值为null的Optional对象
                 .switchIfEmpty(Mono.just(Optional.empty()));
+    }
+    
+    /**
+     * 忽略大小写获取请求头值
+     *
+     * @param headers HttpHeaders对象
+     * @param headerName 请求头名称
+     * @return 请求头值，如果不存在则返回null
+     */
+    private String getHeaderIgnoreCase(final HttpHeaders headers, final String headerName) {
+        return headers.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(headerName))
+                .findFirst()
+                .map(entry -> entry.getValue().isEmpty() ? null : entry.getValue().get(0))
+                .orElse(null);
     }
     
     @Override

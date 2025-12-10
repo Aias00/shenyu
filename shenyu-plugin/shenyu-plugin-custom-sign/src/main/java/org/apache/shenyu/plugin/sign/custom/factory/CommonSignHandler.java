@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.core.io.buffer.DataBufferUtils;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
@@ -59,7 +60,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             String clientSecret = signInfo.get("appSecret").toString();
 //            requestParams = getParams(request);
             String built = buildSignature(request, clientId, clientSecret);
-            String in = request.getHeaders().getFirst("sign");
+            String in = getHeaderIgnoreCase(request.getHeaders(), "sign");
             LOG.info("生成的签名信息:{}, 传入的签名信息:{}", built, in);
             return built.equals(in);
         } catch (Exception e) {
@@ -84,7 +85,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         SortedMap<String, Object> param = new TreeMap<>();
         // 获取header头上的参数
         param.put("clientId", clientId);
-        param.put("timestamp", request.getHeaders().getFirst("timestamp"));
+        param.put("timestamp", getHeaderIgnoreCase(request.getHeaders(), "timestamp"));
         // 获取URL上的参数
         Map<String, String> urlParams = getQueryParams(request);
         if (CollectionUtils.isNotEmpty(urlParams.entrySet())) {
@@ -150,8 +151,8 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
     public static SortedMap<String, String> getParams(final ServerHttpRequest request) throws IOException {
         SortedMap<String, String> result = new TreeMap<>();
         // 获取header头上的参数
-        result.put("appKey", request.getHeaders().getFirst("appKey"));
-        result.put("timestamp", request.getHeaders().getFirst("timestamp"));
+        result.put("appKey", getHeaderIgnoreCase(request.getHeaders(), "appKey"));
+        result.put("timestamp", getHeaderIgnoreCase(request.getHeaders(), "timestamp"));
         // 获取URL上的参数
         Map<String, String> urlParams = getQueryParams(request);
         if (CollectionUtils.isNotEmpty(urlParams.entrySet())) {
@@ -244,6 +245,21 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         
         // 其他类型直接返回
         return value;
+    }
+    
+    /**
+     * 忽略大小写获取请求头值
+     *
+     * @param headers HttpHeaders对象
+     * @param headerName 请求头名称
+     * @return 请求头值，如果不存在则返回null
+     */
+    private static String getHeaderIgnoreCase(final HttpHeaders headers, final String headerName) {
+        return headers.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(headerName))
+                .findFirst()
+                .map(entry -> entry.getValue().isEmpty() ? null : entry.getValue().get(0))
+                .orElse(null);
     }
 
 }
