@@ -19,7 +19,6 @@ package org.apache.shenyu.admin.mode.cluster.service;
 
 import org.apache.shenyu.admin.config.properties.ClusterProperties;
 import org.apache.shenyu.admin.mode.ShenyuRunningModeService;
-import org.apache.shenyu.admin.service.impl.InstanceCheckService;
 import org.apache.shenyu.admin.service.impl.UpstreamCheckService;
 import org.apache.shenyu.common.concurrent.ShenyuThreadFactory;
 import org.apache.shenyu.common.exception.ShenyuException;
@@ -42,18 +41,15 @@ public class ShenyuClusterService implements ShenyuRunningModeService {
     
     private final ClusterProperties clusterProperties;
 
-    private final InstanceCheckService instanceCheckService;
     
     public ShenyuClusterService(final ClusterSelectMasterService shenyuClusterSelectMasterService,
                                 final UpstreamCheckService upstreamCheckService,
-                                final InstanceCheckService instanceCheckService,
                                 final ClusterProperties clusterProperties) {
         this.shenyuClusterSelectMasterService = shenyuClusterSelectMasterService;
         this.upstreamCheckService = upstreamCheckService;
         this.clusterProperties = clusterProperties;
         this.executorService = new ScheduledThreadPoolExecutor(1,
                 ShenyuThreadFactory.create("master-selector", true));
-        this.instanceCheckService = instanceCheckService;
     }
     
     /**
@@ -86,7 +82,6 @@ public class ShenyuClusterService implements ShenyuRunningModeService {
             // start upstream check task
             upstreamCheckService.setup();
 
-            instanceCheckService.setup();
 
             boolean renewed = shenyuClusterSelectMasterService.checkMasterStatus();
             
@@ -105,7 +100,6 @@ public class ShenyuClusterService implements ShenyuRunningModeService {
             LOG.error("select master error", e);
             // close the upstream check service
             upstreamCheckService.close();
-            instanceCheckService.close();
             
             String message = String.format("renew master fail, %s", e.getMessage());
             throw new ShenyuException(message);
