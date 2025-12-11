@@ -89,39 +89,39 @@ public class LoadServiceDocEntryImpl implements LoadServiceDocEntry {
     
     @Override
     public synchronized void loadApiDocument() {
-        if (!isEnabledLoad()) {
-            return;
-        }
-        List<UpstreamInstance> serviceList = this.getAllClusterLastUpdateInstanceList();
-        if (CollectionUtils.isEmpty(serviceList)) {
-            LOG.info("load api document No service registered.");
-            return;
-        }
-        try {
-            final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
-            LOG.info("load api document, serviceList={}", JsonUtils.toJson(currentServices));
-            pullSwaggerDocService.pullApiDocument(currentServices);
-        } catch (Exception e) {
-            LOG.error("pull api document err", e);
-        }
+//        if (!isEnabledLoad()) {
+//            return;
+//        }
+//        List<UpstreamInstance> serviceList = this.getAllClusterLastUpdateInstanceList();
+//        if (CollectionUtils.isEmpty(serviceList)) {
+//            LOG.info("load api document No service registered.");
+//            return;
+//        }
+//        try {
+//            final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
+//            LOG.info("load api document, serviceList={}", JsonUtils.toJson(currentServices));
+//            pullSwaggerDocService.pullApiDocument(currentServices);
+//        } catch (Exception e) {
+//            LOG.error("pull api document err", e);
+//        }
         
     }
     
     @Override
     public void loadDocOnUpstreamChanged(final List<DiscoverySyncData> discoverySyncDataList, final DataEventTypeEnum eventType) {
-        if (Objects.nonNull(eventType) && (eventType == DataEventTypeEnum.CREATE || eventType == DataEventTypeEnum.UPDATE)) {
-            List<UpstreamInstance> serviceList = this.getLastUpdateInstanceList(discoverySyncDataList);
-            if (CollectionUtils.isEmpty(serviceList)) {
-                LOG.info("load api document, no service registered.");
-                return;
-            }
-            if (!isEnabledLoad()) {
-                return;
-            }
-            final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
-            LOG.info("loadDocOnSelectorChanged, serviceList={}", JsonUtils.toJson(currentServices));
-            pullSwaggerDocService.pullApiDocument(currentServices);
-        }
+//        if (Objects.nonNull(eventType) && (eventType == DataEventTypeEnum.CREATE || eventType == DataEventTypeEnum.UPDATE)) {
+//            List<UpstreamInstance> serviceList = this.getLastUpdateInstanceList(discoverySyncDataList);
+//            if (CollectionUtils.isEmpty(serviceList)) {
+//                LOG.info("load api document, no service registered.");
+//                return;
+//            }
+//            if (!isEnabledLoad()) {
+//                return;
+//            }
+//            final Set<UpstreamInstance> currentServices = new HashSet<>(serviceList);
+//            LOG.info("loadDocOnSelectorChanged, serviceList={}", JsonUtils.toJson(currentServices));
+//            pullSwaggerDocService.pullApiDocument(currentServices);
+//        }
     }
     
     private boolean isEnabledLoad() {
