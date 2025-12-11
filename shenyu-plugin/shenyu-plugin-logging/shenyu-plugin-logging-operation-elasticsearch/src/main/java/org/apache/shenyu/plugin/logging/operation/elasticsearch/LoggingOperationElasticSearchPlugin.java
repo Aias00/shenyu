@@ -93,7 +93,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         String userName = request.getHeaders().getFirst("userName");
         String deptId = request.getHeaders().getFirst("deptId");
         String tenantId = request.getHeaders().getFirst("tenantId");
-        LOG.info("request method: {}, request uri: {}", requestMethod, requestUri);
+        LOG.debug("request method: {}, request uri: {}", requestMethod, requestUri);
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
         Assert.notNull(reactiveRedisTemplate, "reactiveRedisTemplate is null");
@@ -101,7 +101,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         return reactiveRedisTemplate.opsForValue().get("EXPOS:LOG-CENTER:SYS-FUNCTION-CONFIG").flatMap(value -> {
             if (Objects.isNull(value)) {
                 // Redis key does not exist, return empty Mono
-                LOG.info("Redis value does not exist, skipping logging");
+                LOG.debug("Redis value does not exist, skipping logging");
                 return chain.execute(exchange);
             }
             
@@ -124,7 +124,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             }).findFirst().orElse(null);
             
             if (matchedConfig == null) {
-                LOG.info("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
+                LOG.debug("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
                 return chain.execute(exchange);
             }
             
