@@ -61,7 +61,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
 //            requestParams = getParams(request);
             String built = buildSignature(request, clientId, clientSecret);
             String in = getHeaderIgnoreCase(request.getHeaders(), "sign");
-            LOG.info("生成的签名信息:{}, 传入的签名信息:{}", built, in);
+            LOG.info("generated sign: {}, input sign: {}", built, in);
             return built.equals(in);
         } catch (Exception e) {
             LOG.info("check sign error", e);

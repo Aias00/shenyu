@@ -106,7 +106,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
             // 在这里处理异步结果 appInfo
             try {
                 String appInfo = GsonUtils.getInstance().toJson(appInfoString.get());
-                LOG.info("appInfo : {}", appInfo);
+                LOG.debug("appInfo : {}", appInfo);
                 // Convert Redis value to List<Map>
                 ObjectMapper objectMapper = new ObjectMapper();
                 List<Map<String, Object>> appList;

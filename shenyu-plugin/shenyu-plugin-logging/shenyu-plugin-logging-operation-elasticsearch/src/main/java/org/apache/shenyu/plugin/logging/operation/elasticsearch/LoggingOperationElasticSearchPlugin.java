@@ -98,6 +98,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
         Assert.notNull(reactiveRedisTemplate, "reactiveRedisTemplate is null");
         // Get the Redis key
+        // TODO optimize the Redis key management
         return reactiveRedisTemplate.opsForValue().get("EXPOS:LOG-CENTER:SYS-FUNCTION-CONFIG").flatMap(value -> {
             if (Objects.isNull(value)) {
                 // Redis key does not exist, return empty Mono
