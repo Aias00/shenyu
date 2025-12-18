@@ -19,6 +19,8 @@ package org.apache.shenyu.admin.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +32,8 @@ import java.util.Objects;
  */
 @Controller
 public class IndexController {
+    
+    private static final Logger LOG = LoggerFactory.getLogger(IndexController.class);
     
     /**
      * Index string.
@@ -92,33 +96,112 @@ public class IndexController {
      * Get host from request, checking X-Forwarded-Host header for reverse proxy.
      * Falls back to server name and port if header is not present or invalid.
      * Validates the forwarded host to prevent header injection attacks and open redirect vulnerabilities.
+     * Uses a multi-level fallback strategy to determine the port:
+     * 1. X-Forwarded-Host with port (most reliable)
+     * 2. X-Forwarded-Host + X-Forwarded-Port
+     * 3. X-Forwarded-Host + inferred port from X-Forwarded-Proto (for standard ports)
+     * 4. Server name and port (fallback)
      *
      * @param request the http request
      * @return the host (with port if non-standard)
      */
     private String getHost(final HttpServletRequest request) {
         String forwardedHost = request.getHeader("X-Forwarded-Host");
+        String forwardedPort = request.getHeader("X-Forwarded-Port");
+        String forwardedProto = request.getHeader("X-Forwarded-Proto");
+        String scheme = getScheme(request);
+        String serverName = request.getServerName();
+        int serverPort = request.getServerPort();
+        
+        // Log all relevant information for debugging
+        LOG.info("Request headers - X-Forwarded-Host: {}, X-Forwarded-Port: {}, X-Forwarded-Proto: {}", 
+                forwardedHost, forwardedPort, forwardedProto);
+        LOG.info("Request info - ServerName: {}, ServerPort: {}, Scheme: {}", 
+                serverName, serverPort, scheme);
+        
         if (StringUtils.isNotEmpty(forwardedHost)) {
             // Validate the forwarded host to prevent injection attacks
             String validatedHost = validateForwardedHost(forwardedHost);
             if (Objects.nonNull(validatedHost)) {
+                // Priority 1: Check if the validated host already contains a port
+                if (validatedHost.contains(":")) {
+                    LOG.info("Using X-Forwarded-Host with port: {}", validatedHost);
+                    return validatedHost;
+                }
+                
+                // Priority 2: Check X-Forwarded-Port header
+                if (StringUtils.isNotEmpty(forwardedPort)) {
+                    int port = parseForwardedPort(forwardedPort);
+                    if (port > 0) {
+                        // Only append port if it's non-standard
+                        boolean isStandardPort = ("http".equals(scheme) && port == 80) 
+                                || ("https".equals(scheme) && port == 443);
+                        if (!isStandardPort) {
+                            String result = validatedHost + ":" + port;
+                            LOG.info("Using X-Forwarded-Host + X-Forwarded-Port: {}", result);
+                            return result;
+                        }
+                        // For standard ports, return host without port (standard practice)
+                        LOG.info("Using X-Forwarded-Host without port (standard port {}): {}", port, validatedHost);
+                        return validatedHost;
+                    }
+                }
+                
+                // Priority 3: If X-Forwarded-Port is not available, infer from scheme
+                // For standard ports (80/443), it's acceptable to omit the port
+                // For non-standard ports, we can't determine the port without additional info
+                // In this case, return host without port (assumes standard port)
+                // This is a reasonable fallback as most reverse proxies use standard ports
+                LOG.info("X-Forwarded-Port not available, using X-Forwarded-Host without port: {}", validatedHost);
                 return validatedHost;
             }
             // If validation fails, fall through to use server name
+            LOG.warn("X-Forwarded-Host validation failed: {}", forwardedHost);
         }
         
-        String serverName = request.getServerName();
-        int serverPort = request.getServerPort();
-        String scheme = getScheme(request);
-        
+        // Priority 4: Fallback to server name and port
         // Check if port is standard (80 for http, 443 for https)
-        boolean isStandardPort = ("http".equals(scheme) && serverPort == 80) || ("https".equals(scheme) && serverPort == 443);
+        boolean isStandardPort = ("http".equals(scheme) && serverPort == 80) 
+                || ("https".equals(scheme) && serverPort == 443);
         
+        String result;
         if (isStandardPort) {
-            return serverName;
+            result = serverName;
+            LOG.info("Using server name without port (standard port {}): {}", serverPort, result);
         } else {
-            return serverName + ":" + serverPort;
+            result = serverName + ":" + serverPort;
+            LOG.info("Using server name with port: {}", result);
         }
+        return result;
+    }
+    
+    /**
+     * Parse and validate X-Forwarded-Port header value.
+     * Returns a valid port number (1-65535) or -1 if invalid.
+     *
+     * @param forwardedPort the forwarded port header value
+     * @return port number if valid, -1 otherwise
+     */
+    private int parseForwardedPort(final String forwardedPort) {
+        if (StringUtils.isEmpty(forwardedPort)) {
+            return -1;
+        }
+        
+        String trimmed = forwardedPort.trim();
+        if (trimmed.isEmpty()) {
+            return -1;
+        }
+        
+        try {
+            int port = Integer.parseInt(trimmed);
+            if (port >= 1 && port <= 65535) {
+                return port;
+            }
+        } catch (NumberFormatException e) {
+            // Invalid port format
+        }
+        
+        return -1;
     }
 
     /**

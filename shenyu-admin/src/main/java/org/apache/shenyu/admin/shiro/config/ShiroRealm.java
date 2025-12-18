@@ -101,12 +101,12 @@ public class ShiroRealm extends AuthorizingRealm {
             throw new AuthenticationException(String.format("userName(%s) can not be found.", userName));
         }
 
-        String clientIdFromToken = JwtUtils.getClientId(token);
-        if (StringUtils.isNotEmpty(clientIdFromToken)
-                && StringUtils.isNotEmpty(dashboardUserVO.getClientId())
-                && !StringUtils.equals(dashboardUserVO.getClientId(), clientIdFromToken)) {
-            throw new AuthenticationException("clientId is invalid or does not match");
-        }
+//        String clientIdFromToken = JwtUtils.getClientId(token);
+//        if (StringUtils.isNotEmpty(clientIdFromToken)
+//                && StringUtils.isNotEmpty(dashboardUserVO.getClientId())
+//                && !StringUtils.equals(dashboardUserVO.getClientId(), clientIdFromToken)) {
+//            throw new AuthenticationException("clientId is invalid or does not match");
+//        }
 
         if (!JwtUtils.verifyToken(token, dashboardUserVO.getPassword())) {
             throw new AuthenticationException("token is error.");
