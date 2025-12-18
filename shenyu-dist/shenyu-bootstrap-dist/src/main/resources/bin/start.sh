@@ -52,7 +52,9 @@ MAIN_CLASS=org.apache.shenyu.bootstrap.ShenyuBootstrapApplication
 
 echo "Starting the $SERVER_NAME ..."
 
-nohup java ${JAVA_OPTS} -classpath ${CLASS_PATH} ${MAIN_CLASS} >> ${LOG_FILES} 2>&1 &
+export PRODUCT_UUID=$(cat /sys/class/dmi/id/product_uuid)
+
+exec ${JAVA_HOME}/bin/java  -DPRODUCT_UUID=$PRODUCT_UUID ${JAVA_OPTS} -classpath ${CLASS_PATH} org.apache.shenyu.bootstrap.ShenyuBootstrapApplication "$@"
 
 sleep 1
 echo "Please check the log files: $LOG_FILES"
