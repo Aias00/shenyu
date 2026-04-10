@@ -21,6 +21,9 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.apache.shenyu.common.enums.RedisModeEnum;
+import org.apache.shenyu.common.utils.JsonUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.RedisClusterConfiguration;
 import org.springframework.data.redis.connection.RedisNode;
 import org.springframework.data.redis.connection.RedisPassword;
@@ -41,6 +44,8 @@ import java.util.Objects;
  * RedisConnectionFactory.
  */
 public class RedisConnectionFactory {
+    
+    private static final Logger LOG = LoggerFactory.getLogger(RedisConnectionFactory.class);
 
     private final LettuceConnectionFactory lettuceConnectionFactory;
 
@@ -112,6 +117,7 @@ public class RedisConnectionFactory {
     }
 
     private RedisSentinelConfiguration redisSentinelConfiguration(final RedisConfigProperties redisConfigProperties) {
+        LOG.info("redisSentinelConfiguration:{}", JsonUtils.toJson(redisConfigProperties));
         RedisSentinelConfiguration config = new RedisSentinelConfiguration();
         config.master(redisConfigProperties.getMaster());
         config.setSentinels(createRedisNode(redisConfigProperties.getUrl()));

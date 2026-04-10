@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.enums.PluginEnum;
+import org.apache.shenyu.common.utils.JsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
 import org.apache.shenyu.plugin.base.utils.HostAddressUtils;
@@ -84,7 +85,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
     
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
-        
+        LOG.info("operation es plugin execute");
         ServerHttpRequest request = exchange.getRequest();
         // Get the current request method and URI
         String requestMethod = request.getMethod().name();
@@ -105,7 +106,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
                 LOG.debug("Redis value does not exist, skipping logging");
                 return chain.execute(exchange);
             }
-            
+//            LOG.debug("LoggingOperationElasticSearchPlugin CONFIG: {}", JsonUtils.toJson(value));
             // Convert Redis value to List<Map>
             ObjectMapper objectMapper = new ObjectMapper();
             List<Map<String, Object>> functionList;
@@ -125,7 +126,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             }).findFirst().orElse(null);
             
             if (matchedConfig == null) {
-                LOG.debug("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
+                LOG.error("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
                 return chain.execute(exchange);
             }
             

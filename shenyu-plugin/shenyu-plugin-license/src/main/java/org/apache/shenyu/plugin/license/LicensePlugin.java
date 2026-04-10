@@ -55,10 +55,10 @@ public class LicensePlugin extends AbstractShenyuPlugin {
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.LICENSE_EXPIRATION, null);
-        LicensePluginConfig pluginConfig = Singleton.INST.get(LicensePluginConfig.class);
-        String path = exchange.getRequest().getURI().getPath();
-        LOG.info("license plugin path:{}", path);
-        LOG.info("get config:{}", JsonUtils.toJson(pluginConfig));
+//        LicensePluginConfig pluginConfig = Singleton.INST.get(LicensePluginConfig.class);
+//        String path = exchange.getRequest().getURI().getPath();
+//        LOG.info("license plugin path:{}", path);
+//        LOG.info("get config:{}", JsonUtils.toJson(pluginConfig));
         return this.getLicenseInfo()
                 .flatMap(licenseValue -> {
                     if (!licenseValue.isPresent()) {
@@ -68,7 +68,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     // 在这里处理异步结果license
                     try {
                         Object valueObj = licenseValue.get();
-                        LOG.info("licenseValue:{}", valueObj);
+//                        LOG.info("licenseValue:{}", valueObj);
                         
                         // 将Redis返回的数据转换为Map
                         Map<String, Object> licenseDataMap;
@@ -77,7 +77,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                             @SuppressWarnings("unchecked")
                             Map<String, Object> temp = (Map<String, Object>) valueObj;
                             licenseDataMap = temp;
-                            LOG.info("licenseValue已是Map类型，直接使用");
+//                            LOG.info("licenseValue已是Map类型，直接使用");
                         } else if (valueObj instanceof String) {
                             // 如果是String类型，解析JSON
                             String jsonStr = (String) valueObj;
@@ -86,17 +86,17 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                                 LOG.error("licenseValue转换为Map后结果为null, json:{}", jsonStr);
                                 return WebFluxResultUtils.result(exchange, error);
                             }
-                            LOG.info("licenseValue从String转换为Map成功");
+//                            LOG.info("licenseValue从String转换为Map成功");
                         } else {
                             // 其他类型，先转JSON再解析
                             String temp = GsonUtils.getInstance().toJson(valueObj);
-                            LOG.info("licenseValue toJson:{}", temp);
+//                            LOG.info("licenseValue toJson:{}", temp);
                             licenseDataMap = GsonUtils.getInstance().convertToMap(temp);
                             if (licenseDataMap == null) {
                                 LOG.error("licenseValue转换为Map后结果为null, type:{}, json:{}", valueObj.getClass().getName(), temp);
                                 return WebFluxResultUtils.result(exchange, error);
                             }
-                            LOG.info("licenseValue转换为Map成功");
+//                            LOG.info("licenseValue转换为Map成功");
                         }
                         
                         // 检查是否需要解密license字段
@@ -104,19 +104,19 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                         if (licenseDataMap.containsKey("licenseInfo")) {
                             // 如果有licenseInfo字段，说明需要解密
                             String licenseInfo = licenseDataMap.get("licenseInfo").toString();
-                            LOG.info("获取到加密的licenseInfo:{}", licenseInfo);
+//                            LOG.info("获取到加密的licenseInfo:{}", licenseInfo);
                             String decrypted = AES.decrypt(licenseInfo, "DQyA2XoJ3vORH4Wb3ckMVpjFPh2tVYV3ibkRgWzmhQc=", "U8TA8pMUq7Sz1VYsut+95w==");
-                            LOG.info("license解密成功");
+//                            LOG.info("license解密成功");
                             licenseMap = GsonUtils.getInstance().convertToMap(decrypted);
                         } else {
                             // 如果没有licenseInfo字段，说明数据已经是解密后的格式
-                            LOG.info("数据已是解密格式，直接使用");
+//                            LOG.info("数据已是解密格式，直接使用");
                             licenseMap = licenseDataMap;
                         }
                         
                         // 检查license是否可以和系统配置进行匹配
                         String productUUID = System.getenv("PRODUCT_UUID");
-                        LOG.info("获取到的productUUID env:{}", productUUID);
+//                        LOG.info("获取到的productUUID env:{}", productUUID);
                         
                         if (!licenseMap.containsKey("productUUID")) {
                             LOG.error("license中缺少productUUID字段");
@@ -124,7 +124,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                         }
                         
                         String licenseProductUUID = licenseMap.get("productUUID").toString();
-                        LOG.info("license中的productUUID:{}", licenseProductUUID);
+//                        LOG.info("license中的productUUID:{}", licenseProductUUID);
                         
                         if (productUUID == null) {
                             LOG.error("环境变量PRODUCT_UUID未设置");
@@ -143,15 +143,15 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                                 @SuppressWarnings("unchecked")
                                 Map<String, Object> licenseDetails = (Map<String, Object>) licenseObj;
                                 String expiredDate = licenseDetails.getOrDefault("ExpiredDate", "").toString();
-                                LOG.info("license过期时间:{}", expiredDate);
+//                                LOG.info("license过期时间:{}", expiredDate);
                                 // 可以在这里添加日期校验逻辑
                             }
                         }
                         
-                        LOG.info("license验证通过");
+//                        LOG.info("license验证通过");
                         return chain.execute(exchange);
                     } catch (Exception e) {
-                        LOG.error("获取license信息失败", e);
+//                        LOG.error("获取license信息失败", e);
                         return WebFluxResultUtils.result(exchange, error);
                     }
                 })

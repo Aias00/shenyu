@@ -67,6 +67,7 @@ public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogP
         redisConfigProperties.setMaxActive(globalLogConfig.getMaxActive());
         redisConfigProperties.setMaxWait(globalLogConfig.getMaxWait());
         redisConfigProperties.setMinIdle(globalLogConfig.getMinIdle());
+        redisConfigProperties.setMaster(globalLogConfig.getMaster());
         
         if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis")) || Objects.isNull(
                 Singleton.INST.get(RedisConfigProperties.class, "OperationEsRedisConfig")) || !redisConfigProperties.equals(Singleton.INST.get(RedisConfigProperties.class))) {
