@@ -94,7 +94,7 @@ public abstract class AbstractShenyuPlugin implements ShenyuPlugin {
         initCacheConfig();
         final String pluginName = named();
         PluginData pluginData = BaseDataCache.getInstance().obtainPluginData(pluginName);
-        LOG.info("pluginName:{}, pluginData:{}", pluginName, JsonUtils.toJson(pluginData));
+//        LOG.info("pluginName:{}, pluginData:{}", pluginName, JsonUtils.toJson(pluginData));
         // early exit
         if (Objects.isNull(pluginData) || !pluginData.getEnabled()) {
             return chain.execute(exchange);
