@@ -163,12 +163,18 @@ public class LicensePlugin extends AbstractShenyuPlugin {
     
     @SuppressWarnings("unchecked")
     private Mono<Optional<Object>> getLicenseInfo() {
-        //a、以reactive的方式查询redis，获取token对应value值
-        return Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate").opsForValue().get("expos:license")
-                //b、对redis返回结果进行Optional封装，这里v为String类型的用户id
-                .map(Optional::ofNullable)
-                //                //c、如果token无效，b不会执行，在这里返回1个值为null的Optional对象
-                .switchIfEmpty(Mono.just(Optional.empty()));
+        return Mono.defer(() -> {
+            ReactiveRedisTemplate<String, Object> template = Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate");
+            if (template == null) {
+                return Mono.error(new IllegalStateException("LicensePlugin ReactiveRedisTemplate未初始化，请检查插件配置"));
+            }
+            //a、以reactive的方式查询redis，获取token对应value值
+            return template.opsForValue().get("expos:license")
+                    //b、对redis返回结果进行Optional封装，这里v为String类型的用户id
+                    .map(Optional::ofNullable)
+                    //c、如果token无效，b不会执行，在这里返回1个值为null的Optional对象
+                    .switchIfEmpty(Mono.just(Optional.empty()));
+        });
     }
     
 }

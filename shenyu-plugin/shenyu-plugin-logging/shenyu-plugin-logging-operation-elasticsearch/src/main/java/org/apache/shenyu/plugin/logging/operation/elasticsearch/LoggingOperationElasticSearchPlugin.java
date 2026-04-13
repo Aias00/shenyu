@@ -39,7 +39,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.util.Assert;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -97,7 +96,10 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         LOG.debug("request method: {}, request uri: {}", requestMethod, requestUri);
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationEsRedis");
-        Assert.notNull(reactiveRedisTemplate, "reactiveRedisTemplate is null");
+        if (reactiveRedisTemplate == null) {
+            LOG.warn("OperationEsRedis ReactiveRedisTemplate未初始化，跳过操作日志记录，请求继续往后流转");
+            return chain.execute(exchange);
+        }
         // Get the Redis key
         // TODO optimize the Redis key management
         return reactiveRedisTemplate.opsForValue().get("EXPOS:LOG-CENTER:SYS-FUNCTION-CONFIG").flatMap(value -> {
@@ -106,7 +108,6 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
                 LOG.debug("Redis value does not exist, skipping logging");
                 return chain.execute(exchange);
             }
-//            LOG.debug("LoggingOperationElasticSearchPlugin CONFIG: {}", JsonUtils.toJson(value));
             // Convert Redis value to List<Map>
             ObjectMapper objectMapper = new ObjectMapper();
             List<Map<String, Object>> functionList;
@@ -156,7 +157,6 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setDeptId(deptId);
             requestInfo.setTenantId(tenantId);
             requestInfo.setUserName(userName);
-            
             LoggingServerHttpRequest<OperationLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
             OperationEsServerHttpResponse<OperationLog> loggingServerHttpResponse = new OperationEsServerHttpResponse<>(exchange.getResponse(), requestInfo, this.logCollector());
             ServerWebExchange webExchange = exchange.mutate().request(loggingServerHttpRequest).response(loggingServerHttpResponse).build();
@@ -167,6 +167,9 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
                 loggingServerHttpResponse.logError(e);
                 return Mono.error(e);
             }
-        });
+        }).switchIfEmpty(Mono.defer(() -> {
+            LOG.debug("Redis key EXPOS:LOG-CENTER:SYS-FUNCTION-CONFIG not found, skipping logging");
+            return chain.execute(exchange);
+        }));
     }
 }
