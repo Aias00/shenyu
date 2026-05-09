@@ -20,6 +20,7 @@ package org.apache.shenyu.plugin.logging.operation.elasticsearch;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.enums.PluginEnum;
@@ -82,6 +83,19 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         return new OperationLog();
     }
     
+    private String resolveClientIp(final ServerWebExchange exchange) {
+        ServerHttpRequest request = exchange.getRequest();
+        String xRealIp = request.getHeaders().getFirst("X-Real-IP");
+        if (StringUtils.isNotBlank(xRealIp)) {
+            return xRealIp;
+        }
+        String xForwardedFor = request.getHeaders().getFirst("X-Forwarded-For");
+        if (StringUtils.isNotBlank(xForwardedFor)) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        return HostAddressUtils.acquireIp(exchange);
+    }
+
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         LOG.info("operation es plugin execute");
@@ -138,7 +152,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setRequestMethod(request.getMethod().name());
             requestInfo.setRequestHeader(LogCollectUtils.getHeaders(request.getHeaders()));
             requestInfo.setQueryParams(request.getURI().getQuery());
-            requestInfo.setClientIp(HostAddressUtils.acquireIp(exchange));
+            requestInfo.setClientIp(resolveClientIp(exchange));
             requestInfo.setUserAgent(request.getHeaders().getFirst(GenericLoggingConstant.USER_AGENT));
             requestInfo.setHost(request.getHeaders().getFirst(GenericLoggingConstant.HOST));
             requestInfo.setPath(request.getURI().getRawPath());
