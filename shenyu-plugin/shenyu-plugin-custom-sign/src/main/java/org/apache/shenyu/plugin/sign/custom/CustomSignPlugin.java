@@ -73,21 +73,22 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         String timestamp = getHeaderIgnoreCase(exchange.getRequest().getHeaders(), "timestamp");
         String sign = getHeaderIgnoreCase(exchange.getRequest().getHeaders(), "sign");
         if (StringUtils.isBlank(clientId)) {
-            LOG.info("clientId is blank");
+            LOG.error("clientId is blank");
             return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(sign)) {
-            LOG.info("sign is blank");
+            LOG.error("sign is blank");
             return WebFluxResultUtils.result(exchange, error);
         }
         if (StringUtils.isBlank(timestamp)) {
-            LOG.info("timestamp is blank");
+            LOG.error("timestamp is blank");
             error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_TIME_IS_TIMEOUT.getCode(), "请求时间不存在", null);
             return WebFluxResultUtils.result(exchange, error);
         }
         try {
             long parseLong = Long.parseLong(timestamp);
             if (System.currentTimeMillis() - parseLong > pluginConfig.getDelayMills()) {
+                LOG.error("System.currentTimeMillis() - parseLong > pluginConfig.getDelayMills()");
                 error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_TIME_IS_TIMEOUT.getCode(), "请求时间无效", null);
                 return WebFluxResultUtils.result(exchange, error);
             }
@@ -100,13 +101,13 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         final Object finalError = error;
         return this.getAppInfo(pluginConfig).flatMap(appInfoString -> {
             if (!appInfoString.isPresent()) {
-                LOG.info("appInfo not present");
+                LOG.error("appInfo not present");
                 return WebFluxResultUtils.result(exchange, finalError);
             }
             // 在这里处理异步结果 appInfo
             try {
                 String appInfo = GsonUtils.getInstance().toJson(appInfoString.get());
-                LOG.debug("appInfo : {}", appInfo);
+                LOG.error("appInfo : {}", appInfo);
                 // Convert Redis value to List<Map>
                 ObjectMapper objectMapper = new ObjectMapper();
                 List<Map<String, Object>> appList;

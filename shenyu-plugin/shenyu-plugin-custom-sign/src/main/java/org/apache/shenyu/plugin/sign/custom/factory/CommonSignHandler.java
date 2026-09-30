@@ -46,25 +46,37 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
     private static final Logger LOG = LoggerFactory.getLogger(CommonSignHandler.class);
 
     /**
-     * 1. 对除签名外的所有请求参数按key做升序排列，value无需编码，body中的数据不参与签名。（假设当前时间戳是1251234334，有三个参数，c=1,b=2,a=3,加上时间戳之后，
-     * 按key排序为：a=3,b=2,c=1,timestamp=1251234334）
-     * 2. 把参数名和参数值连接成字符串并排序，得到拼装字符：a3b2c1timestamp1251234334
-     * 3. 用申请的appSecret连接到拼装字符串的头部和尾部，然后进行32位MD5加密，最后得到的MD5加密摘要转化为大写。
+     * Verify the frontend signature first, then fall back to the legacy signature containing query parameters.
      */
     @Override
     public boolean handle(final ServerHttpRequest request, final Map<String, Object> signInfo) {
-        // 获取全部参数(包括URL和body上的)
-//        SortedMap<String, String> requestParams;
         try {
-            String clientId = signInfo.get("appKey").toString();
+            String clientId = getHeaderIgnoreCase(request.getHeaders(), "clientId");
+            String legacyClientId = signInfo.get("appKey").toString();
             String clientSecret = signInfo.get("appSecret").toString();
-//            requestParams = getParams(request);
-            String built = buildSignature(request, clientId, clientSecret);
-            String in = getHeaderIgnoreCase(request.getHeaders(), "sign");
-            LOG.info("generated sign: {}, input sign: {}", built, in);
-            return built.equals(in);
+            String inputSign = getHeaderIgnoreCase(request.getHeaders(), "sign");
+            String frontendSign = buildFrontendSignature(request, clientId, clientSecret);
+            if (frontendSign.equals(inputSign)) {
+                LOG.error("sign verified with frontend-compatible mode, clientId: {}", clientId);
+                return true;
+            }
+            String legacySign = buildLegacySignature(request, legacyClientId, clientSecret);
+            boolean verified = legacySign.equals(inputSign);
+            if (verified) {
+                LOG.error("sign verified with legacy-query mode, clientId: {}", clientId);
+                return true;
+            }
+            LOG.error("sign verification failed, path: {}, requestClientId: {}, redisClientId: {}, "
+                            + "clientIdExactMatch: {}, clientIdIgnoreCaseMatch: {}, timestamp: {}, "
+                            + "queryParameterNames: {}, clientSecretLength: {}, inputSignLength: {}, "
+                            + "inputSignFingerprint: {}, frontendSignFingerprint: {}, legacySignFingerprint: {}",
+                    request.getURI().getRawPath(), clientId, legacyClientId, legacyClientId.equals(clientId),
+                    legacyClientId.equalsIgnoreCase(clientId), getHeaderIgnoreCase(request.getHeaders(), "timestamp"),
+                    request.getQueryParams().keySet(), clientSecret.length(), inputSign.length(), signFingerprint(inputSign),
+                    signFingerprint(frontendSign), signFingerprint(legacySign));
+            return verified;
         } catch (Exception e) {
-            LOG.info("check sign error", e);
+            LOG.error("check sign error", e);
             return false;
         }
     }
@@ -75,13 +87,28 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
     }
 
     /**
-     * 构建sign.
+     * Build the frontend-compatible signature without query parameters.
      *
-     * @param request   request
+     * @param request request
+     * @param clientId clientId from the request header
      * @param clientSecret clientSecret
      * @return sign
      */
-    private String buildSignature(final ServerHttpRequest request, final String clientId, final String clientSecret) {
+    private String buildFrontendSignature(final ServerHttpRequest request, final String clientId, final String clientSecret) {
+        String timestamp = getHeaderIgnoreCase(request.getHeaders(), "timestamp");
+        String signContent = "clientId=" + clientId + "&timestamp=" + timestamp + "&clientSecret=" + clientSecret;
+        return DigestUtils.md5DigestAsHex(signContent.getBytes(StandardCharsets.UTF_8)).toUpperCase();
+    }
+
+    /**
+     * Build the legacy signature containing sorted query parameters.
+     *
+     * @param request request
+     * @param clientId clientId from Redis
+     * @param clientSecret clientSecret
+     * @return sign
+     */
+    private String buildLegacySignature(final ServerHttpRequest request, final String clientId, final String clientSecret) {
         SortedMap<String, Object> param = new TreeMap<>();
         // 获取header头上的参数
         param.put("clientId", clientId);
@@ -110,7 +137,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
 //                param.putAll(requestBodyParam);
 //            }
 //        }
-        String trim = param.entrySet().stream().map(entry -> {
+        String signContent = param.entrySet().stream().map(entry -> {
             Object value = entry.getValue();
             String valueStr;
             // 处理 Map 类型，转换为 JSON 字符串
@@ -135,9 +162,20 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             }
 
             return String.join("=", entry.getKey(), valueStr);
-        }).collect(Collectors.joining("&")).trim().concat("&" + "clientSecret" + "=" + clientSecret);
-        LOG.info("trim for sign:{}", trim);
-        return DigestUtils.md5DigestAsHex(trim.getBytes()).toUpperCase();
+        }).collect(Collectors.joining("&")).trim();
+        LOG.error("build legacy signature, clientId: {}, timestamp: {}, sortedParameterNames: {}, "
+                        + "queryParameterNames: {}, signContentLength: {}, signContentFingerprint: {}, "
+                        + "clientSecretLength: {}",
+                clientId, getHeaderIgnoreCase(request.getHeaders(), "timestamp"), param.keySet(),
+                request.getQueryParams().keySet(), signContent.length(), signFingerprint(signContent),
+                clientSecret.length());
+        String signContentWithSecret = signContent.concat("&" + "clientSecret" + "=" + clientSecret);
+        return DigestUtils.md5DigestAsHex(signContentWithSecret.getBytes(StandardCharsets.UTF_8)).toUpperCase();
+    }
+
+    private String signFingerprint(final String sign) {
+        String fingerprint = DigestUtils.md5DigestAsHex(sign.getBytes(StandardCharsets.UTF_8)).toUpperCase();
+        return fingerprint.substring(0, 12);
     }
 
 
