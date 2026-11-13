@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.ratelimiter.handler;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.dto.RuleData;
@@ -25,20 +26,17 @@ import org.apache.shenyu.common.dto.convert.rule.RateLimiterHandle;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
+import org.apache.shenyu.infra.redis.RedisConfigProperties;
+import org.apache.shenyu.infra.redis.RedisConnectionFactory;
+import org.apache.shenyu.infra.redis.ShenyuReactiveRedisTemplate;
+import org.apache.shenyu.infra.redis.serializer.ShenyuRedisSerializationContext;
 import org.apache.shenyu.plugin.base.cache.CommonHandleCache;
 import org.apache.shenyu.plugin.base.handler.PluginDataHandler;
 import org.apache.shenyu.plugin.base.utils.BeanHolder;
 import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
-import org.apache.shenyu.plugin.cache.redis.RedisConfigProperties;
-import org.apache.shenyu.plugin.cache.redis.RedisConnectionFactory;
-import org.apache.shenyu.plugin.cache.redis.serializer.ShenyuRedisSerializationContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -46,10 +44,7 @@ import java.util.function.Supplier;
  */
 public class RateLimiterPluginDataHandler implements PluginDataHandler {
 
-
     public static final Supplier<CommonHandleCache<String, RateLimiterHandle>> CACHED_HANDLE = new BeanHolder<>(CommonHandleCache::new);
-
-    private static final Logger LOG = LoggerFactory.getLogger(RateLimiterPluginDataHandler.class);
 
     @Override
     public synchronized void handlerPlugin(final PluginData pluginData) {
@@ -69,11 +64,11 @@ public class RateLimiterPluginDataHandler implements PluginDataHandler {
                     Singleton.INST.single(ReactiveRedisTemplate.class, reactiveRedisTemplate);
                     Singleton.INST.single(RedisConfigProperties.class, redisConfigProperties);
                 } catch (RuntimeException ex) {
-                    destroyQuietly(redisConnectionFactory.getLettuceConnectionFactory());
+                    RedisConnectionFactory.destroyQuietly(redisConnectionFactory.getLettuceConnectionFactory());
                     throw ex;
                 }
-                if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
-                    destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+                if (Objects.nonNull(previous)) {
+                    RedisConnectionFactory.destroyQuietly(previous.getConnectionFactory());
                 }
             }
         } else if (pluginData != null) {
@@ -84,18 +79,10 @@ public class RateLimiterPluginDataHandler implements PluginDataHandler {
     @Override
     public synchronized void removePlugin(final PluginData pluginData) {
         ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class);
-        Singleton.INST.remove(ReactiveRedisTemplate.class.getName());
-        Singleton.INST.remove(RedisConfigProperties.class.getName());
-        if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
-            destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
-        }
-    }
-
-    private void destroyQuietly(final LettuceConnectionFactory factory) {
-        try {
-            factory.destroy();
-        } catch (Exception ex) {
-            LOG.warn("Failed to destroy rate limiter Redis connection factory", ex);
+        Singleton.INST.remove(ReactiveRedisTemplate.class);
+        Singleton.INST.remove(RedisConfigProperties.class);
+        if (Objects.nonNull(previous)) {
+            RedisConnectionFactory.destroyQuietly(previous.getConnectionFactory());
         }
     }
 
@@ -113,15 +100,19 @@ public class RateLimiterPluginDataHandler implements PluginDataHandler {
 
     @Override
     public void handlerRule(final RuleData ruleData) {
-        Optional.ofNullable(ruleData.getHandle()).ifPresent(s -> {
-            final RateLimiterHandle rateLimiterHandle = GsonUtils.getInstance().fromJson(s, RateLimiterHandle.class);
-            CACHED_HANDLE.get().cachedHandle(CacheKeyUtils.INST.getKey(ruleData), rateLimiterHandle);
-        });
+        if (StringUtils.isBlank(ruleData.getHandle())) {
+            // a cleared (null or blank) handle must evict the previous rule,
+            // not leave it cached and enforcing (#7914)
+            removeRule(ruleData);
+            return;
+        }
+        final RateLimiterHandle rateLimiterHandle = GsonUtils.getInstance().fromJson(ruleData.getHandle(), RateLimiterHandle.class);
+        CACHED_HANDLE.get().cachedHandle(CacheKeyUtils.INST.getKey(ruleData), rateLimiterHandle);
     }
 
     @Override
     public void removeRule(final RuleData ruleData) {
-        Optional.ofNullable(ruleData.getHandle()).ifPresent(s -> CACHED_HANDLE.get().removeHandle(CacheKeyUtils.INST.getKey(ruleData)));
+        CACHED_HANDLE.get().removeHandle(CacheKeyUtils.INST.getKey(ruleData));
     }
 
     @Override

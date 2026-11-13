@@ -17,6 +17,8 @@
 
 package org.apache.shenyu.common.dto;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -25,11 +27,7 @@ import java.util.Objects;
  *
  * @since 2.0.0
  */
-public class RuleData {
-
-    private String id;
-
-    private String name;
+public class RuleData extends BaseData {
 
     private String pluginName;
 
@@ -40,11 +38,8 @@ public class RuleData {
      */
     private Integer matchMode;
 
-    private Integer sort;
-
-    private Boolean enabled;
-
-    private Boolean loged;
+    @SerializedName(value = "logged", alternate = "loged")
+    private Boolean logged;
 
     /**
      * handle message（different plugin have different handle to mark ,json style）.
@@ -59,11 +54,6 @@ public class RuleData {
      * match restful.
      */
     private Boolean matchRestful;
-    
-    /**
-     * namespaceId.
-     */
-    private String namespaceId;
 
     /**
      * no args constructor.
@@ -77,19 +67,19 @@ public class RuleData {
      * @param builder builder
      */
     private RuleData(final Builder builder) {
-        this.id = builder.id;
-        this.name = builder.name;
+        this.setId(builder.id);
+        this.setName(builder.name);
         this.pluginName = builder.pluginName;
         this.selectorId = builder.selectorId;
         this.matchMode = builder.matchMode;
-        this.sort = builder.sort;
-        this.enabled = builder.enabled;
-        this.loged = builder.loged;
+        this.setSort(builder.sort);
+        this.setEnabled(builder.enabled);
+        this.logged = builder.logged;
         this.handle = builder.handle;
         this.conditionDataList = builder.conditionDataList;
         this.beforeConditionDataList = builder.beforeConditionDataList;
         this.matchRestful = builder.matchRestful;
-        this.namespaceId = builder.namespaceId;
+        this.setNamespaceId(builder.namespaceId);
     }
 
     /**
@@ -99,46 +89,6 @@ public class RuleData {
      */
     public static Builder builder() {
         return new Builder();
-    }
-
-    /**
-     * get id.
-     *
-     * @return id
-     */
-    public String getId() {
-        return id;
-    }
-
-    /**
-     * set id.
-     *
-     * @param id id
-     * @return this
-     */
-    public RuleData setId(final String id) {
-        this.id = id;
-        return this;
-    }
-
-    /**
-     * get name.
-     *
-     * @return name
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * set name.
-     *
-     * @param name name
-     * @return this
-     */
-    public RuleData setName(final String name) {
-        this.name = name;
-        return this;
     }
 
     /**
@@ -158,6 +108,61 @@ public class RuleData {
      */
     public RuleData setPluginName(final String pluginName) {
         this.pluginName = pluginName;
+        return this;
+    }
+
+    /**
+     * set id.
+     *
+     * @param id id
+     * @return this
+     */
+    public RuleData setId(final String id) {
+        super.setId(id);
+        return this;
+    }
+
+    /**
+     * set name.
+     *
+     * @param name name
+     * @return this
+     */
+    public RuleData setName(final String name) {
+        super.setName(name);
+        return this;
+    }
+
+    /**
+     * set sort.
+     *
+     * @param sort sort
+     * @return this
+     */
+    public RuleData setSort(final Integer sort) {
+        super.setSort(sort);
+        return this;
+    }
+
+    /**
+     * set enabled.
+     *
+     * @param enabled enabled
+     * @return this
+     */
+    public RuleData setEnabled(final Boolean enabled) {
+        super.setEnabled(enabled);
+        return this;
+    }
+
+    /**
+     * set namespaceId.
+     *
+     * @param namespaceId namespaceId
+     * @return this
+     */
+    public RuleData setNamespaceId(final String namespaceId) {
+        super.setNamespaceId(namespaceId);
         return this;
     }
 
@@ -202,62 +207,22 @@ public class RuleData {
     }
 
     /**
-     * get sort.
+     * get logged.
      *
-     * @return sort
+     * @return logged
      */
-    public Integer getSort() {
-        return sort;
+    public Boolean getLogged() {
+        return logged;
     }
 
     /**
-     * set sort.
+     * set logged.
      *
-     * @param sort sort
+     * @param logged logged
      * @return this
      */
-    public RuleData setSort(final Integer sort) {
-        this.sort = sort;
-        return this;
-    }
-
-    /**
-     * get enabled.
-     *
-     * @return enabled
-     */
-    public Boolean getEnabled() {
-        return enabled;
-    }
-
-    /**
-     * set enabled.
-     *
-     * @param enabled enabled
-     * @return this
-     */
-    public RuleData setEnabled(final Boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
-    /**
-     * get loged.
-     *
-     * @return loged
-     */
-    public Boolean getLoged() {
-        return loged;
-    }
-
-    /**
-     * set loged.
-     *
-     * @param loged loged
-     * @return this
-     */
-    public RuleData setLoged(final Boolean loged) {
-        this.loged = loged;
+    public RuleData setLogged(final Boolean logged) {
+        this.logged = logged;
         return this;
     }
 
@@ -337,22 +302,6 @@ public class RuleData {
         this.matchRestful = matchRestful;
     }
     
-    /**
-     * get namespaceId.
-     * @return namespaceId
-     */
-    public String getNamespaceId() {
-        return namespaceId;
-    }
-    
-    /**
-     * set namespaceId.
-     * @param namespaceId namespaceId
-     */
-    public void setNamespaceId(final String namespaceId) {
-        this.namespaceId = namespaceId;
-    }
-    
     @Override
     public boolean equals(final Object o) {
         if (this == o) {
@@ -362,35 +311,35 @@ public class RuleData {
             return false;
         }
         final RuleData ruleData = (RuleData) o;
-        return Objects.equals(id, ruleData.id)
-                && Objects.equals(name, ruleData.name)
+        return Objects.equals(getId(), ruleData.getId())
+                && Objects.equals(getName(), ruleData.getName())
                 && Objects.equals(pluginName, ruleData.pluginName)
                 && Objects.equals(selectorId, ruleData.selectorId)
                 && Objects.equals(matchMode, ruleData.matchMode)
-                && Objects.equals(sort, ruleData.sort)
-                && Objects.equals(enabled, ruleData.enabled)
-                && Objects.equals(loged, ruleData.loged)
+                && Objects.equals(getSort(), ruleData.getSort())
+                && Objects.equals(getEnabled(), ruleData.getEnabled())
+                && Objects.equals(logged, ruleData.logged)
                 && Objects.equals(handle, ruleData.handle)
                 && Objects.equals(conditionDataList, ruleData.conditionDataList)
                 && Objects.equals(beforeConditionDataList, ruleData.beforeConditionDataList)
                 && Objects.equals(matchRestful, ruleData.matchRestful)
-                && Objects.equals(namespaceId, ruleData.namespaceId);
+                && Objects.equals(getNamespaceId(), ruleData.getNamespaceId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, pluginName, selectorId, matchMode, sort, enabled, loged, handle, conditionDataList,
-                beforeConditionDataList, matchRestful, namespaceId);
+        return Objects.hash(getId(), getName(), pluginName, selectorId, matchMode, getSort(), getEnabled(), logged, handle, conditionDataList,
+                beforeConditionDataList, matchRestful, getNamespaceId());
     }
 
     @Override
     public String toString() {
         return "RuleData{"
                 + "id='"
-                + id
+                + getId()
                 + '\''
                 + ", name='"
-                + name
+                + getName()
                 + '\''
                 + ", pluginName='"
                 + pluginName
@@ -401,11 +350,11 @@ public class RuleData {
                 + ", matchMode="
                 + matchMode
                 + ", sort="
-                + sort
+                + getSort()
                 + ", enabled="
-                + enabled
-                + ", loged="
-                + loged
+                + getEnabled()
+                + ", logged="
+                + logged
                 + ", handle='"
                 + handle
                 + '\''
@@ -435,7 +384,7 @@ public class RuleData {
 
         private Boolean enabled;
 
-        private Boolean loged;
+        private Boolean logged;
 
         private String handle;
 
@@ -540,13 +489,13 @@ public class RuleData {
         }
 
         /**
-         * build loged.
+         * build logged.
          *
-         * @param loged loged
+         * @param logged logged
          * @return this
          */
-        public Builder loged(final Boolean loged) {
-            this.loged = loged;
+        public Builder logged(final Boolean logged) {
+            this.logged = logged;
             return this;
         }
 

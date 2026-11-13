@@ -20,6 +20,8 @@ package org.apache.shenyu.admin.service;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.admin.discovery.DiscoveryProcessor;
 import org.apache.shenyu.admin.discovery.DiscoveryProcessorHolder;
+import org.apache.shenyu.admin.listener.DataChangedEvent;
+import org.apache.shenyu.admin.exception.ShenyuAdminException;
 import org.apache.shenyu.admin.mapper.DataPermissionMapper;
 import org.apache.shenyu.admin.mapper.DiscoveryHandlerMapper;
 import org.apache.shenyu.admin.mapper.DiscoveryMapper;
@@ -46,15 +48,19 @@ import org.apache.shenyu.admin.model.query.SelectorQuery;
 import org.apache.shenyu.admin.model.result.ConfigImportResult;
 import org.apache.shenyu.admin.model.vo.SelectorConditionVO;
 import org.apache.shenyu.admin.model.vo.SelectorVO;
+import org.apache.shenyu.admin.service.fencing.RegistrationFencingGuard;
 import org.apache.shenyu.admin.service.impl.SelectorServiceImpl;
 import org.apache.shenyu.admin.service.publish.SelectorEventPublisher;
 import org.apache.shenyu.admin.utils.JwtUtils;
 import org.apache.shenyu.common.dto.SelectorData;
+import org.apache.shenyu.common.enums.ConfigGroupEnum;
 import org.apache.shenyu.common.enums.SelectorTypeEnum;
 import org.apache.shenyu.register.common.dto.MetaDataRegisterDTO;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -70,6 +76,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -79,13 +86,22 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -140,13 +156,19 @@ public final class SelectorServiceTest {
     @Mock
     private NamespacePluginRelMapper namespacePluginRelMapper;
 
+    @Mock
+    private RegistrationFencingGuard registrationFencingGuard;
+
+    @Mock
+    private DataPermissionChecker dataPermissionChecker;
+
     @BeforeEach
     public void setUp() {
         when(dataPermissionMapper.listByUserId("1")).thenReturn(Collections.singletonList(DataPermissionDO.buildPermissionDO(new DataPermissionDTO())));
         when(discoveryRelMapper.deleteByDiscoveryHandlerId(anyString())).thenReturn(1);
         DiscoveryDO discoveryDO = new DiscoveryDO();
         discoveryDO.setId("1");
-        discoveryDO.setType("local");
+        discoveryDO.setDiscoveryType("local");
         when(discoveryMapper.selectById(anyString())).thenReturn(discoveryDO);
         DiscoveryHandlerDO discoveryHandlerDO = new DiscoveryHandlerDO();
         discoveryHandlerDO.setDiscoveryId("1");
@@ -154,7 +176,7 @@ public final class SelectorServiceTest {
         doNothing().when(discoveryProcessor).removeDiscovery(any(DiscoveryDO.class));
         when(discoveryProcessorHolder.chooseProcessor(anyString())).thenReturn(discoveryProcessor);
         selectorService = new SelectorServiceImpl(selectorMapper, selectorConditionMapper, pluginMapper, eventPublisher, discoveryMapper, discoveryHandlerMapper, discoveryRelMapper,
-                discoveryUpstreamMapper, discoveryProcessorHolder, selectorEventPublisher);
+                discoveryUpstreamMapper, discoveryProcessorHolder, selectorEventPublisher, dataPermissionChecker, registrationFencingGuard);
     }
 
     @Test
@@ -169,6 +191,18 @@ public final class SelectorServiceTest {
         publishEvent();
         testUpdate();
         testCreate();
+    }
+
+    @Test
+    public void testRegistrationMemberUpdateUsesAddressGuardInsteadOfSelectorWideGuard() {
+        SelectorDO selector = new SelectorDO();
+        selector.setId("selector-1");
+        when(selectorMapper.selectByIdForUpdate("selector-1")).thenReturn(selector);
+        when(selectorMapper.updateSelective(selector)).thenReturn(1);
+
+        assertEquals(1, selectorService.updateSelectiveForRegistration(selector));
+
+        verify(registrationFencingGuard, never()).assertSelectorWriteAllowed("selector-1");
     }
 
     @Test
@@ -200,8 +234,76 @@ public final class SelectorServiceTest {
     }
 
     @Test
+    public void testDeleteResolvesDiscoveryPluginNameWhenBatchLookupMisses() {
+        SelectorDO selector = buildSelectorDO();
+        given(selectorMapper.selectByIdSet(Collections.singleton(selector.getId()))).willReturn(Collections.singletonList(selector));
+        given(pluginMapper.selectByIds(Collections.singletonList(selector.getPluginId()))).willReturn(Collections.emptyList());
+        given(pluginMapper.selectById(selector.getPluginId())).willReturn(buildPluginDO());
+        given(selectorMapper.deleteByIds(Collections.singletonList(selector.getId()))).willReturn(1);
+
+        selectorService.deleteByNamespaceId(Collections.singletonList(selector.getId()), SYS_DEFAULT_NAMESPACE_ID);
+
+        verify(discoveryProcessor).removeProxySelector(any(), argThat(data -> "test".equals(data.getPluginName())));
+        verify(selectorEventPublisher).onDeleted(any(), argThat(plugins -> "test".equals(plugins.get(0).getName())));
+    }
+
+    @Test
+    public void testDeleteUsesDiscoveryPluginNameWhenPluginRowIsMissing() {
+        DiscoveryDO discovery = new DiscoveryDO();
+        discovery.setId("1");
+        discovery.setDiscoveryType("local");
+        discovery.setPluginName("test");
+        SelectorDO selector = buildSelectorDO();
+        given(selectorMapper.selectByIdSet(Collections.singleton(selector.getId()))).willReturn(Collections.singletonList(selector));
+        given(pluginMapper.selectByIds(Collections.singletonList(selector.getPluginId()))).willReturn(Collections.emptyList());
+        given(discoveryMapper.selectById("1")).willReturn(discovery);
+        given(selectorMapper.deleteByIds(Collections.singletonList(selector.getId()))).willReturn(1);
+
+        assertEquals(1, selectorService.deleteByNamespaceId(Collections.singletonList(selector.getId()), SYS_DEFAULT_NAMESPACE_ID));
+
+        verify(discoveryProcessor).removeProxySelector(any(), argThat(data -> "test".equals(data.getPluginName())));
+        verify(selectorEventPublisher).onDeleted(any(), argThat(plugins -> "test".equals(plugins.get(0).getName())));
+    }
+
+    @Test
+    public void testDeleteRejectsDiscoveryWithoutPluginName() {
+        SelectorDO selector = buildSelectorDO();
+        given(selectorMapper.selectByIdSet(Collections.singleton(selector.getId()))).willReturn(Collections.singletonList(selector));
+        given(pluginMapper.selectByIds(Collections.singletonList(selector.getPluginId()))).willReturn(Collections.emptyList());
+
+        ShenyuAdminException exception = assertThrows(ShenyuAdminException.class,
+                () -> selectorService.deleteByNamespaceId(Collections.singletonList(selector.getId()), SYS_DEFAULT_NAMESPACE_ID));
+        assertTrue(exception.getMessage().contains("Cannot delete selector batch"));
+        assertTrue(exception.getMessage().contains(selector.getId()));
+        assertTrue(exception.getMessage().contains("No selectors in this batch were deleted"));
+        verifyNoInteractions(discoveryProcessor, selectorEventPublisher);
+        verify(discoveryHandlerMapper, never()).delete(any());
+        verify(selectorMapper, never()).deleteByIds(any());
+    }
+
+    @Test
+    public void testDeleteValidatesWholeBatchBeforeUnbindingDiscovery() {
+        SelectorDO first = buildSelectorDO();
+        SelectorDO second = buildSelectorDO();
+        second.setId("other-selector");
+        second.setPluginId("missing-plugin");
+        List<String> ids = Arrays.asList(first.getId(), second.getId());
+        given(selectorMapper.selectByIdSet(new TreeSet<>(ids))).willReturn(Arrays.asList(first, second));
+        given(pluginMapper.selectByIds(Arrays.asList(first.getPluginId(), second.getPluginId()))).willReturn(Collections.singletonList(buildPluginDO()));
+
+        ShenyuAdminException exception = assertThrows(ShenyuAdminException.class, () -> selectorService.deleteByNamespaceId(ids, SYS_DEFAULT_NAMESPACE_ID));
+        assertTrue(exception.getMessage().contains(second.getId()));
+        assertTrue(exception.getMessage().contains("No selectors in this batch were deleted"));
+
+        verifyNoInteractions(discoveryProcessor, selectorEventPublisher);
+        verify(discoveryHandlerMapper, never()).delete(any());
+        verify(selectorMapper, never()).deleteByIds(any());
+    }
+
+    @Test
     public void testFindById() {
         SelectorDO selectorDO = buildSelectorDO();
+        given(this.selectorMapper.selectNamespaceIdById(eq("123"))).willReturn(SYS_DEFAULT_NAMESPACE_ID);
         given(this.selectorMapper.selectById(eq("123"))).willReturn(selectorDO);
         SelectorVO selectorVO = this.selectorService.findById("123");
         assertNotNull(selectorDO);
@@ -209,6 +311,26 @@ public final class SelectorServiceTest {
 
         List<SelectorConditionVO> selectorConditions = selectorVO.getSelectorConditions();
         selectorConditions.forEach(selectorConditionVO -> assertEquals(selectorConditionVO.getSelectorId(), selectorDO.getId()));
+    }
+
+    @Test
+    public void testFindByIdReturnsNullForUnknownIdentifier() {
+        given(this.selectorMapper.selectNamespaceIdById("missing")).willReturn(null);
+        assertNull(this.selectorService.findById("missing"));
+        verifyNoInteractions(dataPermissionChecker, selectorConditionMapper);
+        verify(this.selectorMapper, never()).selectById("missing");
+    }
+
+    @Test
+    public void testFindByIdDeniedDoesNotReadSelectorConfiguration() {
+        given(this.selectorMapper.selectNamespaceIdById("denied")).willReturn(SYS_DEFAULT_NAMESPACE_ID);
+        doThrow(new UnauthorizedException("denied")).when(dataPermissionChecker)
+                .requireSelectorReadable("denied", SYS_DEFAULT_NAMESPACE_ID);
+
+        assertThrows(UnauthorizedException.class, () -> this.selectorService.findById("denied"));
+        verify(dataPermissionChecker).requireSelectorReadable("denied", SYS_DEFAULT_NAMESPACE_ID);
+        verifyNoInteractions(selectorConditionMapper);
+        verify(this.selectorMapper, never()).selectById("denied");
     }
 
     @Test
@@ -253,7 +375,7 @@ public final class SelectorServiceTest {
         publishEvent();
 
         // Test the situation where the selector cannot be found based on the contextPath.
-        given(pluginMapper.selectByName("test")).willReturn(buildPluginDO());
+        given(pluginMapper.selectByNameForUpdate("test")).willReturn(buildPluginDO());
         assertNotNull(selectorService.registerDefault(buildMetaDataRegisterDTO(), "test", ""));
     }
 
@@ -272,7 +394,7 @@ public final class SelectorServiceTest {
         final List<SelectorDO> selectorDOs = buildSelectorDOList();
         given(this.selectorMapper.selectAll()).willReturn(selectorDOs);
 
-        final List<SelectorDTO> selectorDTOs = buildSelectorDTOList();
+        final List<SelectorDTO> selectorDTOs = Arrays.asList(buildSelectorDTO("456"), buildSelectorDTO("457"));
         given(this.selectorMapper.insertSelective(any())).willReturn(1);
 
         given(this.pluginMapper.selectById(any())).willReturn(buildPluginDO());
@@ -281,10 +403,42 @@ public final class SelectorServiceTest {
 
         assertNotNull(configImportResult);
         assertEquals(configImportResult.getSuccessCount(), selectorDTOs.size());
+        ArgumentCaptor<DataChangedEvent> eventCaptor = ArgumentCaptor.forClass(DataChangedEvent.class);
+        verify(eventPublisher, times(1)).publishEvent(eventCaptor.capture());
+        assertEquals(selectorDTOs.size(), eventCaptor.getValue().getSource().size());
     }
 
-    private List<SelectorDTO> buildSelectorDTOList() {
-        return Collections.singletonList(buildSelectorDTO("456"));
+    @Test
+    public void testGlobalImportPublishesOneEventPerNamespace() {
+        SelectorDTO first = buildSelectorDTO("first");
+        first.setNamespaceId("namespace-a");
+        SelectorDTO second = buildSelectorDTO("second");
+        second.setNamespaceId("namespace-b");
+        SelectorDTO third = buildSelectorDTO("third");
+        third.setNamespaceId("namespace-a");
+        SelectorDTO defaultSelector = buildSelectorDTO("default");
+        defaultSelector.setNamespaceId(null);
+        SelectorDTO emptyNamespace = buildSelectorDTO("empty");
+        emptyNamespace.setNamespaceId("");
+        given(selectorMapper.selectAll()).willReturn(Collections.emptyList());
+        given(selectorMapper.insertSelective(any())).willReturn(1);
+        given(pluginMapper.selectById(any())).willReturn(buildPluginDO());
+
+        ConfigImportResult result = selectorService.importData(Arrays.asList(first, second, third, defaultSelector, emptyNamespace));
+
+        assertEquals(5, result.getSuccessCount());
+        verify(selectorEventPublisher, times(5)).onCreated(any(SelectorDO.class));
+        ArgumentCaptor<DataChangedEvent> events = ArgumentCaptor.forClass(DataChangedEvent.class);
+        verify(eventPublisher, times(3)).publishEvent(events.capture());
+        List<DataChangedEvent> published = events.getAllValues();
+        assertEquals(Arrays.asList(2, 1, 2), published.stream().map(event -> event.getSource().size()).toList());
+        List<String> namespaces = Arrays.asList("namespace-a", "namespace-b", SYS_DEFAULT_NAMESPACE_ID);
+        for (int index = 0; index < published.size(); index++) {
+            assertEquals(ConfigGroupEnum.SELECTOR, published.get(index).getGroupKey());
+            for (Object data : published.get(index).getSource()) {
+                assertEquals(namespaces.get(index), ((SelectorData) data).getNamespaceId());
+            }
+        }
     }
 
     private void testUpdate() {
@@ -363,11 +517,11 @@ public final class SelectorServiceTest {
         selectorDTO.setHandle("[{\"upstreamHost\": \"127.0.0.1\", \"protocol\": \"http://\", \"upstreamUrl\": \"anotherUrl\"}]");
         selectorDTO.setPluginId("789");
         selectorDTO.setType(SelectorTypeEnum.FULL_FLOW.getCode());
-        selectorDTO.setLoged(true);
+        selectorDTO.setLogged(true);
         selectorDTO.setMatchMode(1);
         selectorDTO.setContinued(true);
         selectorDTO.setSort(1);
-        selectorDTO.setLoged(true);
+        selectorDTO.setLogged(true);
         SelectorConditionDTO selectorConditionDTO1 = new SelectorConditionDTO();
         selectorConditionDTO1.setId("111");
         SelectorConditionDTO selectorConditionDTO2 = new SelectorConditionDTO();
@@ -397,5 +551,30 @@ public final class SelectorServiceTest {
         metaDataRegisterDTO.setPort(13307);
         metaDataRegisterDTO.setRpcType("test");
         return metaDataRegisterDTO;
+    }
+
+    @Test
+    public void enabledByIdsAndNamespaceIdSkipsForeignSelectors() {
+        SelectorDO own = new SelectorDO();
+        own.setId("sel-own");
+        own.setNamespaceId("ns-a");
+        own.setPluginId("plugin-1");
+        SelectorDO foreign = new SelectorDO();
+        foreign.setId("sel-foreign");
+        foreign.setNamespaceId("ns-b");
+        foreign.setPluginId("plugin-1");
+        when(selectorMapper.selectById("sel-own")).thenReturn(own);
+        when(selectorMapper.selectById("sel-foreign")).thenReturn(foreign);
+        when(selectorMapper.updateEnable(anyString(), any())).thenReturn(1);
+        when(selectorConditionMapper.selectByQuery(any())).thenReturn(Collections.emptyList());
+        PluginDO pluginDO = new PluginDO();
+        pluginDO.setId("plugin-1");
+        pluginDO.setName("tcp");
+        when(pluginMapper.selectById(anyString())).thenReturn(pluginDO);
+
+        selectorService.enabledByIdsAndNamespaceId(Arrays.asList("sel-own", "sel-foreign"), false, "ns-a");
+
+        verify(selectorMapper).updateEnable("sel-own", false);
+        verify(selectorMapper, never()).updateEnable("sel-foreign", false);
     }
 }

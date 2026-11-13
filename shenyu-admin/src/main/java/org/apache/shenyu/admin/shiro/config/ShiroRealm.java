@@ -19,6 +19,7 @@ package org.apache.shenyu.admin.shiro.config;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.shenyu.admin.config.properties.JwtProperties;
 import org.apache.shenyu.admin.model.custom.UserInfo;
 import org.apache.shenyu.admin.model.vo.DashboardUserVO;
 import org.apache.shenyu.admin.service.DashboardUserService;
@@ -29,6 +30,8 @@ import org.apache.shiro.authc.AuthenticationException;
 import org.apache.shiro.authc.AuthenticationInfo;
 import org.apache.shiro.authc.AuthenticationToken;
 import org.apache.shiro.authc.BearerToken;
+
+
 import org.apache.shiro.authc.SimpleAuthenticationInfo;
 import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.authz.Permission;
@@ -38,6 +41,7 @@ import org.apache.shiro.subject.PrincipalCollection;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.apache.shenyu.common.constant.AdminConstants.ADMIN_NAME;
@@ -52,9 +56,12 @@ public class ShiroRealm extends AuthorizingRealm {
 
     private final DashboardUserService dashboardUserService;
 
-    public ShiroRealm(final PermissionService permissionService, final DashboardUserService dashboardUserService) {
+    private final JwtProperties jwtProperties;
+
+    public ShiroRealm(final PermissionService permissionService, final DashboardUserService dashboardUserService, final JwtProperties jwtProperties) {
         this.permissionService = permissionService;
         this.dashboardUserService = dashboardUserService;
+        this.jwtProperties = jwtProperties;
     }
 
     @Override
@@ -100,16 +107,25 @@ public class ShiroRealm extends AuthorizingRealm {
         if (Objects.isNull(dashboardUserVO)) {
             throw new AuthenticationException(String.format("userName(%s) can not be found.", userName));
         }
+        if (!Boolean.TRUE.equals(dashboardUserVO.getEnabled())) {
+            throw new AuthenticationException(String.format("user(%s) is disabled.", userName));
+        }
+        String clientIdFromToken = JwtUtils.getClientId(token);
+        if (StringUtils.isNotEmpty(clientIdFromToken)
+                && StringUtils.isNotEmpty(dashboardUserVO.getClientId())
+                && !StringUtils.equals(dashboardUserVO.getClientId(), clientIdFromToken)) {
+            throw new AuthenticationException("clientId is invalid or does not match");
+        }
 
-//        String clientIdFromToken = JwtUtils.getClientId(token);
-//        if (StringUtils.isNotEmpty(clientIdFromToken)
-//                && StringUtils.isNotEmpty(dashboardUserVO.getClientId())
-//                && !StringUtils.equals(dashboardUserVO.getClientId(), clientIdFromToken)) {
-//            throw new AuthenticationException("clientId is invalid or does not match");
-//        }
-
-        if (!JwtUtils.verifyToken(token, dashboardUserVO.getPassword())) {
+        if (!JwtUtils.verifyToken(token, jwtProperties.getSecretKey())) {
             throw new AuthenticationException("token is error.");
+        }
+        // a token issued before the last credential change or revocation carries a stale version
+        long tokenVersion = JwtUtils.getTokenVersion(token);
+        long currentTokenVersion = Optional.ofNullable(dashboardUserVO.getTokenVersion())
+                .orElse(JwtUtils.LEGACY_TOKEN_VERSION);
+        if (tokenVersion != currentTokenVersion) {
+            throw new AuthenticationException("token has been revoked.");
         }
 
         return new SimpleAuthenticationInfo(UserInfo.builder()

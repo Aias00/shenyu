@@ -234,7 +234,9 @@ public class RequestHandle {
      * @return not empty is true
      */
     private boolean isNotEmptyConfig() {
-        return header.isNotEmptyConfig() || parameter.isNotEmptyConfig() || cookie.isNotEmptyConfig();
+        return Objects.nonNull(header) && header.isNotEmptyConfig()
+                || Objects.nonNull(parameter) && parameter.isNotEmptyConfig()
+                || Objects.nonNull(cookie) && cookie.isNotEmptyConfig();
     }
 
     public class ShenyuRequestHeader {
@@ -359,7 +361,7 @@ public class RequestHandle {
             if (this == o) {
                 return true;
             }
-            if (o == null || getClass() != o.getClass()) {
+            if (Objects.isNull(o) || getClass() != o.getClass()) {
                 return false;
             }
             ShenyuRequestHeader that = (ShenyuRequestHeader) o;
@@ -506,7 +508,7 @@ public class RequestHandle {
             if (this == o) {
                 return true;
             }
-            if (o == null || getClass() != o.getClass()) {
+            if (Objects.isNull(o) || getClass() != o.getClass()) {
                 return false;
             }
             ShenyuRequestParameter that = (ShenyuRequestParameter) o;
@@ -652,7 +654,7 @@ public class RequestHandle {
             if (this == o) {
                 return true;
             }
-            if (o == null || getClass() != o.getClass()) {
+            if (Objects.isNull(o) || getClass() != o.getClass()) {
                 return false;
             }
             ShenyuCookie that = (ShenyuCookie) o;

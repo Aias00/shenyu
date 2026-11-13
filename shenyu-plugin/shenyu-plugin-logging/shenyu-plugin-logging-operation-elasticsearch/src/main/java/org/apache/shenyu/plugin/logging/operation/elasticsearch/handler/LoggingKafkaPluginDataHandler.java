@@ -88,7 +88,7 @@ public class LoggingKafkaPluginDataHandler extends AbstractLogPluginDataHandler<
     protected synchronized void doRefreshConfig(final OperationKafkaLogCollectConfig.KafkaLogConfig globalLogConfig) {
         OperationKafkaLogCollectConfig.INSTANCE.setKafkaLogConfig(globalLogConfig);
         KAFKA_LOG_COLLECT_CLIENT.initClient(globalLogConfig);
-        
+
         RedisConfigProperties redisConfigProperties = new RedisConfigProperties();
         redisConfigProperties.setUrl(globalLogConfig.getUrl());
         redisConfigProperties.setPassword(globalLogConfig.getRedisPassword());
@@ -99,7 +99,7 @@ public class LoggingKafkaPluginDataHandler extends AbstractLogPluginDataHandler<
         redisConfigProperties.setMaxActive(globalLogConfig.getMaxActive());
         redisConfigProperties.setMaxWait(globalLogConfig.getMaxWait());
         redisConfigProperties.setMinIdle(globalLogConfig.getMinIdle());
-        
+
         refreshRedisTemplate(redisConfigProperties);
     }
 

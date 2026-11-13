@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.admin.service.register;
 
+import org.apache.shenyu.admin.service.fencing.RegistrationFencingException;
 import org.apache.shenyu.common.timer.AbstractRetryTask;
 import org.apache.shenyu.common.timer.Timer;
 import org.apache.shenyu.common.timer.TimerTask;
@@ -60,12 +61,15 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
     @Override
     public String registerURI(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
         String result;
-        String key = key(selectorName);
+        String key = key(selectorName, namespaceId);
         try {
             this.removeFallBack(key);
             result = this.doRegisterURI(selectorName, uriList, namespaceId);
             LOG.info("Register success: {},{},{}", namespaceId, selectorName, uriList);
         } catch (Exception ex) {
+            if (ex instanceof RegistrationFencingException) {
+                throw (RegistrationFencingException) ex;
+            }
             LOG.error("Register exception: cause: {}", ex.getMessage());
             result = "";
             this.addFallback(key, new FallbackHolder(selectorName, uriList, namespaceId));
@@ -77,6 +81,21 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
     public String heartbeat(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
         return doHeartbeat(selectorName, uriList, namespaceId);
     }
+
+    @Override
+    public String draining(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
+        return doDraining(selectorName, uriList, namespaceId);
+    }
+
+    @Override
+    public String notReady(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
+        return doNotReady(selectorName, uriList, namespaceId);
+    }
+
+    @Override
+    public String ready(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
+        return doReady(selectorName, uriList, namespaceId);
+    }
     
     private void addFallback(final String key, final FallbackHolder holder) {
         FallbackHolder oldObj = fallsRegisters.get(key);
@@ -86,7 +105,7 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
         FallbackRegisterTask registryTask = new FallbackRegisterTask(key, this);
         fallsRegisters.put(key, holder);
         timer.add(registryTask);
-        LOG.info("Add to Fallback and wait for execution, {}:{}:{}", holder.getNamespaceId(), holder.getSelectorName(), holder.getUriList());
+        LOG.info("Add to Fallback and wait for execution, {}:{}:{}", holder.namespaceId(), holder.selectorName(), holder.uriList());
     }
 
     private void removeFallBack(final String key) {
@@ -96,15 +115,21 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
     private void recover(final String key) {
         FallbackHolder fallbackHolder = fallsRegisters.get(key);
         if (Objects.nonNull(fallbackHolder)) {
-            List<URIRegisterDTO> uriList = fallbackHolder.getUriList();
-            String selectorName = fallbackHolder.getSelectorName();
-            this.doRegisterURI(selectorName, uriList, fallbackHolder.getNamespaceId());
-            LOG.info("Register success: {},{}", selectorName, uriList);
+            List<URIRegisterDTO> uriList = fallbackHolder.uriList();
+            String selectorName = fallbackHolder.selectorName();
+            try {
+                this.doRegisterURI(selectorName, uriList, fallbackHolder.namespaceId());
+                LOG.info("Register success: {},{}", selectorName, uriList);
+            } catch (RegistrationFencingException ex) {
+                // A protected target never accepts a queued legacy registration; drop it instead of retrying.
+                LOG.warn("Discard fenced fallback registration {}:{}: {}", fallbackHolder.namespaceId(),
+                        selectorName, ex.getMessage());
+            }
         }
     }
 
-    private String key(final String selectorName) {
-        return String.join(":", selectorName, PluginNameAdapter.rpcTypeAdapter(rpcType()));
+    private String key(final String selectorName, final String namespaceId) {
+        return String.join(":", selectorName, PluginNameAdapter.rpcTypeAdapter(rpcType()), namespaceId);
     }
 
     /**
@@ -126,15 +151,41 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
     abstract String doHeartbeat(String selectorName, List<URIRegisterDTO> uriList, String namespaceId);
 
     /**
+     * Draining: mark the instances so gateways stop selecting them for new work,
+     * while they keep serving the work already admitted.
+     *
+     * @param selectorName the selector name
+     * @param uriList      the uri list
+     * @param namespaceId  the namespace id
+     * @return the string
+     */
+    abstract String doDraining(String selectorName, List<URIRegisterDTO> uriList, String namespaceId);
+
+    /**
+     * Not ready: mark the instances so gateways stop selecting them for new work
+     * until an explicit ready event.
+     *
+     * @param selectorName the selector name
+     * @param uriList      the uri list
+     * @param namespaceId  the namespace id
+     * @return the string
+     */
+    abstract String doNotReady(String selectorName, List<URIRegisterDTO> uriList, String namespaceId);
+
+    /**
+     * Ready: release the not-ready and draining markers so new work is admitted again.
+     *
+     * @param selectorName the selector name
+     * @param uriList      the uri list
+     * @param namespaceId  the namespace id
+     * @return the string
+     */
+    abstract String doReady(String selectorName, List<URIRegisterDTO> uriList, String namespaceId);
+
+    /**
      * The type Fall holder.
      */
-    private static final class FallbackHolder {
-
-        private final String selectorName;
-
-        private final List<URIRegisterDTO> uriList;
-
-        private final String namespaceId;
+    private record FallbackHolder(String selectorName, List<URIRegisterDTO> uriList, String namespaceId) {
 
         /**
          * Instantiates a new Fall holder.
@@ -142,10 +193,7 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
          * @param selectorName the selector name
          * @param uriList      the uri list
          */
-        FallbackHolder(final String selectorName, final List<URIRegisterDTO> uriList, final String namespaceId) {
-            this.selectorName = selectorName;
-            this.uriList = uriList;
-            this.namespaceId = namespaceId;
+        private FallbackHolder {
         }
 
         /**
@@ -153,7 +201,8 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
          *
          * @return the selector name
          */
-        public String getSelectorName() {
+        @Override
+        public String selectorName() {
             return selectorName;
         }
 
@@ -162,7 +211,8 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
          *
          * @return the uri list
          */
-        public List<URIRegisterDTO> getUriList() {
+        @Override
+        public List<URIRegisterDTO> uriList() {
             return uriList;
         }
 
@@ -171,7 +221,8 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
          *
          * @return the namespace id
          */
-        public String getNamespaceId() {
+        @Override
+        public String namespaceId() {
             return namespaceId;
         }
     }
@@ -204,7 +255,6 @@ public abstract class FallbackShenyuClientRegisterService implements ShenyuClien
         protected void doRetry(final String key, final TimerTask timerTask) {
             registerService.recover(key);
             registerService.removeFallBack(key);
-
         }
     }
 }

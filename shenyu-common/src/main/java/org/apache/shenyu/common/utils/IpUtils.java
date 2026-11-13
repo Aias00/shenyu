@@ -134,7 +134,7 @@ public final class IpUtils {
      * @return normalized pattern
      */
     private static String normalizeFilterPattern(final String filterHost) {
-        if ("*".equals(filterHost) || "".equals(filterHost)) {
+        if ("*".equals(filterHost) || (Objects.nonNull(filterHost) && filterHost.length() == 0)) {
             return null;
         }
         if (Objects.nonNull(filterHost) && !filterHost.contains("*") && !isCompleteHost(filterHost)) {
@@ -216,10 +216,17 @@ public final class IpUtils {
                                     final List<NetCard> ipv4Result, final List<NetCard> ipv6Result) {
         String hostAddress = inetAddress.getHostAddress();
         if (inetAddress instanceof Inet4Address && isCompleteHost(hostAddress)) {
+            int ipv4Postfix = 0;
+            try {
+                String[] segments = hostAddress.split("\\.");
+                ipv4Postfix = Integer.parseInt(segments[3]);
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                // Log the error if desired, or leave as default 0
+            }
             NetCard netCard = new NetCard(hostAddress,
                     getName(interfaceName),
                     getNamePostfix(interfaceName),
-                    Integer.parseInt(hostAddress.split("\\.")[3]));
+                    ipv4Postfix);
             ipv4Result.add(netCard);
         } else {
             NetCard netCard = new NetCard(hostAddress,
@@ -363,13 +370,13 @@ public final class IpUtils {
      * @return the name postfix
      */
     private static Integer getNamePostfix(final String name) {
-        LOG.info("getNamePostfix name: {}", name);
+        LOG.debug("getNamePostfix name: {}", name);
         Matcher matcher = NET_CARD_PATTERN.matcher(name);
         if (matcher.find()) {
             String numberStr = matcher.group();
-            LOG.info("getNamePostfix matcher.group(): {}", numberStr);
+            LOG.debug("getNamePostfix matcher.group(): {}", numberStr);
             // Limit the number length to avoid parsing very large numbers (e.g., Docker network interface names)
-            // Common network interface suffixes are usually 1-3 digits (e.g., eth0, enp3s0)
+            // Common network interface suffixes are usually 1-4 digits (e.g., eth0, enp3s0)
             if (numberStr.length() > 4) {
                 LOG.debug("getNamePostfix: number too long, ignoring: {}", numberStr);
                 return -1;

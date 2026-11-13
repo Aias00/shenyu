@@ -27,51 +27,51 @@ import java.util.Objects;
  *
  */
 public class CustomSignPluginConfig implements Serializable {
-    
+
     private String cacheKey;
-    
+
     /**
      * redis properties.
      */
     private Integer database = 0;
-    
+
     private String master;
-    
+
     private String mode = RedisModeEnum.STANDALONE.getName();
-    
+
     /**
      * If it is cluster or sentinel mode, separated with `;`.
      */
     private String url;
-    
+
     /**
      * the password.
      */
     private String password;
-    
+
     /**
      * Maximum number of "idle" connections in the pool. Use a negative value to
      * indicate an unlimited number of idle connections.
      */
     private int maxIdle = 8;
-    
+
     /**
      * Target for the minimum number of idle connections to maintain in the pool. This
      * setting only has an effect if it is positive.
      */
     private int minIdle;
-    
+
     /**
      * Maximum number of connections that can be allocated by the pool at a given
      * time. Use a negative value for no limit.
      */
     private int maxActive = 8;
-    
+
     /**
      * 签名请求延时 单位ms.
      */
     private Long delayMills = 5 * 1000 * 60L;
-    
+
     /**
      * Gets delay mills.
      *
@@ -80,7 +80,7 @@ public class CustomSignPluginConfig implements Serializable {
     public Long getDelayMills() {
         return delayMills;
     }
-    
+
     /**
      * Sets delay mills.
      *
@@ -89,7 +89,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setDelayMills(final Long delayMills) {
         this.delayMills = delayMills;
     }
-    
+
     /**
      * Gets database.
      *
@@ -98,7 +98,7 @@ public class CustomSignPluginConfig implements Serializable {
     public Integer getDatabase() {
         return database;
     }
-    
+
     /**
      * Sets database.
      *
@@ -107,7 +107,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setDatabase(final Integer database) {
         this.database = database;
     }
-    
+
     /**
      * Gets master.
      *
@@ -116,7 +116,7 @@ public class CustomSignPluginConfig implements Serializable {
     public String getMaster() {
         return master;
     }
-    
+
     /**
      * Sets master.
      *
@@ -125,7 +125,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setMaster(final String master) {
         this.master = master;
     }
-    
+
     /**
      * Gets mode.
      *
@@ -134,7 +134,7 @@ public class CustomSignPluginConfig implements Serializable {
     public String getMode() {
         return mode;
     }
-    
+
     /**
      * Sets mode.
      *
@@ -143,7 +143,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setMode(final String mode) {
         this.mode = mode;
     }
-    
+
     /**
      * Gets url.
      *
@@ -152,7 +152,7 @@ public class CustomSignPluginConfig implements Serializable {
     public String getUrl() {
         return url;
     }
-    
+
     /**
      * Sets url.
      *
@@ -161,7 +161,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setUrl(final String url) {
         this.url = url;
     }
-    
+
     /**
      * Gets password.
      *
@@ -170,7 +170,7 @@ public class CustomSignPluginConfig implements Serializable {
     public String getPassword() {
         return password;
     }
-    
+
     /**
      * Sets password.
      *
@@ -179,7 +179,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setPassword(final String password) {
         this.password = password;
     }
-    
+
     /**
      * Gets max idle.
      *
@@ -188,7 +188,7 @@ public class CustomSignPluginConfig implements Serializable {
     public int getMaxIdle() {
         return maxIdle;
     }
-    
+
     /**
      * Sets max idle.
      *
@@ -197,7 +197,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setMaxIdle(final int maxIdle) {
         this.maxIdle = maxIdle;
     }
-    
+
     /**
      * Gets min idle.
      *
@@ -206,7 +206,7 @@ public class CustomSignPluginConfig implements Serializable {
     public int getMinIdle() {
         return minIdle;
     }
-    
+
     /**
      * Sets min idle.
      *
@@ -215,7 +215,7 @@ public class CustomSignPluginConfig implements Serializable {
     public void setMinIdle(final int minIdle) {
         this.minIdle = minIdle;
     }
-    
+
     /**
      * Gets max active.
      *
@@ -224,7 +224,7 @@ public class CustomSignPluginConfig implements Serializable {
     public int getMaxActive() {
         return maxActive;
     }
-    
+
     /**
      * Sets max active.
      *
@@ -233,11 +233,11 @@ public class CustomSignPluginConfig implements Serializable {
     public void setMaxActive(final int maxActive) {
         this.maxActive = maxActive;
     }
-    
+
     public String getCacheKey() {
         return cacheKey;
     }
-    
+
     public void setCacheKey(final String cacheKey) {
         this.cacheKey = cacheKey;
     }

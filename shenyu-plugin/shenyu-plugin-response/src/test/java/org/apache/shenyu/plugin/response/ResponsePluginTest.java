@@ -63,11 +63,9 @@ public class ResponsePluginTest {
         MessageWriter messageWriter = mock(MessageWriter.class);
         when(messageWriter.writeWith(any(), any())).thenReturn(Mono.empty());
         writerMap.put(RpcTypeEnum.HTTP.getName(), messageWriter);
-        writerMap.put(RpcTypeEnum.SPRING_CLOUD.getName(), messageWriter);
         writerMap.put(RpcTypeEnum.DUBBO.getName(), messageWriter);
         writerMap.put(RpcTypeEnum.SOFA.getName(), messageWriter);
         writerMap.put(RpcTypeEnum.GRPC.getName(), messageWriter);
-        writerMap.put(RpcTypeEnum.MOTAN.getName(), messageWriter);
         writerMap.put(RpcTypeEnum.TARS.getName(), messageWriter);
         responsePlugin = new ResponsePlugin(writerMap);
     }
@@ -77,9 +75,6 @@ public class ResponsePluginTest {
         ServerWebExchange httpExchange = generateServerWebExchange(RpcTypeEnum.HTTP.getName());
         StepVerifier.create(responsePlugin.execute(httpExchange, chain)).expectSubscription().verifyComplete();
 
-        ServerWebExchange springCloudExchange = generateServerWebExchange(RpcTypeEnum.SPRING_CLOUD.getName());
-        StepVerifier.create(responsePlugin.execute(springCloudExchange, chain)).expectSubscription().verifyComplete();
-
         ServerWebExchange dubboExchange = generateServerWebExchange(RpcTypeEnum.DUBBO.getName());
         StepVerifier.create(responsePlugin.execute(dubboExchange, chain)).expectSubscription().verifyComplete();
 
@@ -88,9 +83,6 @@ public class ResponsePluginTest {
 
         ServerWebExchange grpcExchange = generateServerWebExchange(RpcTypeEnum.GRPC.getName());
         StepVerifier.create(responsePlugin.execute(grpcExchange, chain)).expectSubscription().verifyComplete();
-
-        ServerWebExchange motanExchange = generateServerWebExchange(RpcTypeEnum.MOTAN.getName());
-        StepVerifier.create(responsePlugin.execute(motanExchange, chain)).expectSubscription().verifyComplete();
 
         ServerWebExchange tarsExchange = generateServerWebExchange(RpcTypeEnum.TARS.getName());
         StepVerifier.create(responsePlugin.execute(tarsExchange, chain)).expectSubscription().verifyComplete();

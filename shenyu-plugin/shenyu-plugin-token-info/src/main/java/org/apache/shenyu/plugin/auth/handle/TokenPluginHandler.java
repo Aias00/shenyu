@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.auth.handle;
 
+import io.lettuce.core.api.StatefulConnection;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
@@ -175,8 +176,8 @@ public class TokenPluginHandler implements PluginDataHandler {
         return LettucePoolingClientConfiguration.builder().poolConfig(getPoolConfig(pluginConfig)).build();
     }
 
-    private GenericObjectPoolConfig<?> getPoolConfig(final TokenPluginConfig pluginConfig) {
-        GenericObjectPoolConfig<?> config = new GenericObjectPoolConfig<>();
+    private GenericObjectPoolConfig<StatefulConnection<?, ?>> getPoolConfig(final TokenPluginConfig pluginConfig) {
+        GenericObjectPoolConfig<StatefulConnection<?, ?>> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(pluginConfig.getMaxActive());
         config.setMaxIdle(pluginConfig.getMaxIdle());
         config.setMinIdle(pluginConfig.getMinIdle());

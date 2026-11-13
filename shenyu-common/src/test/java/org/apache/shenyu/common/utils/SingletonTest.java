@@ -17,13 +17,20 @@
 
 package org.apache.shenyu.common.utils;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class SingletonTest {
+
+    @AfterEach
+    public void tearDown() {
+        Singleton.INST.remove(this.getClass());
+    }
 
     @Test
     public void testSingle() {
@@ -34,11 +41,21 @@ public class SingletonTest {
 
     @Test
     public void testRemove() {
+        Singleton.INST.single(this.getClass(), this);
+        assertSame(this, Singleton.INST.get(this.getClass()));
+
+        Singleton.INST.remove(this.getClass());
+
+        assertNull(Singleton.INST.get(this.getClass()));
+    }
+
+    @Test
+    public void testRemoveNamedResource() {
         String key = "SingletonTest.resource";
         Singleton.INST.single(key, this);
+        assertSame(this, Singleton.INST.get(Object.class, key));
         Singleton.INST.remove(key);
         assertNull(Singleton.INST.get(Object.class, key));
         Singleton.INST.remove(key);
     }
-
 }

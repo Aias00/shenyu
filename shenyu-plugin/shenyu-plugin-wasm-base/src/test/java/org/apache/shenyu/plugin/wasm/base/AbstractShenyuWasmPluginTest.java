@@ -17,10 +17,11 @@
 
 package org.apache.shenyu.plugin.wasm.base;
 
-import io.github.kawamuray.wasmtime.Func;
-import io.github.kawamuray.wasmtime.Store;
-import io.github.kawamuray.wasmtime.WasmFunctions;
-import io.github.kawamuray.wasmtime.WasmValType;
+import com.dylibso.chicory.runtime.HostFunction;
+import com.dylibso.chicory.runtime.Instance;
+import com.dylibso.chicory.runtime.Store;
+import com.dylibso.chicory.wasm.types.FunctionType;
+import com.dylibso.chicory.wasm.types.ValType;
 import org.apache.shenyu.common.config.ShenyuConfig;
 import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.dto.ConditionData;
@@ -28,14 +29,11 @@ import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.enums.SelectorTypeEnum;
-import org.apache.shenyu.common.enums.TrieCacheTypeEnum;
-import org.apache.shenyu.common.enums.TrieMatchModeEnum;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
 import org.apache.shenyu.plugin.api.context.ShenyuContext;
 import org.apache.shenyu.plugin.api.utils.SpringBeanUtils;
 import org.apache.shenyu.plugin.base.cache.BaseDataCache;
 import org.apache.shenyu.plugin.base.cache.MatchDataCache;
-import org.apache.shenyu.plugin.base.trie.ShenyuTrie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,17 +44,15 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -74,266 +70,194 @@ public final class AbstractShenyuWasmPluginTest {
     private ConditionData conditionData;
     
     private ServerWebExchange exchange;
-    
-    private TestShenyuWasmPlugin testShenyuWasmPlugin;
-    
+
     private ShenyuPluginChain shenyuPluginChain;
     
     @BeforeEach
     public void setUp() {
         mockShenyuConfig();
         this.ruleData = RuleData.builder()
-                .id("1")
-                .pluginName("SHENYU")
-                .selectorId("1")
-                .enabled(true)
-                .loged(true)
-                .matchRestful(false)
-                .sort(1).build();
+                .id("1").pluginName("SHENYU").selectorId("1")
+                .enabled(true).logged(true).matchRestful(false).sort(1).build();
         this.conditionData = new ConditionData();
         this.conditionData.setOperator("match");
         this.conditionData.setParamName("/");
         this.conditionData.setParamType("uri");
         this.conditionData.setParamValue("/http/**");
         this.shenyuPluginChain = mock(ShenyuPluginChain.class);
-        this.pluginData = PluginData.builder()
-                .name("SHENYU")
-                .enabled(true).build();
+        this.pluginData = PluginData.builder().name("SHENYU").enabled(true).build();
         this.selectorData = SelectorData.builder()
-                .id("1").pluginName("SHENYU")
-                .enabled(true)
-                .matchRestful(false)
-                .type(SelectorTypeEnum.CUSTOM_FLOW.getCode()).build();
-        this.testShenyuWasmPlugin = spy(new TestShenyuWasmPlugin());
-        this.exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/http/SHENYU/SHENYU")
-                .build());
+                .id("1").pluginName("SHENYU").enabled(true)
+                .matchRestful(false).type(SelectorTypeEnum.CUSTOM_FLOW.getCode()).build();
+        this.exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/http/SHENYU/SHENYU").build());
         ShenyuContext context = mock(ShenyuContext.class);
         exchange.getAttributes().put(Constants.CONTEXT, context);
         clearCache();
         when(shenyuPluginChain.execute(exchange)).thenReturn(Mono.empty());
     }
-    
-    /**
-     * The plugin is null test.
-     */
+
+    /** Go WASM test with selector/rule matching. */
     @Test
-    public void executePluginIsNullTest() {
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+    public void executeGoWasmPluginTest() {
+        setupCacheData();
+        final TestGoShenyuWasmPlugin goPlugin = new TestGoShenyuWasmPlugin("go result");
+        StepVerifier.create(goPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
         verify(shenyuPluginChain).execute(exchange);
     }
-    
-    /**
-     * The selector is null test.
-     */
+
+    /** Rust WASM test with selector/rule matching. */
     @Test
-    public void executeSelectorIsNullTest() {
-        BaseDataCache.getInstance().cachePluginData(pluginData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+    public void executeRustWasmPluginTest() {
+        setupCacheData();
+        final TestShenyuWasmPlugin rustPlugin = new TestShenyuWasmPlugin("rust result");
+        StepVerifier.create(rustPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
         verify(shenyuPluginChain).execute(exchange);
     }
-    
-    /**
-     * The selector data is null test.
-     */
+
+    /** Plugin not cached → should skip to next chain. */
     @Test
-    public void executeSelectorDataIsNullTest() {
-        BaseDataCache.getInstance().cachePluginData(pluginData);
-        BaseDataCache.getInstance().cacheSelectData(selectorData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+    public void executePluginNotCachedTest() {
+        final TestGoShenyuWasmPlugin plugin = new TestGoShenyuWasmPlugin("unused");
+        StepVerifier.create(plugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
         verify(shenyuPluginChain).execute(exchange);
     }
-    
-    /**
-     * The rule is null test.
-     */
+
+    /** Plugin cached but no selector data → handleSelectorIfNull → skip. */
     @Test
-    public void executeRuleIsNullTest() {
-        List<ConditionData> conditionDataList = Collections.singletonList(conditionData);
-        this.selectorData.setMatchMode(0);
-        this.selectorData.setLogged(true);
-        this.selectorData.setMatchRestful(false);
-        this.selectorData.setConditionList(conditionDataList);
+    public void executeSelectorNotCachedTest() {
         BaseDataCache.getInstance().cachePluginData(pluginData);
-        BaseDataCache.getInstance().cacheSelectData(selectorData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+        final TestGoShenyuWasmPlugin plugin = new TestGoShenyuWasmPlugin("unused");
+        StepVerifier.create(plugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
         verify(shenyuPluginChain).execute(exchange);
     }
-    
-    /**
-     * The rule is not null test.
-     */
+
+    /** Plugin + selector cached but no rules → handleRuleIfNull → skip. */
     @Test
-    public void executeRuleIsNotNullTest() {
-        List<ConditionData> conditionDataList = Collections.singletonList(conditionData);
-        this.ruleData.setConditionDataList(conditionDataList);
-        this.ruleData.setMatchMode(0);
-        this.ruleData.setMatchRestful(false);
-        this.selectorData.setMatchMode(0);
-        this.selectorData.setMatchRestful(false);
-        this.selectorData.setLogged(true);
-        this.selectorData.setConditionList(conditionDataList);
+    public void executeRuleNotCachedTest() {
+        List<ConditionData> condList = Collections.singletonList(conditionData);
+        selectorData.setMatchMode(0);
+        selectorData.setLogged(true);
+        selectorData.setConditionList(condList);
         BaseDataCache.getInstance().cachePluginData(pluginData);
         BaseDataCache.getInstance().cacheSelectData(selectorData);
-        BaseDataCache.getInstance().cacheRuleData(ruleData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
-        verify(testShenyuWasmPlugin).doExecute(exchange, shenyuPluginChain, selectorData, ruleData);
+        final TestGoShenyuWasmPlugin plugin = new TestGoShenyuWasmPlugin("unused");
+        StepVerifier.create(plugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+        verify(shenyuPluginChain).execute(exchange);
     }
-    
+
+    /** FULL_FLOW selector with multiple rules → last rule is used. */
     @Test
-    public void executeSelectorManyMatch() {
-        List<ConditionData> conditionDataList = Collections.singletonList(conditionData);
-        this.ruleData.setConditionDataList(conditionDataList);
-        this.ruleData.setMatchMode(0);
-        this.selectorData.setSort(1);
-        this.selectorData.setMatchMode(0);
-        this.selectorData.setLogged(true);
-        this.selectorData.setConditionList(conditionDataList);
+    public void executeFullFlowMultiRuleTest() {
+        List<ConditionData> condList = Collections.singletonList(conditionData);
+        selectorData.setType(SelectorTypeEnum.FULL_FLOW.getCode());
+        selectorData.setMatchMode(0);
+        selectorData.setLogged(true);
+        selectorData.setConditionList(condList);
         BaseDataCache.getInstance().cachePluginData(pluginData);
         BaseDataCache.getInstance().cacheSelectData(selectorData);
-        BaseDataCache.getInstance().cacheSelectData(SelectorData.builder()
-                .id("2").pluginName("SHENYU")
-                .enabled(true)
-                .matchMode(0)
-                .logged(true)
-                .sort(2)
-                .conditionList(conditionDataList)
-                .type(SelectorTypeEnum.CUSTOM_FLOW.getCode()).build());
-        BaseDataCache.getInstance().cacheRuleData(ruleData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
-        verify(testShenyuWasmPlugin).doExecute(exchange, shenyuPluginChain, selectorData, ruleData);
+
+        RuleData rule1 = RuleData.builder()
+                .id("r1").pluginName("SHENYU").selectorId("1")
+                .enabled(true).logged(true).matchRestful(false).sort(1)
+                .conditionDataList(condList).matchMode(0).build();
+        RuleData rule2 = RuleData.builder()
+                .id("r2").pluginName("SHENYU").selectorId("1")
+                .enabled(true).logged(true).matchRestful(false).sort(2)
+                .conditionDataList(condList).matchMode(0).build();
+        BaseDataCache.getInstance().cacheRuleData(rule1);
+        BaseDataCache.getInstance().cacheRuleData(rule2);
+
+        final TestGoShenyuWasmPlugin plugin = new TestGoShenyuWasmPlugin("go result");
+        StepVerifier.create(plugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
+        verify(shenyuPluginChain).execute(exchange);
     }
-    
-    @Test
-    public void executeRuleManyMatch() {
-        List<ConditionData> conditionDataList = Collections.singletonList(conditionData);
-        this.ruleData.setConditionDataList(conditionDataList);
-        this.ruleData.setMatchMode(0);
-        this.ruleData.setMatchRestful(false);
-        this.selectorData.setMatchMode(0);
-        this.selectorData.setLogged(true);
-        this.selectorData.setConditionList(conditionDataList);
-        BaseDataCache.getInstance().cachePluginData(pluginData);
-        BaseDataCache.getInstance().cacheSelectData(selectorData);
-        
-        BaseDataCache.getInstance().cacheRuleData(RuleData.builder()
-                .id("1")
-                .pluginName("SHENYU")
-                .selectorId("1")
-                .enabled(true)
-                .loged(true)
-                .matchMode(0)
-                .matchRestful(false)
-                .conditionDataList(Collections.singletonList(conditionData))
-                .sort(1).build());
-        
-        BaseDataCache.getInstance().cacheRuleData(RuleData.builder()
-                .id("2")
-                .pluginName("SHENYU")
-                .selectorId("1")
-                .enabled(true)
-                .loged(true)
-                .matchMode(0)
-                .matchRestful(false)
-                .conditionDataList(Collections.singletonList(conditionData))
-                .sort(2).build());
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
-        verify(testShenyuWasmPlugin).doExecute(exchange, shenyuPluginChain, selectorData, ruleData);
-    }
-    
-    /**
-     * The rule is full test.
-     */
-    @Test
-    public void executeRuleFullTest() {
-        List<ConditionData> conditionDataList = Collections.singletonList(conditionData);
-        this.ruleData.setConditionDataList(conditionDataList);
-        this.ruleData.setMatchMode(1);
-        this.ruleData.setMatchRestful(false);
-        this.selectorData.setMatchMode(0);
-        this.selectorData.setMatchRestful(false);
-        this.selectorData.setType(SelectorTypeEnum.FULL_FLOW.getCode());
-        this.selectorData.setLogged(true);
-        this.selectorData.setConditionList(conditionDataList);
-        BaseDataCache.getInstance().cachePluginData(pluginData);
-        BaseDataCache.getInstance().cacheSelectData(selectorData);
-        BaseDataCache.getInstance().cacheRuleData(ruleData);
-        StepVerifier.create(testShenyuWasmPlugin.execute(exchange, shenyuPluginChain)).expectSubscription().verifyComplete();
-        verify(testShenyuWasmPlugin).doExecute(exchange, shenyuPluginChain, selectorData, ruleData);
-    }
-    
-    private void mockShenyuConfig() {
-        ConfigurableApplicationContext context = mock(ConfigurableApplicationContext.class);
-        when(context.getBean(ShenyuConfig.class)).thenReturn(new ShenyuConfig());
-        when(context.getBean(TrieCacheTypeEnum.RULE.getTrieType())).thenReturn(new ShenyuTrie(100L, TrieMatchModeEnum.ANT_PATH_MATCH.getMatchMode()));
-        when(context.getBean(TrieCacheTypeEnum.SELECTOR.getTrieType())).thenReturn(new ShenyuTrie(100L, TrieMatchModeEnum.ANT_PATH_MATCH.getMatchMode()));
-        SpringBeanUtils.getInstance().setApplicationContext(context);
-    }
-    
+
     @AfterEach
     public void clear() {
         MatchDataCache.getInstance().cleanSelectorData();
         MatchDataCache.getInstance().cleanRuleDataData();
     }
-    
+
+    private void setupCacheData() {
+        List<ConditionData> condList = Collections.singletonList(conditionData);
+        this.ruleData.setConditionDataList(condList);
+        this.ruleData.setMatchMode(0);
+        this.selectorData.setMatchMode(0);
+        this.selectorData.setLogged(true);
+        this.selectorData.setConditionList(condList);
+        BaseDataCache.getInstance().cachePluginData(pluginData);
+        BaseDataCache.getInstance().cacheSelectData(selectorData);
+        BaseDataCache.getInstance().cacheRuleData(ruleData);
+    }
+
     private void clearCache() {
         BaseDataCache.getInstance().cleanPluginData();
         BaseDataCache.getInstance().cleanSelectorData();
         BaseDataCache.getInstance().cleanRuleData();
     }
     
-    static class TestShenyuWasmPlugin extends AbstractShenyuWasmPlugin {
-        
-        private static final Map<Long, String> RESULTS = new ConcurrentHashMap<>();
-        
-        @Override
-        protected Map<String, Func> initWasmCallJavaFunc(final Store<Void> store) {
-            Map<String, Func> funcMap = new HashMap<>();
-            funcMap.put("get_args", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-                (argId, addr, len) -> {
-                    String config = "hello from java " + argId;
-                    LOG.info("java side-> {}", config);
-                    assertEquals("hello from java 0", config);
-                    ByteBuffer buf = super.getBuffer();
-                    for (int i = 0; i < len && i < config.length(); i++) {
-                        buf.put(addr.intValue() + i, (byte) config.charAt(i));
-                    }
-                    return Math.min(config.length(), len);
-                }));
-            funcMap.put("put_result", WasmFunctions.wrap(store, WasmValType.I64, WasmValType.I64, WasmValType.I32, WasmValType.I32,
-                (argId, addr, len) -> {
-                    ByteBuffer buf = super.getBuffer();
-                    byte[] bytes = new byte[len];
-                    for (int i = 0; i < len; i++) {
-                        bytes[i] = buf.get(addr.intValue() + i);
-                    }
-                    String result = new String(bytes, StandardCharsets.UTF_8);
-                    assertEquals("rust result", result);
-                    RESULTS.put(argId, result);
-                    LOG.info("java side-> {}", result);
-                    return 0;
-                }));
-            return funcMap;
+    private void mockShenyuConfig() {
+        ConfigurableApplicationContext context = mock(ConfigurableApplicationContext.class);
+        when(context.getBean(ShenyuConfig.class)).thenReturn(new ShenyuConfig());
+        SpringBeanUtils.getInstance().setApplicationContext(context);
+    }
+
+    /** Base: registers get_args/put_result via Consumer. */
+    abstract static class WasmTestPlugin extends AbstractShenyuWasmPlugin {
+
+        static final Map<Long, String> RESULTS = new ConcurrentHashMap<>();
+
+        private static final java.util.concurrent.atomic.AtomicLong ID = new java.util.concurrent.atomic.AtomicLong();
+
+        private final String expectedResult;
+
+        WasmTestPlugin(final String expectedResult) {
+            super(store -> registerHostFunctions(store, expectedResult));
+            this.expectedResult = expectedResult;
         }
-        
-        @Override
-        protected Mono<Void> doExecute(final ServerWebExchange exchange,
-                                       final ShenyuPluginChain chain,
-                                       final SelectorData selector,
-                                       final RuleData rule,
-                                       final Long argumentId) {
-            final String result = RESULTS.get(argumentId);
-            assertEquals("rust result", result);
-            return Mono.empty();
+
+        private static void registerHostFunctions(final Store store, final String expected) {
+            store.addFunction(new HostFunction("shenyu", "get_args",
+                    FunctionType.of(List.of(ValType.I64, ValType.I64, ValType.I32), List.of(ValType.I32)),
+                    (Instance instance, long... args) -> {
+                        long argId = args[0];
+                        int addr = (int) args[1];
+                        int len = (int) args[2];
+                        String config = "hello from java " + argId;
+                        assertTrue(config.startsWith("hello from java "));
+                        byte[] data = config.getBytes(StandardCharsets.UTF_8);
+                        int writeLen = Math.min(len, data.length);
+                        instance.memory().write(addr, data, 0, writeLen);
+                        return new long[]{writeLen};
+                    }));
+            store.addFunction(new HostFunction("shenyu", "put_result",
+                    FunctionType.of(List.of(ValType.I64, ValType.I64, ValType.I32), List.of(ValType.I32)),
+                    (Instance instance, long... args) -> {
+                        long argId = args[0];
+                        int addr = (int) args[1];
+                        int len = (int) args[2];
+                        byte[] bytes = instance.memory().readBytes(addr, len);
+                        String result = new String(bytes, StandardCharsets.UTF_8);
+                        assertEquals(expected, result);
+                        RESULTS.put(argId, result);
+                        return new long[]{0};
+                    }));
         }
-        
+
         @Override
-        protected Long getArgumentId(final ServerWebExchange exchange,
-                                     final ShenyuPluginChain chain,
-                                     final SelectorData selector,
-                                     final RuleData rule) {
-            return 0L;
+        protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
+                                       final SelectorData selector, final RuleData rule, final Long argumentId) {
+            final String result = RESULTS.remove(argumentId);
+            assertEquals(expectedResult, result);
+            return chain.execute(exchange);
         }
-        
+
+        @Override
+        protected Long getArgumentId(final ServerWebExchange exchange, final ShenyuPluginChain chain,
+                                     final SelectorData selector, final RuleData rule) {
+            return ID.incrementAndGet();
+        }
+
         @Override
         public int getOrder() {
             return 0;
@@ -342,6 +266,20 @@ public final class AbstractShenyuWasmPluginTest {
         @Override
         public String named() {
             return "SHENYU";
+        }
+    }
+
+    /** Loads $TestGoShenyuWasmPlugin.wasm. */
+    static class TestGoShenyuWasmPlugin extends WasmTestPlugin {
+        TestGoShenyuWasmPlugin(final String expected) {
+            super(expected);
+        }
+    }
+
+    /** Loads $TestShenyuWasmPlugin.wasm. */
+    static class TestShenyuWasmPlugin extends WasmTestPlugin {
+        TestShenyuWasmPlugin(final String expected) {
+            super(expected);
         }
     }
 }

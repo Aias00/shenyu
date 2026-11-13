@@ -51,7 +51,7 @@ public class ElasticSearchLogCollectClientTest {
         pluginData.setConfig("{\"host\":\"localhost\", \"port\":\"9200\", \"userName\": \"shenyu\",\"password\": \"shenyu\", \"authCache\": \"true\"}");
         elasticSearchLogConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(),
                 OperationElasticSearchLogConfig.class);
-        
+
         shenyuRequestLog.setClientIp("0.0.0.0");
         shenyuRequestLog.setPath("org/apache/shenyu/plugin/logging");
         logs.add(shenyuRequestLog);

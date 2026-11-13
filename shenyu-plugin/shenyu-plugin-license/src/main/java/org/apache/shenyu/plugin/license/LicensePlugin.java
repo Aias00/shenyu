@@ -38,20 +38,20 @@ import java.util.Map;
 import java.util.Optional;
 
 public class LicensePlugin extends AbstractShenyuPlugin {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(LicensePlugin.class);
-    
+
     @Override
     public int getOrder() {
         return 99;
     }
-    
+
     @Override
     public String named() {
         return "license";
     }
-    
-    
+
+
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.LICENSE_EXPIRATION, null);
@@ -69,7 +69,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     try {
                         Object valueObj = licenseValue.get();
 //                        LOG.info("licenseValue:{}", valueObj);
-                        
+
                         // 将Redis返回的数据转换为Map
                         Map<String, Object> licenseDataMap;
                         if (valueObj instanceof Map) {
@@ -98,7 +98,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                             }
 //                            LOG.info("licenseValue转换为Map成功");
                         }
-                        
+
                         // 检查是否需要解密license字段
                         Map<String, Object> licenseMap;
                         if (licenseDataMap.containsKey("licenseInfo")) {
@@ -113,29 +113,29 @@ public class LicensePlugin extends AbstractShenyuPlugin {
 //                            LOG.info("数据已是解密格式，直接使用");
                             licenseMap = licenseDataMap;
                         }
-                        
+
                         // 检查license是否可以和系统配置进行匹配
                         String productUUID = System.getenv("PRODUCT_UUID");
 //                        LOG.info("获取到的productUUID env:{}", productUUID);
-                        
+
                         if (!licenseMap.containsKey("productUUID")) {
                             LOG.error("license中缺少productUUID字段");
                             return WebFluxResultUtils.result(exchange, error);
                         }
-                        
+
                         String licenseProductUUID = licenseMap.get("productUUID").toString();
 //                        LOG.info("license中的productUUID:{}", licenseProductUUID);
-                        
+
                         if (productUUID == null) {
                             LOG.error("环境变量PRODUCT_UUID未设置");
                             return WebFluxResultUtils.result(exchange, error);
                         }
-                        
+
                         if (!licenseProductUUID.contains(productUUID)) {
                             LOG.error("license productUUID不匹配,expected:{}, actual:{}", productUUID, licenseProductUUID);
                             return WebFluxResultUtils.result(exchange, error);
                         }
-                        
+
                         // 检查license对象中的过期信息
                         if (licenseMap.containsKey("license")) {
                             Object licenseObj = licenseMap.get("license");
@@ -147,7 +147,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                                 // 可以在这里添加日期校验逻辑
                             }
                         }
-                        
+
 //                        LOG.info("license验证通过");
                         return chain.execute(exchange);
                     } catch (Exception e) {
@@ -160,7 +160,7 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     return WebFluxResultUtils.result(exchange, error);
                 });
     }
-    
+
     @SuppressWarnings("unchecked")
     private Mono<Optional<Object>> getLicenseInfo() {
         return Mono.defer(() -> {
@@ -176,5 +176,5 @@ public class LicensePlugin extends AbstractShenyuPlugin {
                     .switchIfEmpty(Mono.just(Optional.empty()));
         });
     }
-    
+
 }

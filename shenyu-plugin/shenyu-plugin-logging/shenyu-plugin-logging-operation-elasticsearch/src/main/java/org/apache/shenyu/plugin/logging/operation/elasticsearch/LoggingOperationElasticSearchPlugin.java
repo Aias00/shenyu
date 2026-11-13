@@ -51,14 +51,14 @@ import java.util.Objects;
  * Integrated elasticsearch collect log.
  */
 public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<OperationLog> {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(LoggingOperationElasticSearchPlugin.class);
-    
+
     @Override
     protected LogCollector<OperationLog> logCollector() {
         return OperationElasticSearchLogCollector.getInstance();
     }
-    
+
     /**
      * pluginEnum.
      *
@@ -68,7 +68,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
     public PluginEnum pluginEnum() {
         return PluginEnum.LOGGING_OPERATION_ELASTIC_SEARCH;
     }
-    
+
     /**
      * log collect extension.
      * base on ShenyuRequestLog to extend log
@@ -82,7 +82,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
     protected OperationLog doLogExecute(final ServerWebExchange exchange, final SelectorData selector, final RuleData rule) {
         return new OperationLog();
     }
-    
+
     private String resolveClientIp(final ServerWebExchange exchange) {
         ServerHttpRequest request = exchange.getRequest();
         String xRealIp = request.getHeaders().getFirst("X-Real-IP");
@@ -132,19 +132,19 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
                 LOG.error("Failed to parse Redis value to List<Map>", e);
                 return chain.execute(exchange);
             }
-            
+
             // Check if any map contains matching method and URI
             Map<String, Object> matchedConfig = functionList.stream().filter(map -> {
                 String configMethod = String.valueOf(map.get("method"));
                 String configUri = String.valueOf(map.get("uri"));
                 return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
             }).findFirst().orElse(null);
-            
+
             if (matchedConfig == null) {
                 LOG.error("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
                 return chain.execute(exchange);
             }
-            
+
             // Redis key exists, continue with logging logic
             OperationLog requestInfo = new OperationLog();
             requestInfo.setRequestUri(request.getURI().toString());
@@ -159,7 +159,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
             requestInfo.setSelectorId(selector.getId());
             requestInfo.setRuleId(rule.getId());
             requestInfo.setNamespaceId(rule.getNamespaceId());
-            
+
             requestInfo.setModuleCode(String.valueOf(matchedConfig.get("moduleCode")));
             requestInfo.setModuleName(String.valueOf(matchedConfig.get("moduleName")));
             requestInfo.setTitle(String.valueOf(matchedConfig.get("title")));

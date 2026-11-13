@@ -39,7 +39,7 @@ import org.springframework.data.redis.core.ReactiveRedisTemplate;
 public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogPluginDataHandler<OperationElasticSearchLogConfig, GenericApiConfig> {
 
     private static final ElasticSearchLogCollectClient ELASTICSEARCH_LOG_COLLECT_CLIENT = new ElasticSearchLogCollectClient();
-    
+
     @Override
     public synchronized void handlerPlugin(final PluginData pluginData) {
         if (pluginData == null) {
@@ -87,7 +87,7 @@ public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogP
     protected synchronized void doRefreshConfig(final OperationElasticSearchLogConfig globalLogConfig) {
         OperationElasticSearchLogCollectConfig.INSTANCE.setOperationElasticSearchLogConfig(globalLogConfig);
         ELASTICSEARCH_LOG_COLLECT_CLIENT.initClient(globalLogConfig);
-        
+
         RedisConfigProperties redisConfigProperties = new RedisConfigProperties();
         redisConfigProperties.setUrl(globalLogConfig.getUrl());
         redisConfigProperties.setPassword(globalLogConfig.getRedisPassword());
@@ -98,7 +98,7 @@ public class LoggingOperationElasticSearchPluginDataHandler extends AbstractLogP
         redisConfigProperties.setMaxWait(globalLogConfig.getMaxWait());
         redisConfigProperties.setMinIdle(globalLogConfig.getMinIdle());
         redisConfigProperties.setMaster(globalLogConfig.getMaster());
-        
+
         refreshRedisTemplate(redisConfigProperties);
     }
 

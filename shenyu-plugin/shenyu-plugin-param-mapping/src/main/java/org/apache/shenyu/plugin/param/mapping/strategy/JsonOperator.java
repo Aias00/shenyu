@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.param.mapping.strategy;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.shenyu.common.dto.convert.rule.impl.ParamMappingRuleHandle;
 import org.apache.shenyu.plugin.api.ShenyuPluginChain;
 import org.apache.shenyu.plugin.base.support.BodyInserterContext;
@@ -37,17 +38,16 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * ApplicationJsonStrategy.
  */
 public class JsonOperator implements Operator {
-
+    
     private static final Logger LOG = LoggerFactory.getLogger(JsonOperator.class);
-
+    
     private final List<HttpMessageReader<?>> messageReaders;
-
+    
     /**
      * JsonOperator.
      *
@@ -56,34 +56,41 @@ public class JsonOperator implements Operator {
     public JsonOperator(final List<HttpMessageReader<?>> messageReaders) {
         this.messageReaders = messageReaders;
     }
-
+    
     @Override
-    public Mono<Void> apply(final ServerWebExchange exchange, final ShenyuPluginChain shenyuPluginChain, final ParamMappingRuleHandle paramMappingRuleHandle) {
+    public Mono<Void> apply(final ServerWebExchange exchange, final ShenyuPluginChain shenyuPluginChain,
+                            final ParamMappingRuleHandle paramMappingRuleHandle) {
         ServerRequest serverRequest = ServerRequest.create(exchange, messageReaders);
-        Mono<String> mono = serverRequest.bodyToMono(String.class).switchIfEmpty(Mono.defer(() -> Mono.just(""))).flatMap(originalBody -> {
-            LOG.info("get body data success data:{}", originalBody);
-            //process entity
-            String modify = operation(originalBody, paramMappingRuleHandle);
-            return Mono.just(modify);
-        });
-        BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(mono, String.class);
-        HttpHeaders headers = new HttpHeaders();
-        headers.putAll(exchange.getRequest().getHeaders());
-        headers.remove(HttpHeaders.CONTENT_LENGTH);
-        CachedBodyOutputMessage outputMessage = new CachedBodyOutputMessage(exchange, headers);
-        return bodyInserter.insert(outputMessage, new BodyInserterContext())
-                .then(Mono.defer(() -> {
-                    ServerHttpRequestDecorator decorator = new ModifyServerHttpRequestDecorator(headers, exchange.getRequest(), outputMessage);
-                    return shenyuPluginChain.execute(exchange.mutate().request(decorator).build());
-                })).onErrorResume((Function<Throwable, Mono<Void>>) throwable -> release(outputMessage, throwable));
+        return serverRequest.bodyToMono(String.class).defaultIfEmpty("")
+                .flatMap(originalBody -> {
+                    if (originalBody.isEmpty() && CollectionUtils.isEmpty(paramMappingRuleHandle.getAddParameterKeys())) {
+                        return shenyuPluginChain.execute(exchange);
+                    }
+                    LOG.info("get body data success data:{}", originalBody);
+                    // process entity
+                    String modify = operation(originalBody.isEmpty() ? "{}" : originalBody, paramMappingRuleHandle);
+                    BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(Mono.just(modify),
+                            String.class);
+                    HttpHeaders headers = new HttpHeaders();
+                    headers.putAll(exchange.getRequest().getHeaders());
+                    headers.remove(HttpHeaders.CONTENT_LENGTH);
+                    CachedBodyOutputMessage outputMessage = new CachedBodyOutputMessage(exchange, headers);
+                    return bodyInserter.insert(outputMessage, new BodyInserterContext())
+                            .then(Mono.defer(() -> {
+                                ServerHttpRequestDecorator decorator = new ModifyServerHttpRequestDecorator(headers,
+                                        exchange.getRequest(), outputMessage);
+                                return Mono.just(exchange.mutate().request(decorator).build());
+                            })).flatMap(shenyuPluginChain::execute)
+                            .onErrorResume(throwable -> release(outputMessage, throwable));
+                });
     }
-
+    
     static class ModifyServerHttpRequestDecorator extends ServerHttpRequestDecorator {
-
+        
         private final HttpHeaders headers;
-
+        
         private final CachedBodyOutputMessage cachedBodyOutputMessage;
-
+        
         ModifyServerHttpRequestDecorator(final HttpHeaders headers,
                                          final ServerHttpRequest delegate,
                                          final CachedBodyOutputMessage cachedBodyOutputMessage) {
@@ -91,7 +98,7 @@ public class JsonOperator implements Operator {
             this.headers = headers;
             this.cachedBodyOutputMessage = cachedBodyOutputMessage;
         }
-
+        
         @SuppressWarnings("NullableProblems")
         @Override
         public HttpHeaders getHeaders() {
@@ -105,7 +112,7 @@ public class JsonOperator implements Operator {
             }
             return httpHeaders;
         }
-
+        
         @SuppressWarnings("NullableProblems")
         @Override
         public Flux<DataBuffer> getBody() {

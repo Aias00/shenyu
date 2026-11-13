@@ -17,13 +17,17 @@
 
 package org.apache.shenyu.plugin.cache.redis;
 
+import org.apache.shenyu.infra.redis.RedisConfigProperties;
+import org.apache.shenyu.infra.redis.RedisConnectionFactory;
+import org.apache.shenyu.infra.redis.serializer.ShenyuRedisSerializationContext;
 import org.apache.shenyu.plugin.cache.ICache;
-import org.apache.shenyu.plugin.cache.redis.serializer.ShenyuRedisSerializationContext;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.connection.ReactiveRedisConnection;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.Objects;
 
 /**
  * RedisCache.
@@ -32,11 +36,8 @@ public final class RedisCache implements ICache {
 
     private final ReactiveRedisTemplate<String, byte[]> redisTemplate;
 
-    private final LettuceConnectionFactory connectionFactory;
-
     public RedisCache(final RedisConfigProperties redisConfigProperties) {
-        this.connectionFactory = new RedisConnectionFactory(redisConfigProperties).getLettuceConnectionFactory();
-        this.redisTemplate = new ReactiveRedisTemplate<>(connectionFactory,
+        this.redisTemplate = new ReactiveRedisTemplate<>(new RedisConnectionFactory(redisConfigProperties).getLettuceConnectionFactory(),
                 ShenyuRedisSerializationContext.bytesSerializationContext());
     }
 
@@ -77,6 +78,18 @@ public final class RedisCache implements ICache {
      */
     @Override
     public void close() {
-        connectionFactory.destroy();
+        if (Objects.isNull(this.redisTemplate)) {
+            return;
+        }
+        final ReactiveRedisConnectionFactory connectionFactory = this.redisTemplate.getConnectionFactory();
+        try {
+            ReactiveRedisConnection connection = connectionFactory.getReactiveConnection();
+            connection.close();
+            connection = connectionFactory.getReactiveClusterConnection();
+            connection.close();
+        } catch (Exception ignored) {
+        }
+        // the factory owns the connection pool and its threads, closing a connection does not release them
+        RedisConnectionFactory.destroyQuietly(connectionFactory);
     }
 }

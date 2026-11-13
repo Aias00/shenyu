@@ -75,7 +75,7 @@ class AbstractLogCollectorLifecycleTest {
             } finally {
                 collector.close();
                 for (ShenyuThreadPoolExecutor pool : pools.constructed()) {
-                    verify(pool).shutdown();
+                    verify(pool).shutdownNow();
                 }
             }
         }
@@ -94,7 +94,7 @@ class AbstractLogCollectorLifecycleTest {
         try {
             for (int index = 0; index < 3; index++) {
                 collector.start();
-                ThreadPoolExecutor pool = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "threadExecutor");
+                ThreadPoolExecutor pool = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "executor");
                 pools.add(pool);
                 ShenyuRequestLog marker = new ShenyuRequestLog();
                 marker.setPath("/log/" + index);
@@ -133,14 +133,14 @@ class AbstractLogCollectorLifecycleTest {
         ThreadPoolExecutor previous = null;
         try {
             collector.start();
-            previous = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "threadExecutor");
+            previous = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "executor");
             collector.collect(new ShenyuRequestLog());
             assertTrue(inFlight.await(2, TimeUnit.SECONDS));
             collector.close();
             collector.start();
             release.countDown();
             assertTrue(previous.awaitTermination(2, TimeUnit.SECONDS));
-            ThreadPoolExecutor current = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "threadExecutor");
+            ThreadPoolExecutor current = (ThreadPoolExecutor) ReflectionTestUtils.getField(collector, "executor");
             assertTrue(!current.isShutdown());
         } finally {
             release.countDown();

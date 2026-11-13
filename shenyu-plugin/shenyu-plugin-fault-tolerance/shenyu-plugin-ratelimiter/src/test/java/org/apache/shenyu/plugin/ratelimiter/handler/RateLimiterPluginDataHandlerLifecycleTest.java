@@ -19,7 +19,7 @@ package org.apache.shenyu.plugin.ratelimiter.handler;
 
 import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.utils.Singleton;
-import org.apache.shenyu.plugin.cache.redis.RedisConfigProperties;
+import org.apache.shenyu.infra.redis.RedisConfigProperties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

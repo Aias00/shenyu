@@ -22,7 +22,7 @@ import org.apache.shenyu.plugin.logging.common.entity.ShenyuRequestLog;
 import java.util.Date;
 
 public class ShenyuESRequestLog extends ShenyuRequestLog {
-    
+
     private Date timestamp;
     /**
      * get the timestamp.
@@ -33,7 +33,7 @@ public class ShenyuESRequestLog extends ShenyuRequestLog {
     public Date getTimestamp() {
         return timestamp;
     }
-    
+
     /**
      * set the timestamp.
      *

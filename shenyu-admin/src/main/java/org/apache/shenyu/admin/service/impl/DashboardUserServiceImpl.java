@@ -17,6 +17,8 @@
 
 package org.apache.shenyu.admin.service.impl;
 
+import org.apache.shenyu.admin.aspect.annotation.Pageable;
+
 import com.google.common.collect.Lists;
 import jakarta.annotation.Nullable;
 import org.apache.commons.collections4.CollectionUtils;
@@ -42,6 +44,8 @@ import org.apache.shenyu.admin.model.vo.DashboardUserVO;
 import org.apache.shenyu.admin.model.vo.LoginDashboardUserVO;
 import org.apache.shenyu.admin.model.vo.RoleVO;
 import org.apache.shenyu.admin.service.DashboardUserService;
+import org.apache.shenyu.admin.service.NamespaceUserService;
+import org.apache.shenyu.admin.service.PasswordHashService;
 import org.apache.shenyu.admin.service.publish.UserEventPublisher;
 import org.apache.shenyu.admin.transfer.DashboardUserTransfer;
 import org.apache.shenyu.admin.utils.Assert;
@@ -50,9 +54,9 @@ import org.apache.shenyu.admin.utils.JwtUtils;
 import org.apache.shenyu.admin.utils.SessionUtil;
 import org.apache.shenyu.admin.utils.WebI18nAssert;
 import org.apache.shenyu.common.constant.AdminConstants;
-import org.apache.shenyu.common.utils.AesUtils;
-import org.apache.shenyu.common.utils.DigestUtils;
+import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.utils.ListUtil;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ldap.NameNotFoundException;
@@ -61,6 +65,14 @@ import org.springframework.ldap.support.LdapEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.Security;
+import java.sql.Timestamp;
+import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -74,6 +86,12 @@ import java.util.stream.Collectors;
 public class DashboardUserServiceImpl implements DashboardUserService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DashboardUserServiceImpl.class);
+
+    private static final int AES_BLOCK_SIZE = 16;
+
+    static {
+        Security.addProvider(new BouncyCastleProvider());
+    }
 
     private final DashboardUserMapper dashboardUserMapper;
 
@@ -95,6 +113,10 @@ public class DashboardUserServiceImpl implements DashboardUserService {
 
     private final SecretProperties secretProperties;
 
+    private final NamespaceUserService namespaceUserService;
+
+    private final PasswordHashService passwordHashService;
+
     public DashboardUserServiceImpl(final DashboardUserMapper dashboardUserMapper,
                                     final UserRoleMapper userRoleMapper,
                                     final RoleMapper roleMapper,
@@ -103,7 +125,9 @@ public class DashboardUserServiceImpl implements DashboardUserService {
                                     final JwtProperties jwtProperties,
                                     final UserEventPublisher publisher,
                                     final DashboardProperties properties,
-                                    final SecretProperties secretProperties) {
+                                    final SecretProperties secretProperties,
+                                    final NamespaceUserService namespaceUserService,
+                                    final PasswordHashService passwordHashService) {
         this.dashboardUserMapper = dashboardUserMapper;
         this.userRoleMapper = userRoleMapper;
         this.roleMapper = roleMapper;
@@ -113,6 +137,8 @@ public class DashboardUserServiceImpl implements DashboardUserService {
         this.publisher = publisher;
         this.properties = properties;
         this.secretProperties = secretProperties;
+        this.namespaceUserService = namespaceUserService;
+        this.passwordHashService = passwordHashService;
     }
 
     /**
@@ -132,20 +158,27 @@ public class DashboardUserServiceImpl implements DashboardUserService {
         Assert.notBlack(dashboardUserDTO.getPassword(), "password is not null");
         Assert.notEmpty(dashboardUserDTO.getRoles(), "role is not empty");
         Assert.isNull(dashboardUserMapper.selectByUserName(dashboardUserDTO.getUserName()), "the user is existed");
+        dashboardUserDTO.setPassword(encodePasswordIfNecessary(dashboardUserDTO.getPassword()));
         DashboardUserDO dashboardUserDO = DashboardUserDO.buildDashboardUserDO(dashboardUserDTO);
         // create new user
         final int insertCount = dashboardUserMapper.insertSelective(dashboardUserDO);
-        bindUserRole(dashboardUserDO.getId(), dashboardUserDTO.getRoles());
+        String userId = dashboardUserDO.getId();
+        bindUserRole(userId, dashboardUserDTO.getRoles());
         if (insertCount > 0) {
             publisher.onCreated(dashboardUserDO);
+            namespaceUserService.create(Constants.SYS_DEFAULT_NAMESPACE_ID, userId);
         }
         return insertCount;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int update(final DashboardUserDTO dashboardUserDTO) {
-        // 【mandatory】This function can only be used by the admin user
+        // mandatory: This function can only be used by the admin user
         Assert.isTrue(SessionUtil.isAdmin(), "This function can only be used by the admin(root) user");
+        if (StringUtils.isNotBlank(dashboardUserDTO.getPassword())) {
+            dashboardUserDTO.setPassword(encodePasswordIfNecessary(dashboardUserDTO.getPassword()));
+        }
         DashboardUserDO dashboardUserDO = DashboardUserDO.buildDashboardUserDO(dashboardUserDTO);
         if (Objects.equals(dashboardUserDO.getUserName(), SessionUtil.visitorName())) {
             Assert.isTrue(Boolean.TRUE.equals(dashboardUserDO.getEnabled()), "You cannot disable yourself");
@@ -160,11 +193,16 @@ public class DashboardUserServiceImpl implements DashboardUserService {
             bindUserRole(dashboardUserDTO.getId(), dashboardUserDTO.getRoles());
         }
         final DashboardUserDO before = dashboardUserMapper.selectById(dashboardUserDO.getId());
-        if (StringUtils.isBlank(dashboardUserDO.getPassword())) {
+        final boolean passwordReset = StringUtils.isNotBlank(dashboardUserDO.getPassword());
+        if (!passwordReset) {
             dashboardUserDO.setPassword(before.getPassword());
         }
         final int updateCount = dashboardUserMapper.updateSelective(dashboardUserDO);
         if (updateCount > 0) {
+            if (passwordReset) {
+                // an administrative password reset revokes tokens issued with the previous credential
+                dashboardUserMapper.incrementTokenVersion(dashboardUserDO.getId(), dashboardUserDO.getDateUpdated());
+            }
             publisher.onUpdated(dashboardUserDO, before);
         }
         return updateCount;
@@ -225,18 +263,6 @@ public class DashboardUserServiceImpl implements DashboardUserService {
     }
 
     /**
-     * find dashboard user by query.
-     *
-     * @param userName user name
-     * @param password user password
-     * @return {@linkplain DashboardUserVO}
-     */
-    @Override
-    public DashboardUserVO findByQuery(final String userName, final String password) {
-        return DashboardUserVO.buildDashboardUserVO(dashboardUserMapper.findByQuery(userName, password));
-    }
-
-    /**
      * find dashboard user by username.
      *
      * @param userName user name
@@ -254,9 +280,9 @@ public class DashboardUserServiceImpl implements DashboardUserService {
      * @return {@linkplain CommonPager}
      */
     @Override
+    @Pageable
     public CommonPager<DashboardUserVO> listByPage(final DashboardUserQuery dashboardUserQuery) {
         return PageResultUtils.result(dashboardUserQuery.getPageParameter(),
-            () -> dashboardUserMapper.countByQuery(dashboardUserQuery),
             () -> ListUtil.map(dashboardUserMapper.selectByQuery(dashboardUserQuery), DashboardUserVO::buildDashboardUserVO));
     }
 
@@ -271,12 +297,7 @@ public class DashboardUserServiceImpl implements DashboardUserService {
     @Override
     public LoginDashboardUserVO login(final String userName, final String password, final String clientId) {
         DashboardUserVO dashboardUserVO = null;
-        final String cbcDecryptPassword;
-        if (StringUtils.isNotBlank(secretProperties.getKey()) && StringUtils.isNotBlank(secretProperties.getIv())) {
-            cbcDecryptPassword = AesUtils.cbcDecrypt(secretProperties.getKey(), secretProperties.getIv(), password);
-        } else {
-            cbcDecryptPassword = password;
-        }
+        final String cbcDecryptPassword = resolveLoginPassword(password);
 
         if (Objects.nonNull(ldapTemplate)) {
             dashboardUserVO = loginByLdap(userName, cbcDecryptPassword);
@@ -293,16 +314,53 @@ public class DashboardUserServiceImpl implements DashboardUserService {
                     if (Boolean.FALSE.equals(loginUser.getEnabled())) {
                         return loginUser;
                     }
-//                    if (clientId != null) {
-//                        DashboardUserDO userDO = new DashboardUserDO();
-//                        userDO.setId(loginUser.getId());
-//                        userDO.setClientId(clientId);
-//                        dashboardUserMapper.updateSelective(userDO);
-//                    }
-                    return loginUser.setToken(JwtUtils.generateToken(finalDashboardUserVO.getUserName(), finalDashboardUserVO.getPassword(),
-                            clientId, jwtProperties.getExpiredSeconds())).setExpiredTime(jwtProperties.getExpiredSeconds());
+                    if (Objects.nonNull(clientId)) {
+                        DashboardUserDO userDO = new DashboardUserDO();
+                        userDO.setId(loginUser.getId());
+                        userDO.setClientId(clientId);
+                        dashboardUserMapper.updateSelective(userDO);
+                    }
+                    return loginUser.setToken(JwtUtils.generateToken(finalDashboardUserVO.getUserName(), jwtProperties.getSecretKey(),
+                            clientId, Optional.ofNullable(finalDashboardUserVO.getTokenVersion()).orElse(JwtUtils.LEGACY_TOKEN_VERSION),
+                            jwtProperties.getExpiredSeconds())).setExpiredTime(jwtProperties.getExpiredSeconds());
                 })
                 .orElse(null);
+    }
+
+    private String resolveLoginPassword(final String password) {
+        if (StringUtils.isNotBlank(secretProperties.getKey()) && StringUtils.isNotBlank(secretProperties.getIv())
+                && isPotentialEncryptedPassword(password)) {
+            return tryDecryptPassword(password).orElse(password);
+        }
+        return password;
+    }
+
+    private boolean isPotentialEncryptedPassword(final String password) {
+        if (StringUtils.isBlank(password)) {
+            return false;
+        }
+        try {
+            byte[] decoded = Base64.getDecoder().decode(password);
+            return decoded.length > 0 && decoded.length % AES_BLOCK_SIZE == 0;
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+
+    private Optional<String> tryDecryptPassword(final String password) {
+        byte[] secretKeyBytes = secretProperties.getKey().getBytes(StandardCharsets.UTF_8);
+        byte[] ivBytes = secretProperties.getIv().getBytes(StandardCharsets.UTF_8);
+        try {
+            SecretKey secretKey = new SecretKeySpec(secretKeyBytes, "AES");
+            Cipher cipher = Cipher.getInstance("AES/CBC/Pkcs7Padding");
+            IvParameterSpec ivParameterSpec = new IvParameterSpec(ivBytes);
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, ivParameterSpec);
+            byte[] decryptedBytes = cipher.doFinal(Base64.getDecoder().decode(password));
+            return Optional.of(new String(decryptedBytes, StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            LOG.debug("AES login password decrypt failed, falling back to plain text password", e);
+            return Optional.empty();
+        }
     }
 
     /**
@@ -312,16 +370,39 @@ public class DashboardUserServiceImpl implements DashboardUserService {
      * @return rows
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int modifyPassword(final DashboardUserModifyPasswordDTO dashboardUserModifyPasswordDTO) {
         DashboardUserDO before = dashboardUserMapper.selectById(dashboardUserModifyPasswordDTO.getId());
         Assert.notNull(before, "current user is not found");
         Assert.isTrue(Boolean.TRUE.equals(before.getEnabled()), "current user is locked");
-        Assert.isTrue(Objects.equals(before.getPassword(), dashboardUserModifyPasswordDTO.getOldPassword()), "old password is error");
+        Assert.isTrue(matchesPassword(dashboardUserModifyPasswordDTO.getOldPassword(), before.getPassword()), "old password is error");
+
+        dashboardUserModifyPasswordDTO.setPassword(passwordHashService.encode(dashboardUserModifyPasswordDTO.getPassword()));
 
         DashboardUserDO dashboardUserDO = DashboardUserDO.buildDashboardUserDO(dashboardUserModifyPasswordDTO);
         int updateCount = dashboardUserMapper.updateSelective(dashboardUserDO);
         if (updateCount > 0) {
+            // a password change revokes tokens issued with the previous credential
+            dashboardUserMapper.incrementTokenVersion(dashboardUserDO.getId(), dashboardUserDO.getDateUpdated());
             publisher.onUpdated(dashboardUserDO, before);
+        }
+        return updateCount;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int revokeTokens(final String id) {
+        // mandatory: This function can only be used by the admin user
+        Assert.isTrue(SessionUtil.isAdmin(), "This function can only be used by the admin(root) user");
+        DashboardUserDO before = dashboardUserMapper.selectById(id);
+        Assert.notNull(before, "current user is not found");
+        int updateCount = dashboardUserMapper.incrementTokenVersion(id, new Timestamp(System.currentTimeMillis()));
+        if (updateCount > 0) {
+            // publish the stored row so the audit context carries the account fields
+            DashboardUserDO after = dashboardUserMapper.selectById(id);
+            if (Objects.nonNull(after)) {
+                publisher.onUpdated(after, before);
+            }
         }
         return updateCount;
     }
@@ -352,13 +433,15 @@ public class DashboardUserServiceImpl implements DashboardUserService {
                     RoleDO role = roleMapper.findByRoleName("default");
                     DashboardUserDTO dashboardUserDTO = DashboardUserDTO.builder()
                             .userName(userName)
-                            .password(DigestUtils.sha512Hex(password))
+                            .password(passwordHashService.encode(password))
                             .role(1)
                             .roles(Lists.newArrayList(role.getId()))
                             .enabled(true)
                             .build();
                     createOrUpdate(dashboardUserDTO);
                     dashboardUserVO = DashboardUserTransfer.INSTANCE.transferDTO2VO(dashboardUserDTO);
+                } else {
+                    dashboardUserVO = upgradeLegacyPasswordIfNeeded(dashboardUserVO, password);
                 }
             }
             return dashboardUserVO;
@@ -371,7 +454,44 @@ public class DashboardUserServiceImpl implements DashboardUserService {
     }
 
     private DashboardUserVO loginByDatabase(final String userName, final String password) {
-        return findByQuery(userName, DigestUtils.sha512Hex(password));
+        DashboardUserVO dashboardUserVO = findByUserName(userName);
+        if (Objects.isNull(dashboardUserVO)) {
+            return null;
+        }
+        if (passwordHashService.matches(password, dashboardUserVO.getPassword())) {
+            return dashboardUserVO;
+        }
+        if (passwordHashService.matchesLegacySha512(password, dashboardUserVO.getPassword())) {
+            return upgradeLegacyPasswordIfNeeded(dashboardUserVO, password);
+        }
+        return null;
+    }
+
+    private String encodePasswordIfNecessary(final String password) {
+        if (passwordHashService.isBcryptHash(password)) {
+            return password;
+        }
+        return passwordHashService.encode(password);
+    }
+
+    private DashboardUserVO upgradeLegacyPasswordIfNeeded(final DashboardUserVO dashboardUserVO, final String password) {
+        if (Objects.isNull(dashboardUserVO) || !passwordHashService.matchesLegacySha512(password, dashboardUserVO.getPassword())) {
+            return dashboardUserVO;
+        }
+        String encodedPassword = passwordHashService.encode(password);
+        DashboardUserDO dashboardUserDO = DashboardUserDO.builder()
+                .id(dashboardUserVO.getId())
+                .password(encodedPassword)
+                .dateUpdated(new Timestamp(System.currentTimeMillis()))
+                .build();
+        dashboardUserMapper.updateSelective(dashboardUserDO);
+        dashboardUserVO.setPassword(encodedPassword);
+        return dashboardUserVO;
+    }
+
+    private boolean matchesPassword(final String rawPassword, final String storedPasswordHash) {
+        return passwordHashService.matches(rawPassword, storedPasswordHash)
+                || passwordHashService.matchesLegacySha512(rawPassword, storedPasswordHash);
     }
 
     /**

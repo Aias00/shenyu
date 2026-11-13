@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.license.handle;
 
+import io.lettuce.core.api.StatefulConnection;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
@@ -148,8 +149,8 @@ public class LicensePluginHandler implements PluginDataHandler {
         return LettucePoolingClientConfiguration.builder().poolConfig(getPoolConfig(pluginConfig)).build();
     }
 
-    private GenericObjectPoolConfig<?> getPoolConfig(final LicensePluginConfig pluginConfig) {
-        GenericObjectPoolConfig<?> config = new GenericObjectPoolConfig<>();
+    private GenericObjectPoolConfig<StatefulConnection<?, ?>> getPoolConfig(final LicensePluginConfig pluginConfig) {
+        GenericObjectPoolConfig<StatefulConnection<?, ?>> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(pluginConfig.getMaxActive());
         config.setMaxIdle(pluginConfig.getMaxIdle());
         config.setMinIdle(pluginConfig.getMinIdle());

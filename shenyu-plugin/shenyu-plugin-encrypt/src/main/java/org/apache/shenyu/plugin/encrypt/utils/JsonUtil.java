@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * json util.
  */
 public final class JsonUtil {
-    
+
     private JsonUtil() {
     }
 

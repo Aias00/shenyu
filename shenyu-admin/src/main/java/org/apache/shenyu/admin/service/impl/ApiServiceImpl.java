@@ -21,7 +21,9 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import java.util.Objects;
 import org.apache.shenyu.admin.disruptor.RegisterClientServerDisruptorPublisher;
+import org.apache.shenyu.admin.aspect.annotation.Pageable;
 import org.apache.shenyu.admin.mapper.ApiMapper;
 import org.apache.shenyu.admin.mapper.TagMapper;
 import org.apache.shenyu.admin.mapper.TagRelationMapper;
@@ -40,7 +42,6 @@ import org.apache.shenyu.admin.model.vo.ApiVO;
 import org.apache.shenyu.admin.model.vo.RuleVO;
 import org.apache.shenyu.admin.model.vo.TagVO;
 import org.apache.shenyu.admin.service.ApiService;
-import org.apache.shenyu.common.enums.ApiSourceEnum;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.JsonUtils;
 import org.apache.shenyu.common.utils.ListUtil;
@@ -59,6 +60,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Map;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -110,20 +113,25 @@ public class ApiServiceImpl implements ApiService {
      */
     private String update(final ApiDTO apiDTO) {
         ApiDO apiDO = ApiDO.buildApiDO(apiDTO);
+        // Source records creation provenance, including historical retired sources.
+        // The selective update must retain it even when the client supplies another value.
+        apiDO.setApiSource(null);
         final int updateRows = apiMapper.updateByPrimaryKeySelective(apiDO);
         if (updateRows > 0) {
-            if (CollectionUtils.isNotEmpty(apiDTO.getTagIds())) {
+            if (Objects.nonNull(apiDTO.getTagIds())) {
                 List<String> tagIds = apiDTO.getTagIds();
-                Timestamp currentTime = new Timestamp(System.currentTimeMillis());
-                List<TagRelationDO> tags = tagIds.stream().map(tagId -> TagRelationDO.builder()
-                    .id(UUIDUtils.getInstance().generateShortUuid())
-                    .apiId(apiDO.getId())
-                    .tagId(tagId)
-                    .dateCreated(currentTime)
-                    .dateUpdated(currentTime)
-                    .build()).collect(Collectors.toList());
                 tagRelationMapper.deleteByApiId(apiDO.getId());
-                tagRelationMapper.batchInsert(tags);
+                if (CollectionUtils.isNotEmpty(tagIds)) {
+                    Timestamp currentTime = new Timestamp(System.currentTimeMillis());
+                    List<TagRelationDO> tags = tagIds.stream().map(tagId -> TagRelationDO.builder()
+                        .id(UUIDUtils.getInstance().generateShortUuid())
+                        .apiId(apiDO.getId())
+                        .tagId(tagId)
+                        .dateCreated(currentTime)
+                        .dateUpdated(currentTime)
+                        .build()).collect(Collectors.toList());
+                    tagRelationMapper.batchInsert(tags);
+                }
             }
         }
         return ShenyuResultMessage.UPDATE_SUCCESS;
@@ -152,6 +160,7 @@ public class ApiServiceImpl implements ApiService {
                         .build()).collect(Collectors.toList());
                 tagRelationMapper.batchInsert(tags);
             }
+            register(apiDO);
         }
         return ShenyuResultMessage.CREATE_SUCCESS;
     }
@@ -172,7 +181,7 @@ public class ApiServiceImpl implements ApiService {
         //clean selector
         List<SelectorDO> selectorDOList = selectorService.findByNameAndPluginNamesAndNamespaceId(apiDO.getContextPath(), PluginEnum.getUpstreamNames(), SYS_DEFAULT_NAMESPACE_ID);
         ArrayList<String> selectorIds = Lists.newArrayList();
-        Optional.ofNullable(selectorDOList).orElseGet(ArrayList::new).stream().forEach(selectorDO -> {
+        Optional.ofNullable(selectorDOList).orElseGet(ArrayList::new).forEach(selectorDO -> {
             final String selectorId = selectorDO.getId();
             final List<RuleData> data = ruleService.findBySelectorId(selectorId);
             if (CollectionUtils.isEmpty(data)) {
@@ -191,6 +200,9 @@ public class ApiServiceImpl implements ApiService {
     private void register(final ApiDO apiDO) {
         //register selector/rule/metadata if necessary
         final ApiDocRegisterDTO.ApiExt ext = GsonUtils.getInstance().fromJson(apiDO.getExt(), ApiDocRegisterDTO.ApiExt.class);
+        if (Objects.isNull(ext) || StringUtils.isBlank(apiDO.getContextPath())) {
+            return;
+        }
         RegisterClientServerDisruptorPublisher publisher = RegisterClientServerDisruptorPublisher.getInstance();
         final String contextPath = apiDO.getContextPath();
         final String path = apiDO.getApiPath();
@@ -228,6 +240,7 @@ public class ApiServiceImpl implements ApiService {
         final int deleteRows = this.apiMapper.deleteByIds(apiIds);
         if (deleteRows > 0) {
             tagRelationMapper.deleteByApiIds(apiIds);
+            apis.forEach(this::removeRegister);
         }
         return StringUtils.EMPTY;
     }
@@ -243,12 +256,14 @@ public class ApiServiceImpl implements ApiService {
                 tagVOs = tagDOS.stream().map(TagVO::buildTagVO).collect(Collectors.toList());
             }
             ApiVO apiVO = ApiVO.buildApiVO(item, tagVOs);
-            if (apiVO.getApiSource().equals(ApiSourceEnum.SWAGGER.getValue())) {
+            if (StringUtils.isNotBlank(apiVO.getDocument())) {
                 DocItem docItem = JsonUtils.jsonToObject(apiVO.getDocument(), DocItem.class);
-                apiVO.setRequestHeaders(docItem.getRequestHeaders());
-                apiVO.setRequestParameters(docItem.getRequestParameters());
-                apiVO.setResponseParameters(docItem.getResponseParameters());
-                apiVO.setBizCustomCodeList(docItem.getBizCodeList());
+                if (Objects.nonNull(docItem)) {
+                    apiVO.setRequestHeaders(docItem.getRequestHeaders());
+                    apiVO.setRequestParameters(docItem.getRequestParameters());
+                    apiVO.setResponseParameters(docItem.getResponseParameters());
+                    apiVO.setBizCustomCodeList(docItem.getBizCodeList());
+                }
             }
             return apiVO;
 
@@ -256,18 +271,23 @@ public class ApiServiceImpl implements ApiService {
     }
 
     @Override
+    @Pageable
     public CommonPager<ApiVO> listByPage(final ApiQuery apiQuery) {
-        return PageResultUtils.result(apiQuery.getPageParameter(), () -> apiMapper.selectByQuery(apiQuery)
-                .stream().map(item -> {
-                    List<TagRelationDO> tagRelations = tagRelationMapper.selectByQuery(TagRelationQuery.builder().apiId(item.getId()).build());
-                    List<String> tagIds = tagRelations.stream().map(TagRelationDO::getTagId).collect(Collectors.toList());
-                    List<TagVO> tagVOS = Lists.newArrayList();
-                    if (CollectionUtils.isNotEmpty(tagIds)) {
-                        List<TagDO> tagDOS = tagMapper.selectByIds(tagIds);
-                        tagVOS = tagDOS.stream().map(TagVO::buildTagVO).collect(Collectors.toList());
-                    }
-                    return ApiVO.buildApiVO(item, tagVOS);
-                }).collect(Collectors.toList()));
+        List<ApiDO> apis = apiMapper.selectByQuery(apiQuery);
+        if (apis.isEmpty()) {
+            return PageResultUtils.result(apiQuery.getPageParameter(), Collections::emptyList);
+        }
+        List<String> apiIds = apis.stream().map(ApiDO::getId).collect(Collectors.toList());
+        List<TagRelationDO> relations = tagRelationMapper.selectByApiIds(apiIds);
+        List<String> tagIds = relations.stream().map(TagRelationDO::getTagId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        Map<String, TagVO> tags = tagIds.isEmpty() ? Collections.emptyMap() : tagMapper.selectByIds(tagIds).stream()
+                .collect(Collectors.toMap(TagDO::getId, TagVO::buildTagVO));
+        Map<String, List<TagRelationDO>> relationsByApi = relations.stream().collect(Collectors.groupingBy(TagRelationDO::getApiId));
+        return PageResultUtils.result(apiQuery.getPageParameter(), () -> apis.stream().map(api -> {
+            List<TagVO> apiTags = relationsByApi.getOrDefault(api.getId(), Collections.emptyList()).stream()
+                    .map(TagRelationDO::getTagId).distinct().map(tags::get).filter(Objects::nonNull).collect(Collectors.toList());
+            return ApiVO.buildApiVO(api, apiTags);
+        }).collect(Collectors.toList()));
     }
 
     @Override
@@ -279,6 +299,7 @@ public class ApiServiceImpl implements ApiService {
             final int deleteRows = this.apiMapper.deleteByIds(apiIds);
             if (deleteRows > 0) {
                 tagRelationMapper.deleteByApiIds(apiIds);
+                apiDOs.forEach(this::removeRegister);
             }
             return deleteRows;
         }

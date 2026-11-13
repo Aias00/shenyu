@@ -87,7 +87,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
                 createIndex(actualIndex);
                 LogUtils.info(LOG, "Created new date-based index: {}", actualIndex);
             }
-            
+
             // Create or update the alias to point to the current index
             client.indices().putAlias(r -> r
                 .index(actualIndex)
@@ -103,9 +103,10 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
      * init elasticsearch client.
      *
      * @param config elasticsearch client config
+     * @return whether the client is ready
      */
     @Override
-    public void initClient0(@NonNull final OperationElasticSearchLogConfig config) {
+    public boolean initClient0(@NonNull final OperationElasticSearchLogConfig config) {
         RestClientBuilder builder = RestClient
                 .builder(new HttpHost(config.getHost(), Integer.parseInt(config.getPort())));
 
@@ -122,7 +123,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
             });
         }
 
-        builder.setRequestConfigCallback(requestConfigBuilder -> 
+        builder.setRequestConfigCallback(requestConfigBuilder ->
             requestConfigBuilder.setConnectTimeout(5000)
                 .setSocketTimeout(60000));
         restClient = builder.build();
@@ -130,9 +131,10 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
         client = new ElasticsearchClient(transport);
         indexName = StringUtils.isNoneBlank(config.getIndexName()) ? config.getIndexName() : GenericLoggingConstant.INDEX;
         LogUtils.info(LOG, "init ElasticSearchLogCollectClient success");
-        
+
         // Create the alias that will point to all date-based indices
         createOrUpdateAlias(indexName);
+        return true;
     }
 
     /**
@@ -156,7 +158,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Oper
                 LogUtils.error(LOG, "add logs error: ", e);
             }
         });
-        
+
         try {
             client.bulk(e -> e.index(actualIndex).operations(bulkOperations));
         } catch (Exception e) {

@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.loadbalancer.spi;
 
+import org.apache.shenyu.loadbalancer.entity.LoadBalanceData;
 import org.apache.shenyu.loadbalancer.entity.Upstream;
 import org.apache.shenyu.spi.Join;
 
@@ -26,12 +27,16 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * shortestResponse algorithm impl.
+ *
+ * <p>The estimate is the outstanding request count multiplied by the average elapsed time of successful
+ * requests. Only the divide plugin records both halves of that product; on every other path the average
+ * elapsed time stays zero, so all upstreams compare equal and the choice falls back to weight.
  */
 @Join
 public class ShortestResponseLoadBalancer extends AbstractLoadBalancer {
 
     @Override
-    protected Upstream doSelect(final List<Upstream> upstreamList, final String ip) {
+    protected Upstream doSelect(final List<Upstream> upstreamList, final LoadBalanceData data) {
         int length = upstreamList.size();
         long shortestResponse = Long.MAX_VALUE;
         int shortestCount = 0;

@@ -22,7 +22,6 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.shenyu.admin.model.entity.RuleDO;
 import org.apache.shenyu.admin.model.query.RuleQuery;
 import org.apache.shenyu.admin.model.query.RuleQueryCondition;
-import org.apache.shenyu.admin.model.vo.RuleVO;
 import org.apache.shenyu.admin.validation.ExistProvider;
 
 import java.io.Serializable;
@@ -50,6 +49,14 @@ public interface RuleMapper extends ExistProvider {
      * @return {@linkplain RuleDO}
      */
     RuleDO selectById(String id);
+
+    /**
+     * select rule namespace id by id.
+     *
+     * @param id primary key.
+     * @return namespace id, or null when the rule does not exist
+     */
+    String selectNamespaceIdById(String id);
 
     /**
      * select rule by query.
@@ -149,6 +156,24 @@ public interface RuleMapper extends ExistProvider {
     int deleteByIds(List<String> ids);
 
     /**
+     * Select rules by ids and namespace id.
+     *
+     * @param ids primary keys
+     * @param namespaceId namespace id
+     * @return rule list
+     */
+    List<RuleDO> selectByIdsAndNamespaceId(@Param("ids") List<String> ids, @Param("namespaceId") String namespaceId);
+
+    /**
+     * Delete rules by ids and namespace id.
+     *
+     * @param ids primary keys
+     * @param namespaceId namespace id
+     * @return rows int
+     */
+    int deleteByIdsAndNamespaceId(@Param("ids") List<String> ids, @Param("namespaceId") String namespaceId);
+
+    /**
      * list all.
      *
      * @return {@linkplain List}
@@ -177,7 +202,7 @@ public interface RuleMapper extends ExistProvider {
      * @param condition condition
      * @return list
      */
-    List<RuleVO> selectByCondition(@Param("condition") RuleQueryCondition condition);
+    List<RuleDO> selectByCondition(@Param("condition") RuleQueryCondition condition);
 
     /**
      * get plugin name by selectorId.

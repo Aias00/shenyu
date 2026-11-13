@@ -27,20 +27,23 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class MetricsMonitor implements Subject {
 
-    private final List<Observer> observers = new ArrayList<>();
+    private final List<Observer> observers;
 
     private final PrometheusMetricsProvider metricsProvider;
 
     private final ScaleRuleCache scaleRuleCache;
 
     public MetricsMonitor(final PrometheusMetricsProvider metricsProvider,
-                          final ScaleRuleCache scaleRuleCache) {
+                          final ScaleRuleCache scaleRuleCache,
+                          final List<Observer> observers) {
         this.metricsProvider = metricsProvider;
         this.scaleRuleCache = scaleRuleCache;
+        this.observers = new ArrayList<>(observers);
     }
 
     @Override
@@ -72,7 +75,7 @@ public class MetricsMonitor implements Subject {
         for (ScaleRuleDO rule : sortedRules) {
             MetricData metricData = metricsProvider.getMetricData(rule.getMetricName());
 
-            if (metricData != null) {
+            if (Objects.nonNull(metricData)) {
                 notifyObservers(metricData, rule);
             }
         }

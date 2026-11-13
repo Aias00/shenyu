@@ -66,14 +66,15 @@ public class ApacheDubboPlugin extends AbstractDubboPlugin {
                                         final RuleData rule,
                                         final MetaData metaData,
                                         final String param) {
-        DubboRuleHandle dubboRuleHandle = ApacheDubboPluginDataHandler.RULE_CACHED_HANDLE.get().obtainHandle(rule.getId());
+        DubboRuleHandle dubboRuleHandle = Objects.requireNonNullElseGet(
+                ApacheDubboPluginDataHandler.RULE_CACHED_HANDLE.get().obtainHandle(rule.getId()), DubboRuleHandle::newInstance);
         if (dubboRuleHandle.getTimeout() > 0) {
             RpcContext.getClientAttachment().setAttachment(CommonConstants.TIMEOUT_KEY, dubboRuleHandle.getTimeout());
         }
         RpcContext.getClientAttachment().setAttachment(Constants.DUBBO_SELECTOR_ID, selector.getId());
         RpcContext.getClientAttachment().setAttachment(Constants.DUBBO_RULE_ID, rule.getId());
         RpcContext.getClientAttachment().setAttachment(Constants.DUBBO_REMOTE_ADDRESS, Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress());
-        final Mono<Object> result = dubboProxyService.genericInvoker(param, metaData, exchange);
+        final Mono<Object> result = dubboProxyService.genericInvoker(param, metaData, selector, rule, exchange);
         return result.then(chain.execute(exchange));
     }
 

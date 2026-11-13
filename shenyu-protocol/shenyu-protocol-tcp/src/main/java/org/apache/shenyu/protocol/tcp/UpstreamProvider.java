@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,6 +37,8 @@ public final class UpstreamProvider {
     private static final UpstreamProvider SINGLETON = new UpstreamProvider();
 
     private final Map<String, List<DiscoveryUpstreamData>> cache = new ConcurrentHashMap<>();
+
+    private final Map<String, String> selectorNames = new ConcurrentHashMap<>();
 
     private UpstreamProvider() {
     }
@@ -60,6 +63,38 @@ public final class UpstreamProvider {
     }
 
     /**
+     * Whether the selector has an upstream cache entry.
+     *
+     * @param pluginSelectorName pluginSelectorName
+     * @return true if the selector has an upstream cache entry
+     */
+    public boolean inCache(final String pluginSelectorName) {
+        return cache.containsKey(pluginSelectorName);
+    }
+
+    /**
+     * Register selector name by selector id.
+     *
+     * @param selectorId selectorId
+     * @param selectorName selectorName
+     */
+    public void registerSelector(final String selectorId, final String selectorName) {
+        if (Objects.nonNull(selectorId) && Objects.nonNull(selectorName)) {
+            selectorNames.put(selectorId, selectorName);
+        }
+    }
+
+    /**
+     * Get selector name by selector id.
+     *
+     * @param selectorId selectorId
+     * @return selectorName
+     */
+    public String getSelectorName(final String selectorId) {
+        return Objects.isNull(selectorId) ? null : selectorNames.get(selectorId);
+    }
+
+    /**
      * createUpstreams.
      *
      * @param pluginSelectorName pluginSelectorName
@@ -79,12 +114,34 @@ public final class UpstreamProvider {
      */
     public List<DiscoveryUpstreamData> refreshCache(final String pluginSelectorName, final List<DiscoveryUpstreamData> upstreams) {
         List<DiscoveryUpstreamData> remove = cache.remove(pluginSelectorName);
-        if (remove == null) {
+        if (Objects.isNull(remove)) {
             return Collections.emptyList();
         }
         List<DiscoveryUpstreamData> discoveryUpstreamDataList = Optional.ofNullable(upstreams).orElse(new ArrayList<>());
         cache.put(pluginSelectorName, discoveryUpstreamDataList);
         Set<String> urlSet = discoveryUpstreamDataList.stream().map(DiscoveryUpstreamData::getUrl).collect(Collectors.toSet());
         return remove.stream().filter(r -> !urlSet.contains(r.getUrl())).collect(Collectors.toList());
+    }
+
+    /**
+     * Remove upstreams.
+     *
+     * @param pluginSelectorName pluginSelectorName
+     * @return removed upstreams
+     */
+    public List<DiscoveryUpstreamData> removeUpstreams(final String pluginSelectorName) {
+        if (Objects.isNull(pluginSelectorName)) {
+            return Collections.emptyList();
+        }
+        selectorNames.entrySet().removeIf(entry -> pluginSelectorName.equals(entry.getValue()));
+        return Optional.ofNullable(cache.remove(pluginSelectorName)).orElseGet(Collections::emptyList);
+    }
+
+    /**
+     * Clear upstreams and selector names.
+     */
+    public void clear() {
+        cache.clear();
+        selectorNames.clear();
     }
 }

@@ -31,6 +31,7 @@ import io.kubernetes.client.openapi.models.V1IngressServiceBackend;
 import io.kubernetes.client.openapi.models.V1IngressTLS;
 import io.kubernetes.client.openapi.models.V1Secret;
 import io.kubernetes.client.openapi.models.V1Service;
+import io.kubernetes.client.openapi.models.V1ServiceBackendPort;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -128,13 +129,16 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
             if (Objects.nonNull(tlsList) && CollectionUtils.isNotEmpty(tlsList)) {
                 List<SslCrtAndKeyStream> sslList = new ArrayList<>();
                 for (V1IngressTLS tls : tlsList) {
-                    if (Objects.nonNull(tls.getSecretName()) && Objects.nonNull(tls.getHosts()) && CollectionUtils.isNotEmpty(tls.getHosts())) {
+                    List<String> hosts = tls.getHosts();
+                    String secretName = tls.getSecretName();
+                    if (Objects.nonNull(secretName) && CollectionUtils.isNotEmpty(hosts)) {
                         try {
-                            V1Secret secret = coreV1Api.readNamespacedSecret(tls.getSecretName(), namespace, "ture");
-                            if (secret.getData() != null) {
-                                InputStream keyCertChainInputStream = new ByteArrayInputStream(secret.getData().get("tls.crt"));
-                                InputStream keyInputStream = new ByteArrayInputStream(secret.getData().get("tls.key"));
-                                tls.getHosts().forEach(host ->
+                            V1Secret secret = coreV1Api.readNamespacedSecret(secretName, namespace, "ture");
+                            Map<String, byte[]> secretData = secret.getData();
+                            if (Objects.nonNull(secretData)) {
+                                InputStream keyCertChainInputStream = new ByteArrayInputStream(secretData.get("tls.crt"));
+                                InputStream keyInputStream = new ByteArrayInputStream(secretData.get("tls.key"));
+                                hosts.forEach(host ->
                                         sslList.add(new SslCrtAndKeyStream(host, keyCertChainInputStream, keyInputStream))
                                 );
                             }
@@ -155,6 +159,9 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
             String serviceName = defaultBackend.getService().getName();
             // shenyu routes directly to the container
             V1Endpoints v1Endpoints = endpointsLister.namespace(namespace).get(serviceName);
+            if (Objects.isNull(v1Endpoints)) {
+                throw new EndpointsUnavailableException(namespace, serviceName);
+            }
             List<V1EndpointSubset> subsets = v1Endpoints.getSubsets();
             if (Objects.isNull(subsets) || CollectionUtils.isEmpty(subsets)) {
                 LOG.info("Endpoints {} do not have subsets", serviceName);
@@ -167,7 +174,7 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                     for (V1EndpointAddress address : addresses) {
                         String upstreamIp = address.getIp();
                         String defaultPort = parsePort(defaultBackend.getService());
-                        if (Objects.nonNull(defaultPort)) {
+                        if (StringUtils.isNotBlank(upstreamIp) && Objects.nonNull(defaultPort)) {
                             DubboUpstream upstream = DubboUpstream.builder()
                                     .upstreamUrl(upstreamIp + ":" + defaultPort)
                                     .weight(100)
@@ -181,16 +188,27 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                     }
                 }
             }
+            if (dubboUpstreamList.isEmpty()) {
+                throw new EndpointsUnavailableException(namespace, serviceName);
+            }
         }
         return dubboUpstreamList;
     }
 
     private String parsePort(final V1IngressServiceBackend service) {
-        if (Objects.nonNull(service.getPort())) {
-            if (service.getPort().getNumber() != null && service.getPort().getNumber() > 0) {
-                return String.valueOf(service.getPort().getNumber());
-            } else if (service.getPort().getName() != null && StringUtils.isNoneBlank(service.getPort().getName().trim())) {
-                return service.getPort().getName().trim();
+        V1ServiceBackendPort servicePort = service.getPort();
+        if (Objects.nonNull(servicePort)) {
+            Integer portNumber = servicePort.getNumber();
+            if (Objects.nonNull(portNumber) && portNumber > 0) {
+                return String.valueOf(portNumber);
+            } else {
+                String servicePortName = servicePort.getName();
+                if (Objects.nonNull(servicePortName)) {
+                    String trim = servicePortName.trim();
+                    if (StringUtils.isNoneBlank(trim)) {
+                        return trim;
+                    }
+                }
             }
         }
         return null;
@@ -207,11 +225,12 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
             List<V1HTTPIngressPath> paths = ingressRule.getHttp().getPaths();
             if (Objects.nonNull(paths)) {
                 for (V1HTTPIngressPath path : paths) {
-                    if (path.getPath() == null) {
+                    String pathPath = path.getPath();
+                    if (Objects.isNull(pathPath)) {
                         continue;
                     }
                     OperatorEnum operator = getOperator(path.getPathType());
-                    ConditionData pathCondition = createPathCondition(path.getPath(), operator);
+                    ConditionData pathCondition = createPathCondition(pathPath, operator);
                     List<ConditionData> conditionList = new ArrayList<>(2);
                     if (Objects.nonNull(hostCondition)) {
                         conditionList.add(hostCondition);
@@ -222,11 +241,21 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                     if (upstreamList.isEmpty()) {
                         upstreamList = dubboUpstreamList;
                     }
-                    SelectorData selectorData = createSelectorData(path.getPath(), conditionList, upstreamList);
+                    SelectorData selectorData = createSelectorData(pathPath, conditionList, upstreamList);
                     List<RuleData> ruleDataList = new ArrayList<>();
                     List<MetaData> metaDataList = new ArrayList<>();
+                    if (Objects.isNull(labels)) {
+                        return res;
+                    }
                     for (String label : labels.keySet()) {
-                        Map<String, String> metadataAnnotations = serviceLister.namespace(namespace).get(labels.get(label)).getMetadata().getAnnotations();
+                        V1Service service = serviceLister.namespace(namespace).get(labels.get(label));
+                        if (Objects.isNull(service)) {
+                            continue;
+                        }
+                        Map<String, String> metadataAnnotations = service.getMetadata().getAnnotations();
+                        if (Objects.isNull(metadataAnnotations)) {
+                            continue;
+                        }
                         DubboRuleHandle ruleHandle = createDubboRuleHandle(annotations);
                         List<ConditionData> ruleConditionList = getRuleConditionList(metadataAnnotations);
                         RuleData ruleData = createRuleData(metadataAnnotations, ruleHandle, ruleConditionList);
@@ -312,18 +341,26 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                 .matchMode(MatchModeEnum.AND.getCode())
                 .conditionDataList(ruleConditionList)
                 .handle(GsonUtils.getInstance().toJson(ruleHandle))
-                .loged(true)
+                .logged(true)
                 .enabled(true)
                 .build();
     }
 
     private List<DubboUpstream> parseUpstream(final V1HTTPIngressPath path, final String namespace, final Map<String, String> annotations) {
         List<DubboUpstream> upstreamList = new ArrayList<>();
-        if (Objects.nonNull(path) && Objects.nonNull(path.getBackend().getService()) && Objects.nonNull(path.getBackend().getService().getName())) {
+        if (Objects.nonNull(path) && Objects.nonNull(path.getBackend())
+                && Objects.nonNull(path.getBackend().getService()) && Objects.nonNull(path.getBackend().getService().getName())) {
             String serviceName = path.getBackend().getService().getName();
             V1Endpoints v1Endpoints = endpointsLister.namespace(namespace).get(serviceName);
+            if (Objects.isNull(v1Endpoints)) {
+                throw new EndpointsUnavailableException(namespace, serviceName);
+            }
             List<V1EndpointSubset> subsets = v1Endpoints.getSubsets();
-            String[] protocols = annotations.get(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY).split(",");
+            String[] protocols = null;
+            if (Objects.nonNull(annotations) && annotations.containsKey(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY)
+                    && Objects.nonNull(annotations.get(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY))) {
+                protocols = annotations.get(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY).split(",");
+            }
             if (Objects.isNull(subsets) || CollectionUtils.isEmpty(subsets)) {
                 LOG.info("Endpoints {} do not have subsets", serviceName);
             } else {
@@ -332,15 +369,16 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                     if (Objects.isNull(addresses) || addresses.isEmpty()) {
                         continue;
                     }
-                    int i = 0;
-                    for (V1EndpointAddress address : addresses) {
+                    for (int i = 0; i < addresses.size(); i++) {
+                        V1EndpointAddress address = addresses.get(i);
                         String upstreamIp = address.getIp();
                         String defaultPort = parsePort(path.getBackend().getService());
-                        if (Objects.nonNull(defaultPort)) {
+                        if (StringUtils.isNotBlank(upstreamIp) && Objects.nonNull(defaultPort)) {
+                            String upstreamProtocol = Objects.isNull(protocols) || i >= protocols.length ? "dubbo://" : protocols[i];
                             DubboUpstream upstream = DubboUpstream.builder()
                                     .upstreamUrl(upstreamIp + ":" + defaultPort)
                                     .weight(100)
-                                    .protocol(Objects.isNull(protocols[i++]) ? "dubbo://" : protocols[i++])
+                                    .protocol(upstreamProtocol)
                                     .warmup(0)
                                     .status(true)
                                     .upstreamHost("")
@@ -349,6 +387,9 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                         }
                     }
                 }
+            }
+            if (upstreamList.isEmpty()) {
+                throw new EndpointsUnavailableException(namespace, serviceName);
             }
         }
         return upstreamList;
@@ -395,7 +436,7 @@ public class DubboIngressParser implements K8sResourceParser<V1Ingress> {
                 .name("dubbo-rule")
                 .matchMode(MatchModeEnum.AND.getCode())
                 .conditionDataList(Collections.singletonList(conditionData))
-                .loged(false)
+                .logged(false)
                 .enabled(true)
                 .sort(Integer.MAX_VALUE).build();
 

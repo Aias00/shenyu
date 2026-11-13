@@ -55,7 +55,7 @@ public final class LoggingOperationElasticSearchPluginTest {
     private ShenyuPluginChain chain;
 
     private SelectorData selectorData;
-    
+
     private ReactiveRedisTemplate reactiveRedisTemplate;
 
     private ServerHttpRequest request;

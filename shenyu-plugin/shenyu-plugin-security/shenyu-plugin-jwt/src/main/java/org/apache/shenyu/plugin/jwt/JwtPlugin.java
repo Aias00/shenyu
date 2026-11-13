@@ -17,11 +17,6 @@
 
 package org.apache.shenyu.plugin.jwt;
 
-import io.jsonwebtoken.Jwt;
-import io.jsonwebtoken.JwtParser;
-import io.jsonwebtoken.JwtParserBuilder;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
@@ -34,11 +29,12 @@ import org.apache.shenyu.plugin.api.utils.WebFluxResultUtils;
 import org.apache.shenyu.plugin.base.AbstractShenyuPlugin;
 import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.jwt.config.JwtConfig;
-import org.apache.shenyu.plugin.jwt.exception.ThrowingFunction;
 import org.apache.shenyu.plugin.jwt.handle.JwtPluginDataHandler;
 import org.apache.shenyu.plugin.jwt.rule.JwtRuleHandle;
 import org.apache.shenyu.plugin.jwt.strategy.JwtConvertStrategy;
 import org.apache.shenyu.plugin.jwt.strategy.JwtConvertStrategyFactory;
+import org.apache.shenyu.plugin.jwt.strategy.JwtPayloadParseStrategy;
+import org.apache.shenyu.plugin.jwt.strategy.JwtPayloadParseStrategyFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -67,7 +63,7 @@ public class JwtPlugin extends AbstractShenyuPlugin {
         }
         // compatible processing
         String finalAuthorization = compatible(token, authorization);
-        Map<String, Object> jwtBody = checkAuthorization(finalAuthorization, jwtConfig.getSecretKey());
+        Map<String, Object> jwtBody = parseJwtPayload(finalAuthorization, jwtConfig);
         if (Objects.isNull(jwtBody)) {
             Object error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.ERROR_TOKEN);
             return WebFluxResultUtils.result(exchange, error);
@@ -102,45 +98,36 @@ public class JwtPlugin extends AbstractShenyuPlugin {
      * @return the authorization after processing
      */
     private String compatible(final String token, final String authorization) {
-        String finalAuthorization;
         if (StringUtils.isNotEmpty(token)) {
-            finalAuthorization = token;
-        } else if (StringUtils.isNotEmpty(authorization)) {
-            finalAuthorization = authorization;
-        } else {
-            return null;
+            return token;
         }
-        return isAuth2(finalAuthorization) ? finalAuthorization.split(" ")[1] : finalAuthorization;
-    }
-
-    private boolean isAuth2(final String authorization) {
-        return authorization.contains(AUTH2_TOKEN);
-    }
-
-    /**
-     * check Authorization.
-     *
-     * @param authorization the authorization after processing
-     * @param secretKey     secretKey of authorization
-     * @return Map
-     */
-    private Map<String, Object> checkAuthorization(final String authorization,
-                                                   final String secretKey) {
-
         if (StringUtils.isEmpty(authorization)) {
             return null;
         }
-        JwtParserBuilder jwtParserBuilder = Jwts.parser();
-        JwtParser jwtParser = jwtParserBuilder.build();
-        if (jwtParser.isSigned(authorization)) {
-            jwtParserBuilder.verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()));
-            JwtParser jwtParserExec = jwtParserBuilder.build();
-            Jwt jwt = ThrowingFunction.wrap(() -> jwtParserExec.parse(authorization));
-            if (jwt == null) {
-                return null;
-            }
-            return (Map<String, Object>) jwt.getBody();
+        if (isAuth2(authorization)) {
+            String jwtToken = authorization.substring(AUTH2_TOKEN.length()).trim();
+            return StringUtils.isEmpty(jwtToken) ? null : jwtToken;
         }
-        return null;
+        return authorization;
+    }
+
+    private boolean isAuth2(final String authorization) {
+        return authorization.startsWith(AUTH2_TOKEN + " ");
+    }
+
+    /**
+     * parse jwt payload.
+     *
+     * @param authorization the authorization after processing
+     * @param jwtConfig     the jwt config
+     * @return Map
+     */
+    private Map<String, Object> parseJwtPayload(final String authorization,
+                                                final JwtConfig jwtConfig) {
+        if (StringUtils.isEmpty(authorization)) {
+            return null;
+        }
+        JwtPayloadParseStrategy payloadParseStrategy = JwtPayloadParseStrategyFactory.newInstance(jwtConfig.getHandleType());
+        return payloadParseStrategy.parse(jwtConfig.getSecretKey(), authorization);
     }
 }

@@ -18,6 +18,7 @@
 package org.apache.shenyu.plugin.logging.elasticsearch.client;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
@@ -41,6 +42,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +54,10 @@ import java.util.Objects;
 public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<ElasticSearchLogCollectConfig.ElasticSearchLogConfig, ShenyuRequestLog> {
 
     private static final Logger LOG = LoggerFactory.getLogger(ElasticSearchLogCollectClient.class);
+
+    private static final String RESOURCE_ALREADY_EXISTS_EXCEPTION = "resource_already_exists_exception";
+    
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private RestClient restClient;
 
@@ -64,9 +71,10 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
      * init elasticsearch client.
      *
      * @param config elasticsearch client config
+     * @return true if the client was initialized successfully
      */
     @Override
-    public void initClient0(@NonNull final ElasticSearchLogCollectConfig.ElasticSearchLogConfig config) {
+    public boolean initClient0(@NonNull final ElasticSearchLogCollectConfig.ElasticSearchLogConfig config) {
         RestClientBuilder builder = RestClient
                 .builder(new HttpHost(config.getHost(), Integer.parseInt(config.getPort())));
 
@@ -88,11 +96,9 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
         client = new ElasticsearchClient(transport);
         indexName = StringUtils.isNoneBlank(config.getIndexName()) ? config.getIndexName() : GenericLoggingConstant.INDEX;
         LogUtils.info(LOG, "init ElasticSearchLogCollectClient success");
-        // Determine whether the index exists, and create it if it does not exist
-        if (!existsIndex(indexName)) {
-            createIndex(indexName);
-            LogUtils.info(LOG, "create index success");
-        }
+        
+        createOrUpdateIndexAlias(indexName);
+        return true;
     }
 
     /**
@@ -101,17 +107,24 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
      */
     @Override
     public void consume0(@NonNull final List<ShenyuRequestLog> logs) {
+        String actualIndex = getActualIndexName();
+        // Ensure the current day's index exists
+        if (!existsIndex(actualIndex)) {
+            createIndex(actualIndex);
+            createOrUpdateIndexAlias(indexName);
+        }
+        
         List<BulkOperation> bulkOperations = new ArrayList<>();
         logs.forEach(log -> {
             try {
-                bulkOperations.add(new BulkOperation.Builder().create(d -> d.document(log).index(indexName)).build());
+                bulkOperations.add(new BulkOperation.Builder().create(d -> d.document(log).index(actualIndex)).build());
             } catch (Exception e) {
                 LogUtils.error(LOG, "add logs error: ", e);
             }
         });
         // Bulk storage
         try {
-            client.bulk(e -> e.index(indexName).operations(bulkOperations));
+            client.bulk(e -> e.index(actualIndex).operations(bulkOperations));
         } catch (Exception e) {
             LogUtils.error(LOG, "elasticsearch store logs error: ", e);
         }
@@ -130,7 +143,7 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
         } catch (Exception e) {
             LogUtils.error(LOG, "fail to check the index exists, error:", e);
         }
-        return true;
+        return false;
     }
 
     /**
@@ -140,9 +153,52 @@ public class ElasticSearchLogCollectClient extends AbstractLogConsumeClient<Elas
      */
     public void createIndex(final String indexName) {
         try {
-            client.indices().create(c -> c.index(indexName));
+            client.indices().create(c -> c.index(indexName).mappings(mapping -> mapping
+                    // Desensitized values remain in _source without rejecting the entire log document.
+                    .properties("timeLocal", property -> property.date(date -> date.format("yyyy-MM-dd HH:mm:ss.SSS").ignoreMalformed(true)))
+                    .properties("responseContentLength", property -> property.integer(number -> number.ignoreMalformed(true)))
+                    .properties("status", property -> property.integer(number -> number.ignoreMalformed(true)))
+                    .properties("upstreamResponseTime", property -> property.long_(number -> number.ignoreMalformed(true)))));
+        } catch (ElasticsearchException e) {
+            if (RESOURCE_ALREADY_EXISTS_EXCEPTION.equals(e.error().type())) {
+                LogUtils.info(LOG, "index {} already exists", indexName);
+                return;
+            }
+            throw e;
         } catch (IOException e) {
             LogUtils.error(LOG, "create index error:", e);
+        }
+    }
+    
+    /**
+     * Get the actual index name for the current date.
+     *
+     * @return the actual index name with date suffix
+     */
+    private String getActualIndexName() {
+        String date = LocalDate.now().format(DATE_FORMAT);
+        return String.format("%s-%s", indexName, date);
+    }
+    
+    /**
+     * Create an index alias that points to all date-based indices.
+     *
+     * @param aliasName the alias name
+     */
+    private void createOrUpdateIndexAlias(final String aliasName) {
+        try {
+            String actualIndex = getActualIndexName();
+            // Create the actual index if it doesn't exist
+            if (!existsIndex(actualIndex)) {
+                createIndex(actualIndex);
+                LogUtils.info(LOG, "Created new date-based index: {}", actualIndex);
+            }
+            
+            // Create or update the alias to point to the current index
+            client.indices().putAlias(r -> r.index(actualIndex).name(aliasName));
+            LogUtils.info(LOG, "Updated alias {} to point to index {}", aliasName, actualIndex);
+        } catch (Exception e) {
+            LogUtils.error(LOG, "Failed to create/update alias: ", e);
         }
     }
 

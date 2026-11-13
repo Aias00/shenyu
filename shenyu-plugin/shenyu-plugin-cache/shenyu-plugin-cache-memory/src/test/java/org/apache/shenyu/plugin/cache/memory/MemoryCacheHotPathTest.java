@@ -17,34 +17,23 @@
 
 package org.apache.shenyu.plugin.cache.memory;
 
-import com.google.common.base.Ticker;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-@SuppressWarnings("unchecked")
+/**
+ * Cache reads retain subscription-time behavior with the upstream Caffeine cache.
+ */
 public final class MemoryCacheHotPathTest {
+
     @Test
     void readsAndExistenceChecksStayOnTheSubscriberThread() {
         MemoryCache cache = new MemoryCache();
@@ -58,38 +47,26 @@ public final class MemoryCacheHotPathTest {
         assertSame(caller, observed.get());
         assertNull(cache.getData("missing").block(Duration.ofSeconds(2)));
         assertFalse(cache.isExist("missing").block(Duration.ofSeconds(2)));
+        cache.close();
     }
 
     @Test
-    void hitNeedsOnlyOneOuterLookupAndOneValueLookup() {
+    void pendingReadObservesTheLatestValueAtSubscription() {
         MemoryCache cache = new MemoryCache();
-        byte[] value = new byte[]{1, 2};
-        Cache<String, byte[]> entry = spy(CacheBuilder.newBuilder().<String, byte[]>build());
-        entry.put("key", value);
-        Map<String, Cache<String, byte[]>> entries = spy(new ConcurrentHashMap<>());
-        entries.put("key", entry);
-        ReflectionTestUtils.setField(cache, "mainCache", entries);
-        clearInvocations(entries, entry);
-        assertSame(value, cache.getData("key").block(Duration.ofSeconds(2)));
-        verify(entries, times(1)).get("key");
-        verify(entry, times(1)).getIfPresent("key");
+        cache.cacheData("key", new byte[]{1}, 10).block();
+        Mono<byte[]> pending = cache.getData("key");
+        byte[] replacement = new byte[]{2};
+        cache.cacheData("key", replacement, 10).block();
+        assertSame(replacement, pending.block(Duration.ofSeconds(2)));
+        cache.close();
     }
 
     @Test
     void expirationAndClosingBeforeSubscriptionReturnAnEmptyResult() {
         MemoryCache cache = new MemoryCache();
-        AtomicLong nanos = new AtomicLong();
-        Ticker ticker = new Ticker() {
-            @Override
-            public long read() {
-                return nanos.get();
-            }
-        };
-        Cache<String, byte[]> entry = CacheBuilder.newBuilder().ticker(ticker).expireAfterWrite(5, TimeUnit.SECONDS).build();
-        entry.put("key", new byte[]{1});
-        entries(cache).put("key", entry);
+        cache.cacheData("key", new byte[]{1}, 10).block();
         Mono<byte[]> pending = cache.getData("key");
-        nanos.set(TimeUnit.SECONDS.toNanos(6));
+        cache.cacheData("key", new byte[]{1}, 0).block();
         assertNull(pending.block(Duration.ofSeconds(2)));
         assertFalse(cache.isExist("key").block(Duration.ofSeconds(2)));
         cache.cacheData("key", new byte[]{2}, 10).block();
@@ -99,27 +76,14 @@ public final class MemoryCacheHotPathTest {
     }
 
     @Test
-    void expiredEntryCleanupCannotDeleteAConcurrentReplacement() {
+    void replacingAnExpiredEntryKeepsTheNewValue() {
         MemoryCache cache = new MemoryCache();
-        Map<String, Cache<String, byte[]>> entries = entries(cache);
-        Cache<String, byte[]> expired = mock(Cache.class);
-        Cache<String, byte[]> fresh = CacheBuilder.newBuilder().build();
-        byte[] value = new byte[]{9};
-        fresh.put("key", value);
-        when(expired.getIfPresent("key")).thenAnswer(ignored -> {
-            entries.put("key", fresh);
-            return null;
-        });
-        when(expired.asMap()).thenAnswer(ignored -> {
-            entries.put("key", fresh);
-            return new ConcurrentHashMap<String, byte[]>();
-        });
-        entries.put("key", expired);
+        cache.cacheData("key", new byte[]{1}, 0).block();
         assertNull(cache.getData("key").block(Duration.ofSeconds(2)));
-        assertSame(value, cache.getData("key").block(Duration.ofSeconds(2)));
-    }
-
-    private Map<String, Cache<String, byte[]>> entries(final MemoryCache cache) {
-        return (Map<String, Cache<String, byte[]>>) ReflectionTestUtils.getField(cache, "mainCache");
+        byte[] replacement = new byte[]{9};
+        cache.cacheData("key", replacement, 10).block();
+        assertSame(replacement, cache.getData("key").block(Duration.ofSeconds(2)));
+        assertTrue(cache.isExist("key").block(Duration.ofSeconds(2)));
+        cache.close();
     }
 }

@@ -59,15 +59,15 @@ import java.util.function.Function;
 import static org.apache.shenyu.plugin.base.utils.ResponseUtils.release;
 
 public class CustomSignPlugin extends AbstractShenyuPlugin {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(CustomSignPlugin.class);
-    
+
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private static final TypeReference<List<Map<String, Object>>> APP_LIST_TYPE = new TypeReference<>() { };
 
     private static final List<HttpMessageReader<?>> MESSAGE_READERS = HandlerStrategies.builder().build().messageReaders();
-    
+
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         CustomSignPluginConfig pluginConfig = Singleton.INST.get(CustomSignPluginConfig.class);
@@ -101,7 +101,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
             error = ShenyuResultWrap.error(exchange, ShenyuResultEnum.SIGN_TIME_IS_TIMEOUT.getCode(), "请求时间无效", null);
             return WebFluxResultUtils.result(exchange, error);
         }
-        
+
         final Object finalError = error;
         return this.getAppInfo(pluginConfig).flatMap(appInfoString -> {
             if (!appInfoString.isPresent()) {
@@ -120,15 +120,15 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                     LOG.error("Failed to parse Redis value to List<Map>", e);
                     return chain.execute(exchange);
                 }
-                
+
                 // Check if any map contains matching method and URI
                 Map<String, Object> appConfig = appList.stream().filter(map -> clientId.equalsIgnoreCase(String.valueOf(map.get("appKey")))).findFirst().orElse(null);
-                
+
                 if (appConfig == null) {
                     LOG.info("clientId {} not configured, skipping", clientId);
                     return WebFluxResultUtils.result(exchange, finalError);
                 }
-                
+
                 ServerRequest serverRequest = ServerRequest.create(exchange, MESSAGE_READERS);
                 // 缓存 request body
                 BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(serverRequest.bodyToMono(String.class), String.class);
@@ -149,10 +149,10 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 return WebFluxResultUtils.result(exchange, finalError);
             }
         });
-        
+
     }
-    
-    
+
+
     @SuppressWarnings("unchecked")
     private Mono<Optional<Object>> getAppInfo(final CustomSignPluginConfig pluginConfig) {
         //a、以reactive的方式查询redis，获取token对应value值
@@ -162,7 +162,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 //                //c、如果token无效，b不会执行，在这里返回1个值为null的Optional对象
                 .switchIfEmpty(Mono.just(Optional.empty()));
     }
-    
+
     /**
      * 忽略大小写获取请求头值
      *
@@ -177,29 +177,29 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
                 .map(entry -> entry.getValue().isEmpty() ? null : entry.getValue().get(0))
                 .orElse(null);
     }
-    
+
     @Override
     public int getOrder() {
         return 97;
     }
-    
+
     @Override
     public String named() {
         return "custom_sign";
     }
-    
+
     static class ModifyServerHttpRequestDecorator extends ServerHttpRequestDecorator {
-        
+
         private final HttpHeaders headers;
-        
+
         private final CachedBodyOutputMessage cachedBodyOutputMessage;
-        
+
         ModifyServerHttpRequestDecorator(final HttpHeaders headers, final ServerHttpRequest delegate, final CachedBodyOutputMessage cachedBodyOutputMessage) {
             super(delegate);
             this.headers = headers;
             this.cachedBodyOutputMessage = cachedBodyOutputMessage;
         }
-        
+
         //        @SuppressWarnings("NullableProblems")
         //        @Override
         //        public HttpHeaders getHeaders() {
@@ -213,7 +213,7 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
         //            }
         //            return httpHeaders;
         //        }
-        
+
         @SuppressWarnings("NullableProblems")
         @Override
         public Flux<DataBuffer> getBody() {

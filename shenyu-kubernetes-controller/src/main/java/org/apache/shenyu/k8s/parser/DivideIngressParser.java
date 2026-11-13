@@ -31,6 +31,7 @@ import io.kubernetes.client.openapi.models.V1IngressServiceBackend;
 import io.kubernetes.client.openapi.models.V1IngressTLS;
 import io.kubernetes.client.openapi.models.V1Secret;
 import io.kubernetes.client.openapi.models.V1Service;
+import io.kubernetes.client.openapi.models.V1ServiceBackendPort;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -49,6 +50,7 @@ import org.apache.shenyu.common.enums.SelectorTypeEnum;
 import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.k8s.common.IngressConfiguration;
 import org.apache.shenyu.k8s.common.IngressConstants;
+import org.apache.shenyu.k8s.common.IngressUtils;
 import org.apache.shenyu.k8s.common.ShenyuMemoryConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,7 +104,7 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
             List<V1IngressTLS> tlsList = ingress.getSpec().getTls();
 
             String namespace = Objects.requireNonNull(ingress.getMetadata()).getNamespace();
-            List<DivideUpstream> defaultUpstreamList = parseDefaultService(defaultBackend, namespace);
+            List<DivideUpstream> defaultUpstreamList = parseDefaultService(defaultBackend, namespace, ingress.getMetadata().getAnnotations());
 
             if (Objects.isNull(rules) || CollectionUtils.isEmpty(rules)) {
                 // if rules is null, defaultBackend become global default
@@ -126,7 +128,7 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
             if (Objects.nonNull(tlsList) && CollectionUtils.isNotEmpty(tlsList)) {
                 List<SslCrtAndKeyStream> sslList = new ArrayList<>();
                 for (V1IngressTLS tls : tlsList) {
-                    if (tls.getSecretName() != null && tls.getHosts() != null && CollectionUtils.isNotEmpty(tls.getHosts())) {
+                    if (Objects.nonNull(tls.getSecretName()) && Objects.nonNull(tls.getHosts()) && CollectionUtils.isNotEmpty(tls.getHosts())) {
                         try {
                             V1Secret secret = coreV1Api.readNamespacedSecret(tls.getSecretName(), namespace, "ture");
                             if (Objects.nonNull(secret.getData())) {
@@ -147,12 +149,17 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
         return res;
     }
 
-    private List<DivideUpstream> parseDefaultService(final V1IngressBackend defaultBackend, final String namespace) {
+    private List<DivideUpstream> parseDefaultService(final V1IngressBackend defaultBackend, final String namespace,
+                                                     final Map<String, String> annotations) {
         List<DivideUpstream> defaultUpstreamList = new ArrayList<>();
         if (Objects.nonNull(defaultBackend) && Objects.nonNull(defaultBackend.getService())) {
             String serviceName = defaultBackend.getService().getName();
             // shenyu routes directly to the container
             V1Endpoints v1Endpoints = endpointsLister.namespace(namespace).get(serviceName);
+            if (Objects.isNull(v1Endpoints)) {
+                LOG.info("Endpoints {} not found for divide default backend", serviceName);
+                return defaultUpstreamList;
+            }
             List<V1EndpointSubset> subsets = v1Endpoints.getSubsets();
             if (Objects.isNull(subsets) || CollectionUtils.isEmpty(subsets)) {
                 LOG.info("Endpoints {} do not have subsets", serviceName);
@@ -162,15 +169,15 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                     if (Objects.isNull(addresses) || CollectionUtils.isEmpty(addresses)) {
                         continue;
                     }
-                    for (V1EndpointAddress address : addresses) {
+                    for (int i = 0; i < addresses.size(); i++) {
+                        V1EndpointAddress address = addresses.get(i);
                         String upstreamIp = address.getIp();
                         String defaultPort = parsePort(defaultBackend.getService());
                         if (Objects.nonNull(defaultPort)) {
                             DivideUpstream upstream = new DivideUpstream();
                             upstream.setUpstreamUrl(upstreamIp + ":" + defaultPort);
                             upstream.setWeight(100);
-                            // TODO support config protocol in annotation
-                            upstream.setProtocol("http://");
+                            upstream.setProtocol(IngressUtils.getUpstreamProtocol(annotations, i, "http://"));
                             upstream.setWarmup(0);
                             upstream.setStatus(true);
                             upstream.setUpstreamHost("");
@@ -200,7 +207,8 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
             List<V1HTTPIngressPath> paths = ingressRule.getHttp().getPaths();
             if (Objects.nonNull(paths)) {
                 for (V1HTTPIngressPath path : paths) {
-                    if (path.getPath() == null) {
+                    String pathPath = path.getPath();
+                    if (Objects.isNull(pathPath)) {
                         continue;
                     }
 
@@ -219,7 +227,7 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                     ConditionData pathCondition = new ConditionData();
                     pathCondition.setOperator(operator.getAlias());
                     pathCondition.setParamType(ParamTypeEnum.URI.getName());
-                    pathCondition.setParamValue(path.getPath());
+                    pathCondition.setParamValue(pathPath);
                     List<ConditionData> conditionList = new ArrayList<>(2);
                     if (Objects.nonNull(hostCondition)) {
                         conditionList.add(hostCondition);
@@ -229,7 +237,7 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                     SelectorData selectorData = SelectorData.builder()
                             .pluginId(String.valueOf(PluginEnum.DIVIDE.getCode()))
                             .pluginName(PluginEnum.DIVIDE.getName())
-                            .name(path.getPath())
+                            .name(pathPath)
                             .matchMode(MatchModeEnum.AND.getCode())
                             .type(SelectorTypeEnum.CUSTOM_FLOW.getCode())
                             .enabled(true)
@@ -251,12 +259,12 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                         divideRuleHandle.setRequestMaxSize(Long.parseLong(annotations.getOrDefault(IngressConstants.REQUEST_MAX_SIZE_ANNOTATION_KEY, "102400")));
                     }
                     RuleData ruleData = RuleData.builder()
-                            .name(path.getPath())
+                            .name(pathPath)
                             .pluginName(PluginEnum.DIVIDE.getName())
                             .matchMode(MatchModeEnum.AND.getCode())
                             .conditionDataList(conditionList)
                             .handle(GsonUtils.getInstance().toJson(divideRuleHandle))
-                            .loged(false)
+                            .logged(false)
                             .enabled(true).build();
 
                     res.add(new IngressConfiguration(selectorData, Arrays.asList(ruleData), null));
@@ -267,11 +275,19 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
     }
 
     private String parsePort(final V1IngressServiceBackend service) {
-        if (Objects.nonNull(service.getPort())) {
-            if (service.getPort().getNumber() != null && service.getPort().getNumber() > 0) {
-                return String.valueOf(service.getPort().getNumber());
-            } else if (service.getPort().getName() != null && StringUtils.isNoneBlank(service.getPort().getName().trim())) {
-                return service.getPort().getName().trim();
+        V1ServiceBackendPort servicePort = service.getPort();
+        if (Objects.nonNull(servicePort)) {
+            Integer portNumber = servicePort.getNumber();
+            if (Objects.nonNull(portNumber) && portNumber > 0) {
+                return String.valueOf(portNumber);
+            } else {
+                String servicePortName = servicePort.getName();
+                if (Objects.nonNull(servicePortName)) {
+                    String trim = servicePortName.trim();
+                    if (StringUtils.isNoneBlank(trim)) {
+                        return trim;
+                    }
+                }
             }
         }
         return null;
@@ -283,11 +299,11 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
             String serviceName = backend.getService().getName();
             // shenyu routes directly to the container
             V1Endpoints v1Endpoints = endpointsLister.namespace(namespace).get(serviceName);
-            List<V1EndpointSubset> subsets = v1Endpoints.getSubsets();
-            String[] protocol = null;
-            if (Objects.nonNull(annotations) && annotations.containsKey(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY)) {
-                protocol = annotations.get(IngressConstants.UPSTREAMS_PROTOCOL_ANNOTATION_KEY).split(",");
+            if (Objects.isNull(v1Endpoints)) {
+                LOG.info("Endpoints {} not found for divide upstream", serviceName);
+                return upstreamList;
             }
+            List<V1EndpointSubset> subsets = v1Endpoints.getSubsets();
             if (Objects.isNull(subsets) || CollectionUtils.isEmpty(subsets)) {
                 LOG.info("Endpoints {} do not have subsets", serviceName);
             } else {
@@ -296,15 +312,15 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                     if (Objects.isNull(addresses) || addresses.isEmpty()) {
                         continue;
                     }
-                    int i = 0;
-                    for (V1EndpointAddress address : addresses) {
+                    for (int i = 0; i < addresses.size(); i++) {
+                        V1EndpointAddress address = addresses.get(i);
                         String upstreamIp = address.getIp();
                         String defaultPort = parsePort(backend.getService());
                         if (Objects.nonNull(defaultPort)) {
                             DivideUpstream upstream = new DivideUpstream();
                             upstream.setUpstreamUrl(upstreamIp + ":" + defaultPort);
                             upstream.setWeight(100);
-                            upstream.setProtocol(Objects.isNull(protocol) ? "http://" : protocol[i++]);
+                            upstream.setProtocol(IngressUtils.getUpstreamProtocol(annotations, i, "http://"));
                             upstream.setWarmup(0);
                             upstream.setStatus(true);
                             upstream.setUpstreamHost("");
@@ -353,7 +369,7 @@ public class DivideIngressParser implements K8sResourceParser<V1Ingress> {
                 .matchMode(MatchModeEnum.AND.getCode())
                 .conditionDataList(Collections.singletonList(conditionData))
                 .handle(GsonUtils.getInstance().toJson(divideRuleHandle))
-                .loged(false)
+                .logged(false)
                 .enabled(true)
                 .sort(Integer.MAX_VALUE).build();
 

@@ -19,6 +19,7 @@ package org.apache.shenyu.plugin.cache.redis;
 
 import org.apache.shenyu.common.enums.RedisModeEnum;
 import org.apache.shenyu.common.utils.GsonUtils;
+import org.apache.shenyu.infra.redis.RedisConfigProperties;
 import org.apache.shenyu.plugin.cache.ICache;
 import org.apache.shenyu.plugin.cache.ICacheBuilder;
 import org.apache.shenyu.spi.ExtensionLoader;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.test.util.ReflectionTestUtils;
 import redis.embedded.RedisServer;
 
@@ -73,7 +75,8 @@ public class RedisCacheTest {
     @Test
     public void closeCache() {
         final ICache cache = new RedisCache(getConfig());
-        LettuceConnectionFactory factory = (LettuceConnectionFactory) ReflectionTestUtils.getField(cache, "connectionFactory");
+        ReactiveRedisTemplate<?, ?> template = (ReactiveRedisTemplate<?, ?>) ReflectionTestUtils.getField(cache, "redisTemplate");
+        LettuceConnectionFactory factory = (LettuceConnectionFactory) template.getConnectionFactory();
         assertTrue(factory.isRunning());
         cache.close();
         assertFalse(factory.isRunning());

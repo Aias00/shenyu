@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Test for {@link RequestTemplate}.
@@ -78,10 +79,30 @@ public class RequestTemplateTest {
     }
 
     @Test
+    public void testFromCopiesHeaderValues() {
+        RequestTemplate copy = RequestTemplate.from(requestTemplate);
+        copy.getHeaders().get("header").add("header3");
+
+        Assert.assertEquals(Arrays.asList("header1", "header2"), requestTemplate.getHeaders().get("header"));
+        Assert.assertTrue(copy.getHeaders().get("header").contains("header3"));
+    }
+
+    @Test
     public void testRequest() {
         assertNotNull(requestTemplate);
         ShenyuRequest shenyuRequest = requestTemplate.request();
         Assert.assertNotNull(shenyuRequest);
+    }
+
+    @Test
+    public void testRequestWithoutPath() {
+        RequestTemplate template = new RequestTemplate();
+        template.setUrl("http://gateway");
+        template.setHttpMethod(ShenyuRequest.HttpMethod.GET);
+
+        ShenyuRequest shenyuRequest = template.request();
+
+        Assert.assertEquals("http://gateway", shenyuRequest.getUrl());
     }
 
     public void assertNotNull(final RequestTemplate requestTemplate) {
@@ -106,13 +127,13 @@ public class RequestTemplateTest {
      */
     public static List<RequestTemplate.ParamMetadata> analysisParamMetadata(final Method method) {
         Parameter[] parameters = method.getParameters();
-        if (parameters == null || parameters.length == 0) {
+        if (Objects.isNull(parameters) || parameters.length == 0) {
             return Collections.emptyList();
         }
         List<RequestTemplate.ParamMetadata> params = new ArrayList<>(parameters.length);
         for (int index = 0; index < parameters.length; index++) {
             Annotation[] annotations = parameters[index].getAnnotations();
-            if (annotations == null || annotations.length == 0) {
+            if (Objects.isNull(annotations) || annotations.length == 0) {
                 continue;
             }
             params.add(new RequestTemplate.ParamMetadata(annotations, parameters[index].getType(), index));

@@ -56,6 +56,14 @@ public interface DiscoveryMapper extends ExistProvider {
     List<DiscoveryDO> selectAll();
 
     /**
+     * Select related rows for one page in a single query.
+     *
+     * @param ids identifiers to match
+     * @return matching rows
+     */
+    List<DiscoveryDO> selectByIds(@Param("ids") List<String> ids);
+
+    /**
      * selectAllByNamespaceId.
      *
      * @param namespaceId the namespaceId
@@ -74,12 +82,24 @@ public interface DiscoveryMapper extends ExistProvider {
     /**
      * select discovery by plugin name and level.
      *
-     * @param pluginName plugin name
-     * @param level      level
-     * @param namespaceId namespaceId
+     * @param pluginName    plugin name
+     * @param level         level
+     * @param namespaceId   namespaceId
      * @return {@linkplain DiscoveryDO}
      */
     DiscoveryDO selectByPluginNameAndLevelAndNamespaceId(@Param("pluginName") String pluginName, @Param("level") String level, @Param("namespaceId") String namespaceId);
+
+    /**
+     * select discovery by plugin name and level.
+     *
+     * @param pluginName    plugin name
+     * @param level         level
+     * @param namespaceId   namespaceId
+     * @param discoveryType discoveryType
+     * @return {@linkplain DiscoveryDO}
+     */
+    DiscoveryDO selectByPluginNameAndLevelAndNamespaceIdAndType(@Param("pluginName") String pluginName, @Param("level") String level, @Param("namespaceId") String namespaceId,
+                                                         @Param("discoveryType") String discoveryType);
 
     /**
      * insert discovery.
@@ -114,12 +134,13 @@ public interface DiscoveryMapper extends ExistProvider {
     int updateSelective(DiscoveryDO discoveryDO);
 
     /**
-     * delete discovery by id.
+     * delete discovery by id and namespace id.
      *
      * @param id primary key.
+     * @param namespaceId namespace id.
      * @return rows.
      */
-    int delete(String id);
+    int delete(@Param("id") String id, @Param("namespaceId") String namespaceId);
 
     /**
      * selectBySelectorNameAndPluginName.

@@ -17,6 +17,8 @@
 
 package org.apache.shenyu.admin.service.impl;
 
+import org.apache.shenyu.admin.aspect.annotation.Pageable;
+
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import org.apache.commons.collections4.CollectionUtils;
@@ -25,6 +27,7 @@ import org.apache.shenyu.admin.listener.DataChangedEvent;
 import org.apache.shenyu.admin.mapper.AppAuthMapper;
 import org.apache.shenyu.admin.mapper.AuthParamMapper;
 import org.apache.shenyu.admin.mapper.AuthPathMapper;
+import org.apache.shenyu.admin.mapper.AppAuthRequestMapper;
 import org.apache.shenyu.admin.model.dto.AppAuthDTO;
 import org.apache.shenyu.admin.model.dto.AuthApplyDTO;
 import org.apache.shenyu.admin.model.dto.AuthParamDTO;
@@ -33,12 +36,14 @@ import org.apache.shenyu.admin.model.dto.AuthPathWarpDTO;
 import org.apache.shenyu.admin.model.entity.AppAuthDO;
 import org.apache.shenyu.admin.model.entity.AuthParamDO;
 import org.apache.shenyu.admin.model.entity.AuthPathDO;
+import org.apache.shenyu.admin.model.entity.AppAuthRequestDO;
 import org.apache.shenyu.admin.model.entity.BaseDO;
 import org.apache.shenyu.admin.model.page.CommonPager;
 import org.apache.shenyu.admin.model.page.PageResultUtils;
 import org.apache.shenyu.admin.model.query.AppAuthQuery;
 import org.apache.shenyu.admin.model.result.ConfigImportResult;
 import org.apache.shenyu.admin.model.result.ShenyuAdminResult;
+import org.apache.shenyu.admin.model.vo.AppAuthListVO;
 import org.apache.shenyu.admin.model.vo.AppAuthVO;
 import org.apache.shenyu.admin.model.vo.AuthParamVO;
 import org.apache.shenyu.admin.model.vo.AuthPathVO;
@@ -46,6 +51,7 @@ import org.apache.shenyu.admin.service.AppAuthService;
 import org.apache.shenyu.admin.transfer.AppAuthTransfer;
 import org.apache.shenyu.admin.utils.ShenyuResultMessage;
 import org.apache.shenyu.common.constant.AdminConstants;
+import org.apache.shenyu.common.constant.Constants;
 import org.apache.shenyu.common.dto.AppAuthData;
 import org.apache.shenyu.common.dto.AuthParamData;
 import org.apache.shenyu.common.dto.AuthPathData;
@@ -84,26 +90,31 @@ public class AppAuthServiceImpl implements AppAuthService {
 
     private final AuthPathMapper authPathMapper;
 
+    private final AppAuthRequestMapper appAuthRequestMapper;
+
     public AppAuthServiceImpl(final AppAuthMapper appAuthMapper,
                               final ApplicationEventPublisher eventPublisher,
                               final AuthParamMapper authParamMapper,
-                              final AuthPathMapper authPathMapper) {
+                              final AuthPathMapper authPathMapper,
+                              final AppAuthRequestMapper appAuthRequestMapper) {
         this.appAuthMapper = appAuthMapper;
         this.eventPublisher = eventPublisher;
         this.authParamMapper = authParamMapper;
         this.authPathMapper = authPathMapper;
+        this.appAuthRequestMapper = appAuthRequestMapper;
     }
 
     @Override
-    public List<AppAuthVO> searchByCondition(final AppAuthQuery condition) {
-        return appAuthMapper.selectByCondition(condition);
+    public List<AppAuthListVO> searchByCondition(final AppAuthQuery condition) {
+        final List<AppAuthDO> appAuthDOS = appAuthMapper.selectByCondition(condition);
+        return appAuthDOS.stream().map(AppAuthTransfer.INSTANCE::mapToListVO).toList();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ShenyuAdminResult applyCreate(final AuthApplyDTO authApplyDTO) {
         if (StringUtils.isBlank(authApplyDTO.getAppName())
-                || authApplyDTO.getOpen() && CollectionUtils.isEmpty(authApplyDTO.getPathList())) {
+                || hasMissingPathsWhenOpen(authApplyDTO)) {
             return ShenyuAdminResult.error(ShenyuResultMessage.PARAMETER_ERROR);
         }
         AppAuthDO appAuthDO = AppAuthDO.create(authApplyDTO);
@@ -140,15 +151,23 @@ public class AppAuthServiceImpl implements AppAuthService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ShenyuAdminResult applyUpdate(final AuthApplyDTO authApplyDTO) {
         if (StringUtils.isAnyBlank(authApplyDTO.getAppKey(), authApplyDTO.getAppName())
-                || authApplyDTO.getOpen() && CollectionUtils.isEmpty(authApplyDTO.getPathList())) {
+                || hasMissingPathsWhenOpen(authApplyDTO)) {
             return ShenyuAdminResult.error(ShenyuResultMessage.PARAMETER_ERROR);
         }
         AppAuthDO appAuthDO = appAuthMapper.findByAppKey(authApplyDTO.getAppKey());
         if (Objects.isNull(appAuthDO)) {
             return ShenyuAdminResult.error(ShenyuResultMessage.APPKEY_NOT_EXIST_ERROR);
         }
+        appAuthDO.setUserId(authApplyDTO.getUserId());
+        appAuthDO.setPhone(authApplyDTO.getPhone());
+        appAuthDO.setExtInfo(authApplyDTO.getExtInfo());
+        if (Objects.nonNull(authApplyDTO.getOpen())) {
+            appAuthDO.setOpen(authApplyDTO.getOpen());
+        }
+        appAuthMapper.updateSelective(appAuthDO);
 
         AuthParamDO authParamDO = authParamMapper.findByAuthIdAndAppName(appAuthDO.getId(), authApplyDTO.getAppName());
         if (Objects.isNull(authParamDO)) {
@@ -156,7 +175,7 @@ public class AppAuthServiceImpl implements AppAuthService {
             authParamMapper.save(AuthParamDO.create(appAuthDO.getId(), authApplyDTO.getAppName(), authApplyDTO.getAppParam()));
         }
 
-        if (Boolean.TRUE.equals(appAuthDO.getOpen())) {
+        if (Boolean.TRUE.equals(authApplyDTO.getOpen())) {
             List<AuthPathDO> existList = authPathMapper.findByAuthIdAndAppName(appAuthDO.getId(), authApplyDTO.getAppName());
             if (CollectionUtils.isNotEmpty(existList)) {
                 authPathMapper.deleteByAuthIdAndAppName(appAuthDO.getId(), authApplyDTO.getAppName());
@@ -179,7 +198,7 @@ public class AppAuthServiceImpl implements AppAuthService {
     @Transactional(rollbackFor = Exception.class)
     public ShenyuAdminResult updateDetail(final AppAuthDTO appAuthDTO) {
         AppAuthDO appAuthDO = AppAuthTransfer.INSTANCE.mapToEntity(appAuthDTO);
-        appAuthMapper.update(appAuthDO);
+        appAuthMapper.updateSelective(appAuthDO);
         List<AuthParamDTO> authParamDTOList = appAuthDTO.getAuthParamList();
         if (CollectionUtils.isNotEmpty(authParamDTOList)) {
             authParamMapper.deleteByAuthId(appAuthDTO.getId());
@@ -191,15 +210,11 @@ public class AppAuthServiceImpl implements AppAuthService {
         }
         List<AuthPathDTO> authPathDTOList = appAuthDTO.getAuthPathList();
         if (CollectionUtils.isNotEmpty(authPathDTOList)) {
-            List<AuthPathDO> oldAuthPathDOList = authPathMapper.findByAuthId(appAuthDTO.getId());
-            String appName = oldAuthPathDOList.stream().findFirst()
-                    .map(AuthPathDO::getAppName).orElse(StringUtils.EMPTY);
-
             authPathMapper.deleteByAuthId(appAuthDTO.getId());
 
             List<AuthPathDO> authPathDOList = authPathDTOList.stream()
                     .filter(Objects::nonNull)
-                    .map(dto -> AuthPathDO.create(dto.getPath(), appAuthDTO.getId(), appName))
+                    .map(dto -> AuthPathDO.create(dto.getPath(), appAuthDTO.getId(), dto.getAppName()))
                     .collect(Collectors.toList());
             authPathMapper.batchSave(authPathDOList);
         }
@@ -212,6 +227,7 @@ public class AppAuthServiceImpl implements AppAuthService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ShenyuAdminResult updateDetailPath(final AuthPathWarpDTO authPathWarpDTO) {
         AppAuthDO appAuthDO = appAuthMapper.selectById(authPathWarpDTO.getId());
         if (Objects.isNull(appAuthDO)) {
@@ -267,6 +283,11 @@ public class AppAuthServiceImpl implements AppAuthService {
     @Override
     public ShenyuAdminResult syncDataByNamespaceId(final String namespaceId) {
         List<AppAuthDO> appAuthDOList = appAuthMapper.selectAllByNamespaceId(namespaceId);
+        if (CollectionUtils.isEmpty(appAuthDOList)) {
+            eventPublisher.publishEvent(new DataChangedEvent(ConfigGroupEnum.APP_AUTH,
+                    DataEventTypeEnum.REFRESH, Collections.emptyList(), namespaceId));
+            return ShenyuAdminResult.success();
+        }
         return syncData(appAuthDOList);
     }
 
@@ -365,6 +386,7 @@ public class AppAuthServiceImpl implements AppAuthService {
             appAuthDO.setNamespaceId(namespace);
             int inserted = appAuthMapper.insertSelective(appAuthDO);
             if (inserted > 0) {
+                existAppKeySet.add(appKey);
                 successCount++;
                 // auth path
                 List<AuthPathDTO> authPathDTOList = appAuth.getAuthPathList();
@@ -413,8 +435,12 @@ public class AppAuthServiceImpl implements AppAuthService {
             appAuthCount = appAuthMapper.updateSelective(appAuthDO);
             eventType = DataEventTypeEnum.UPDATE;
         }
+        if (appAuthCount == 0) {
+            return 0;
+        }
         // publish AppAuthData's event
         AppAuthData data = AppAuthData.builder()
+                .namespaceId(appAuthDO.getNamespaceId())
                 .appKey(appAuthDO.getAppKey())
                 .appSecret(appAuthDO.getAppSecret())
                 .open(appAuthDO.getOpen())
@@ -433,6 +459,18 @@ public class AppAuthServiceImpl implements AppAuthService {
         if (CollectionUtils.isEmpty(ids)) {
             return 0;
         }
+        // Lifecycle linkage: lock all associated idempotency keys first in a stable order (selectKeysByAuthIds
+        // is ordered by caller/namespace/request to avoid reverse locking); mark REVOKED in the same transaction
+        List<AppAuthRequestDO> lifecycleRecords = appAuthRequestMapper.selectKeysByAuthIds(ids);
+        for (AppAuthRequestDO record : lifecycleRecords) {
+            appAuthRequestMapper.selectByKeyForUpdate(record.getCallerKey(), record.getNamespaceId(), record.getRequestId());
+        }
+        // Auth missing while associations exist still gets marked REVOKED (never skipped below); no fabricated records
+        for (AppAuthRequestDO record : lifecycleRecords) {
+            if (!"REVOKED".equals(record.getState())) {
+                appAuthRequestMapper.markRevoked(record.getId(), "legacy-delete", "REVOKED");
+            }
+        }
         List<AppAuthDO> appAuthList = appAuthMapper.selectByIds(ids);
         if (CollectionUtils.isEmpty(appAuthList)) {
             return 0;
@@ -444,16 +482,18 @@ public class AppAuthServiceImpl implements AppAuthService {
         authParamMapper.deleteByAuthIds(ids);
         authPathMapper.deleteByAuthIds(ids);
 
-        List<AppAuthData> appAuthData = appAuthList.stream().map(appAuthDO -> AppAuthData.builder()
+        Map<String, List<AppAuthData>> namespaceDataList = appAuthList.stream().map(appAuthDO -> AppAuthData.builder()
+                .namespaceId(StringUtils.defaultString(appAuthDO.getNamespaceId(), Constants.SYS_DEFAULT_NAMESPACE_ID))
                 .appKey(appAuthDO.getAppKey())
                 .appSecret(appAuthDO.getAppSecret())
                 .open(appAuthDO.getOpen())
                 .enabled(appAuthDO.getEnabled())
                 .paramDataList(null)
                 .pathDataList(null)
-                .build()).collect(Collectors.toCollection(() -> new ArrayList<>(appAuthList.size())));
-        // publish delete event of AppAuthData
-        eventPublisher.publishEvent(new DataChangedEvent(ConfigGroupEnum.APP_AUTH, DataEventTypeEnum.DELETE, appAuthData));
+                .build()).collect(Collectors.groupingBy(AppAuthData::getNamespaceId));
+        // publish a separate delete event for each namespace
+        namespaceDataList.forEach((namespaceId, dataList) -> eventPublisher.publishEvent(
+                new DataChangedEvent(ConfigGroupEnum.APP_AUTH, DataEventTypeEnum.DELETE, dataList, namespaceId)));
 
         return affectCount;
     }
@@ -498,7 +538,7 @@ public class AppAuthServiceImpl implements AppAuthService {
 
         List<AppAuthData> authDataList = appAuthDOList.stream().map(appAuthDO -> {
             String id = appAuthDO.getId();
-            appAuthDO.setEnabled(enabled);
+            appAuthDO.setOpen(enabled);
             return this.buildByEntityWithParamAndPath(appAuthDO, paramMap.get(id), pathMap.get(id));
         }).collect(Collectors.toList());
 
@@ -559,18 +599,26 @@ public class AppAuthServiceImpl implements AppAuthService {
      * @return {@linkplain CommonPager}
      */
     @Override
-    public CommonPager<AppAuthVO> listByPage(final AppAuthQuery appAuthQuery) {
+    @Pageable
+    public CommonPager<AppAuthListVO> listByPage(final AppAuthQuery appAuthQuery) {
         return PageResultUtils.result(appAuthQuery.getPageParameter(),
-                () -> appAuthMapper.countByQuery(appAuthQuery),
                 () -> appAuthMapper.selectByQuery(appAuthQuery)
                         .stream()
-                        .map(AppAuthTransfer.INSTANCE::mapToVO)
+                        .map(AppAuthTransfer.INSTANCE::mapToListVO)
                         .collect(Collectors.toList()));
     }
 
     @Override
     public List<AppAuthData> listAll() {
-        List<AppAuthDO> appAuthDOList = appAuthMapper.selectAll();
+        return buildSyncData(appAuthMapper.selectAll());
+    }
+
+    @Override
+    public List<AppAuthData> listAllByNamespaceId(final String namespaceId) {
+        return buildSyncData(appAuthMapper.selectAllByNamespaceId(namespaceId));
+    }
+
+    private List<AppAuthData> buildSyncData(final List<AppAuthDO> appAuthDOList) {
         if (CollectionUtils.isEmpty(appAuthDOList)) {
             return new ArrayList<>();
         }
@@ -628,7 +676,17 @@ public class AppAuthServiceImpl implements AppAuthService {
     
     @Override
     public ShenyuAdminResult updateAppSecretByAppKey(final String appKey, final String appSecret) {
-        return ShenyuAdminResult.success(appAuthMapper.updateAppSecretByAppKey(appKey, appSecret));
+        int count = appAuthMapper.updateAppSecretByAppKey(appKey, appSecret);
+        if (count > 0) {
+            AppAuthDO appAuthDO = appAuthMapper.findByAppKey(appKey);
+            if (Objects.nonNull(appAuthDO)) {
+                AppAuthData appAuthData = buildByEntity(appAuthDO);
+                eventPublisher.publishEvent(new DataChangedEvent(ConfigGroupEnum.APP_AUTH,
+                        DataEventTypeEnum.UPDATE,
+                        Lists.newArrayList(appAuthData)));
+            }
+        }
+        return ShenyuAdminResult.success(count);
     }
 
     @Override
@@ -764,6 +822,16 @@ public class AppAuthServiceImpl implements AppAuthService {
                             dataList1.addAll(dataList2);
                             return dataList1;
                         }));
+    }
+
+    /**
+     * check whether the path list is empty when open.
+     *
+     * @param authApplyDTO auth apply dto
+     * @return true if the path list is empty when open
+     */
+    private boolean hasMissingPathsWhenOpen(final AuthApplyDTO authApplyDTO) {
+        return Boolean.TRUE.equals(authApplyDTO.getOpen()) && CollectionUtils.isEmpty(authApplyDTO.getPathList());
     }
 
 }

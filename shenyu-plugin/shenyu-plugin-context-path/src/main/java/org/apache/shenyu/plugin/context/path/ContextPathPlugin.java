@@ -50,7 +50,7 @@ public class ContextPathPlugin extends AbstractShenyuPlugin {
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selector, final RuleData rule) {
         ShenyuContext shenyuContext = exchange.getAttribute(Constants.CONTEXT);
-        assert shenyuContext != null;
+        Objects.requireNonNull(shenyuContext);
         ContextMappingRuleHandle ruleHandle = buildRuleHandle(rule);
         if (Objects.isNull(ruleHandle)) {
             LOG.error("context path rule configuration is null ：{}", rule);
@@ -85,6 +85,9 @@ public class ContextPathPlugin extends AbstractShenyuPlugin {
         String realURI = "";
         String contextPath = handle.getContextPath();
         if (StringUtils.isNoneBlank(contextPath)) {
+            if (!StringUtils.startsWith(context.getPath(), contextPath)) {
+                return;
+            }
             realURI = context.getPath().substring(contextPath.length());
             attributes.put(Constants.CONTEXT_PATH, contextPath);
         }

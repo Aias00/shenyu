@@ -69,23 +69,23 @@ public class OperationElasticSearchLogCollectConfig {
         private String compressAlg;
 
         private String indexName;
-        
+
         private Integer database;
-        
+
         private String master;
-        
+
         private String mode;
-        
+
         private String url;
-        
+
         private String redisPassword;
-        
+
         private Integer maxIdle;
-        
+
         private Integer minIdle;
-        
+
         private Integer maxActive;
-        
+
         private Integer maxWait;
 
         /**
@@ -208,79 +208,79 @@ public class OperationElasticSearchLogCollectConfig {
         public void setAuthCache(final Boolean authCache) {
             this.authCache = authCache;
         }
-        
+
         public Integer getDatabase() {
             return database;
         }
-        
+
         public void setDatabase(final Integer database) {
             this.database = database;
         }
-        
+
         public String getMaster() {
             return master;
         }
-        
+
         public void setMaster(final String master) {
             this.master = master;
         }
-        
+
         public String getMode() {
             return mode;
         }
-        
+
         public void setMode(final String mode) {
             this.mode = mode;
         }
-        
+
         public String getUrl() {
             return url;
         }
-        
+
         public void setUrl(final String url) {
             this.url = url;
         }
-        
+
         public String getRedisPassword() {
             return redisPassword;
         }
-        
+
         public void setRedisPassword(final String redisPassword) {
             this.redisPassword = redisPassword;
         }
-        
+
         public Integer getMaxIdle() {
             return maxIdle;
         }
-        
+
         public void setMaxIdle(final Integer maxIdle) {
             this.maxIdle = maxIdle;
         }
-        
+
         public Integer getMinIdle() {
             return minIdle;
         }
-        
+
         public void setMinIdle(final Integer minIdle) {
             this.minIdle = minIdle;
         }
-        
+
         public Integer getMaxActive() {
             return maxActive;
         }
-        
+
         public void setMaxActive(final Integer maxActive) {
             this.maxActive = maxActive;
         }
-        
+
         public Integer getMaxWait() {
             return maxWait;
         }
-        
+
         public void setMaxWait(final Integer maxWait) {
             this.maxWait = maxWait;
         }
-        
+
         @Override
         public boolean equals(final Object o) {
             if (this == o) {
@@ -316,9 +316,9 @@ public class OperationElasticSearchLogCollectConfig {
 
         @Override
         public int hashCode() {
-            return Objects.hash(host, compressAlg, port, getSampleRate(), 
-                    getBufferQueueSize(), getMaxRequestBody(), getMaxResponseBody(), 
-                    indexName, username, password, authCache, database, master, mode, 
+            return Objects.hash(host, compressAlg, port, getSampleRate(),
+                    getBufferQueueSize(), getMaxRequestBody(), getMaxResponseBody(),
+                    indexName, username, password, authCache, database, master, mode,
                     url, redisPassword, maxIdle, minIdle, maxActive, maxWait);
         }
     }

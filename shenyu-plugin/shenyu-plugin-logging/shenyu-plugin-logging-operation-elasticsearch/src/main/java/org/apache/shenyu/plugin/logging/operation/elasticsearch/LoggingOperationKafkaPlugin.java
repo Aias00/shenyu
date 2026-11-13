@@ -60,7 +60,7 @@ import java.util.Set;
  * Integrated kafka collect log.
  */
 public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKafkaRequestLog> {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(LoggingOperationKafkaPlugin.class);
 
     @Override
@@ -92,14 +92,14 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
         ShenyuKafkaRequestLog requestLog = new ShenyuKafkaRequestLog();
         requestLog.setIP_ADDRESS(exchange.getRequest().getRemoteAddress().getAddress().getHostAddress());
         requestLog.setOPERATIONS_DATE(LocalDateTime.now().toString());
-        
+
         return requestLog;
     }
-    
+
     @Override
     public Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                                 final SelectorData selector, final RuleData rule) {
-        
+
         ServerHttpRequest request = exchange.getRequest();
         // Get Redis template
         ReactiveRedisTemplate reactiveRedisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationKafkaRedis");
@@ -134,7 +134,7 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
                 LOG.error("Failed to parse Redis value to List<Map>", e);
                 return chain.execute(exchange);
             }
-            
+
             String requestMethod = request.getMethod().name();
             String requestUri = request.getURI().getRawPath();
             // Check if any map contains matching method and URI
@@ -143,12 +143,12 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
                 String configUri = String.valueOf(map.get("uri"));
                 return requestMethod.equalsIgnoreCase(configMethod) && PathMatchUtils.match(configUri, requestUri);
             }).findFirst().orElse(null);
-            
+
             if (matchedConfig == null) {
                 LOG.info("Method {} and URI {} not configured for logging, skipping", requestMethod, requestUri);
                 return chain.execute(exchange);
             }
-            
+
             // Redis key exists, continue with logging logic
             ShenyuKafkaRequestLog requestInfo = new ShenyuKafkaRequestLog();
             requestInfo.setRequestUri(request.getURI().toString());
@@ -163,7 +163,7 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
             requestInfo.setSelectorId(selector.getId());
             requestInfo.setRuleId(rule.getId());
             requestInfo.setNamespaceId(rule.getNamespaceId());
-            
+
             String userId = request.getHeaders().getFirst("userId");
             String userName = request.getHeaders().getFirst("userName");
             String account = request.getHeaders().getFirst("account");
@@ -181,7 +181,7 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
             requestInfo.setOPERATIONS_MODEL(matchedConfig.get("moduleName").toString());
             requestInfo.setOPERATIONS_DESC(matchedConfig.get("title").toString() + "-" + matchedConfig.get("opContent").toString());
             requestInfo.setOPERATIONS_RESULT("success");
-            
+
             LoggingServerHttpRequest<ShenyuKafkaRequestLog> loggingServerHttpRequest = new LoggingServerHttpRequest<>(request, requestInfo);
             OperationKafkaServerHttpResponse<ShenyuKafkaRequestLog> loggingServerHttpResponse = new OperationKafkaServerHttpResponse<>(exchange.getResponse(),
                     requestInfo, this.logCollector(), desensitized, keywordSets, dataDesensitizeAlg);
@@ -195,6 +195,6 @@ public class LoggingOperationKafkaPlugin extends AbstractLoggingPlugin<ShenyuKaf
                 throw e;
             }
         });
-        
+
     }
 }

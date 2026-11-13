@@ -32,9 +32,9 @@ import java.util.Objects;
  */
 @Controller
 public class IndexController {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(IndexController.class);
-    
+
     /**
      * Index string.
      *
@@ -50,7 +50,7 @@ public class IndexController {
         model.addAttribute("domain", httpPath);
         return "index";
     }
-    
+
     /**
      * Build base URL from request.
      * This method constructs the base URL using the actual request information,
@@ -65,16 +65,16 @@ public class IndexController {
         String scheme = getScheme(request);
         String host = getHost(request);
         String contextPath = request.getContextPath();
-        
+
         StringBuilder url = new StringBuilder();
         url.append(scheme).append("://").append(host);
         if (StringUtils.isNotEmpty(contextPath)) {
             url.append(contextPath);
         }
-        
+
         return url.toString();
     }
-    
+
     /**
      * Get scheme from request, checking X-Forwarded-Proto header for reverse proxy.
      *
@@ -91,7 +91,7 @@ public class IndexController {
         }
         return request.getScheme();
     }
-    
+
     /**
      * Get host from request, checking X-Forwarded-Host header for reverse proxy.
      * Falls back to server name and port if header is not present or invalid.
@@ -112,13 +112,13 @@ public class IndexController {
         String scheme = getScheme(request);
         String serverName = request.getServerName();
         int serverPort = request.getServerPort();
-        
+
         // Log all relevant information for debugging
-        LOG.info("Request headers - X-Forwarded-Host: {}, X-Forwarded-Port: {}, X-Forwarded-Proto: {}", 
+        LOG.info("Request headers - X-Forwarded-Host: {}, X-Forwarded-Port: {}, X-Forwarded-Proto: {}",
                 forwardedHost, forwardedPort, forwardedProto);
-        LOG.info("Request info - ServerName: {}, ServerPort: {}, Scheme: {}", 
+        LOG.info("Request info - ServerName: {}, ServerPort: {}, Scheme: {}",
                 serverName, serverPort, scheme);
-        
+
         if (StringUtils.isNotEmpty(forwardedHost)) {
             // Validate the forwarded host to prevent injection attacks
             String validatedHost = validateForwardedHost(forwardedHost);
@@ -128,25 +128,15 @@ public class IndexController {
                     LOG.info("Using X-Forwarded-Host with port: {}", validatedHost);
                     return validatedHost;
                 }
-                
-                // Priority 2: Check X-Forwarded-Port header
-                if (StringUtils.isNotEmpty(forwardedPort)) {
-                    int port = parseForwardedPort(forwardedPort);
-                    if (port > 0) {
-                        // Only append port if it's non-standard
-                        boolean isStandardPort = ("http".equals(scheme) && port == 80) 
-                                || ("https".equals(scheme) && port == 443);
-                        if (!isStandardPort) {
-                            String result = validatedHost + ":" + port;
-                            LOG.info("Using X-Forwarded-Host + X-Forwarded-Port: {}", result);
-                            return result;
-                        }
-                        // For standard ports, return host without port (standard practice)
-                        LOG.info("Using X-Forwarded-Host without port (standard port {}): {}", port, validatedHost);
-                        return validatedHost;
-                    }
+
+                // Preserve non-standard proxy ports without repeating them in X-Forwarded-Host.
+                int port = parseForwardedPort(forwardedPort);
+                if (port > 0) {
+                    boolean isStandardPort = ("http".equals(scheme) && port == 80)
+                            || ("https".equals(scheme) && port == 443);
+                    return isStandardPort ? validatedHost : validatedHost + ":" + port;
                 }
-                
+
                 // Priority 3: If X-Forwarded-Port is not available, infer from scheme
                 // For standard ports (80/443), it's acceptable to omit the port
                 // For non-standard ports, we can't determine the port without additional info
@@ -158,12 +148,12 @@ public class IndexController {
             // If validation fails, fall through to use server name
             LOG.warn("X-Forwarded-Host validation failed: {}", forwardedHost);
         }
-        
+
         // Priority 4: Fallback to server name and port
         // Check if port is standard (80 for http, 443 for https)
-        boolean isStandardPort = ("http".equals(scheme) && serverPort == 80) 
+        boolean isStandardPort = ("http".equals(scheme) && serverPort == 80)
                 || ("https".equals(scheme) && serverPort == 443);
-        
+
         String result;
         if (isStandardPort) {
             result = serverName;
@@ -174,7 +164,7 @@ public class IndexController {
         }
         return result;
     }
-    
+
     /**
      * Parse and validate X-Forwarded-Port header value.
      * Returns a valid port number (1-65535) or -1 if invalid.
@@ -186,12 +176,12 @@ public class IndexController {
         if (StringUtils.isEmpty(forwardedPort)) {
             return -1;
         }
-        
+
         String trimmed = forwardedPort.trim();
         if (trimmed.isEmpty()) {
             return -1;
         }
-        
+
         try {
             int port = Integer.parseInt(trimmed);
             if (port >= 1 && port <= 65535) {
@@ -200,7 +190,7 @@ public class IndexController {
         } catch (NumberFormatException e) {
             // Invalid port format
         }
-        
+
         return -1;
     }
 
@@ -215,22 +205,22 @@ public class IndexController {
         if (StringUtils.isEmpty(forwardedHost)) {
             return null;
         }
-        
+
         // Remove whitespace
         String trimmed = forwardedHost.trim();
-        
+
         // Check for empty after trim
         if (trimmed.isEmpty()) {
             return null;
         }
-        
+
         // Check for control characters, protocol separators, or path separators
         // This prevents injection of malicious content like "evil.com/path" or "http://evil.com"
-        if (trimmed.contains("://") || trimmed.contains("/") || trimmed.contains("\\") 
+        if (trimmed.contains("://") || trimmed.contains("/") || trimmed.contains("\\")
                 || trimmed.contains("?") || trimmed.contains("#") || trimmed.contains(" ")) {
             return null;
         }
-        
+
         // Check for control characters
         for (int i = 0; i < trimmed.length(); i++) {
             char c = trimmed.charAt(i);
@@ -238,29 +228,29 @@ public class IndexController {
                 return null;
             }
         }
-        
+
         // Validate hostname format: hostname[:port]
         // Hostname can contain: letters, numbers, dots, hyphens
         // Port must be numeric if present
         String[] parts = trimmed.split(":", 2);
         String hostname = parts[0];
-        
+
         // Validate hostname part
         if (hostname.isEmpty() || hostname.length() > 253) {
             return null;
         }
-        
+
         // Check hostname contains only valid characters
         if (!hostname.matches("^[a-zA-Z0-9.-]+$")) {
             return null;
         }
-        
+
         // Hostname cannot start or end with dot or hyphen
-        if (hostname.startsWith(".") || hostname.endsWith(".") 
+        if (hostname.startsWith(".") || hostname.endsWith(".")
                 || hostname.startsWith("-") || hostname.endsWith("-")) {
             return null;
         }
-        
+
         // Validate port if present
         if (parts.length == 2) {
             String portStr = parts[1];
@@ -276,7 +266,7 @@ public class IndexController {
                 return null;
             }
         }
-        
+
         return trimmed;
     }
 }

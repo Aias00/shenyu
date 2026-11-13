@@ -17,44 +17,59 @@
 
 package org.apache.shenyu.registry.zookeeper;
 
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.curator.framework.api.CuratorWatcher;
+import org.apache.curator.framework.recipes.cache.ChildData;
+import org.apache.curator.framework.recipes.cache.CuratorCache;
+import org.apache.curator.framework.recipes.cache.CuratorCacheListener;
 import org.apache.curator.framework.state.ConnectionState;
 import org.apache.shenyu.common.constant.Constants;
+import org.apache.shenyu.common.exception.ShenyuException;
 import org.apache.shenyu.common.utils.GsonUtils;
+import org.apache.shenyu.infra.zookeeper.client.ZookeeperClient;
+import org.apache.shenyu.infra.zookeeper.config.ZookeeperConfig;
 import org.apache.shenyu.registry.api.ShenyuInstanceRegisterRepository;
 import org.apache.shenyu.registry.api.config.RegisterConfig;
 import org.apache.shenyu.registry.api.entity.InstanceEntity;
+import org.apache.shenyu.registry.api.event.ChangedEventListener;
 import org.apache.shenyu.registry.api.path.InstancePathConstants;
 import org.apache.shenyu.spi.Join;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.WatchedEvent;
+import org.apache.zookeeper.data.Stat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * The type Zookeeper instance register repository.
  */
-@Join
+@Join(isSingleton = false)
 public class ZookeeperInstanceRegisterRepository implements ShenyuInstanceRegisterRepository {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ZookeeperInstanceRegisterRepository.class);
 
     private ZookeeperClient client;
 
-    private final Map<String, String> nodeDataMap = new HashMap<>();
+    private final Map<String, String> nodeDataMap = new ConcurrentHashMap<>();
 
-    private final Map<String, List<InstanceEntity>> watcherInstanceRegisterMap = new HashMap<>();
+    private final Multimap<String, CuratorCache> cacheMap = ArrayListMultimap.create();
+
+    private final Map<String, List<InstanceEntity>> watcherInstanceRegisterMap = new ConcurrentHashMap<>();
 
     @Override
     public void init(final RegisterConfig config) {
@@ -65,31 +80,32 @@ public class ZookeeperInstanceRegisterRepository implements ShenyuInstanceRegist
         int baseSleepTime = Integer.parseInt(props.getProperty("baseSleepTime", "1000"));
         int maxRetries = Integer.parseInt(props.getProperty("maxRetries", "3"));
         int maxSleepTime = Integer.parseInt(props.getProperty("maxSleepTime", String.valueOf(Integer.MAX_VALUE)));
-
-        ZookeeperConfig zkConfig = new ZookeeperConfig(config.getServerLists());
-        zkConfig.setBaseSleepTimeMilliseconds(baseSleepTime)
-                .setMaxRetries(maxRetries)
-                .setMaxSleepTimeMilliseconds(maxSleepTime)
-                .setSessionTimeoutMilliseconds(sessionTimeout)
-                .setConnectionTimeoutMilliseconds(connectionTimeout);
+        ZookeeperConfig zkConfig = ZookeeperConfig.builder()
+                .url(config.getServerLists())
+                .baseSleepTimeMilliseconds(baseSleepTime)
+                .maxRetries(maxRetries)
+                .maxSleepTimeMilliseconds(maxSleepTime)
+                .sessionTimeoutMilliseconds(sessionTimeout)
+                .connectionTimeoutMilliseconds(connectionTimeout)
+                .build();
 
         String digest = props.getProperty("digest");
-        if (!StringUtils.isEmpty(digest)) {
+        if (StringUtils.isNotEmpty(digest)) {
             zkConfig.setDigest(digest);
         }
-        LOGGER.info("zookeeper init");
-        this.client = new ZookeeperClient(zkConfig);
+        this.client = ZookeeperClient.builder().config(zkConfig).build();
         this.client.getClient().getConnectionStateListenable().addListener((c, newState) -> {
             if (newState == ConnectionState.RECONNECTED) {
                 nodeDataMap.forEach((k, v) -> {
                     if (!client.isExist(k)) {
                         client.createOrUpdate(k, v, CreateMode.EPHEMERAL);
-                        LOGGER.info("zookeeper client register instance success: {}", v);
+                        LOGGER.info("zookeeper registry client register instance success: {}", v);
                     }
                 });
             }
         });
 
+        LOGGER.info("zookeeper registry init...");
         client.start();
     }
 
@@ -104,45 +120,124 @@ public class ZookeeperInstanceRegisterRepository implements ShenyuInstanceRegist
         String nodeData = GsonUtils.getInstance().toJson(instance);
         nodeDataMap.put(realNode, nodeData);
         client.createOrUpdate(realNode, nodeData, CreateMode.EPHEMERAL);
+        LOGGER.info("zookeeper registry persistInstance success: {}", nodeData);
     }
 
     @Override
     public List<InstanceEntity> selectInstances(final String selectKey) {
-        final String watchKey = InstancePathConstants.buildInstanceParentPath(selectKey);
-        final Function<List<String>, List<InstanceEntity>> getInstanceRegisterFun = childrenList -> childrenList.stream().map(childPath -> {
-            String instanceRegisterJsonStr = client.get(InstancePathConstants.buildRealNode(watchKey, childPath));
-            InstanceEntity instanceEntity = GsonUtils.getInstance().fromJson(instanceRegisterJsonStr, InstanceEntity.class);
-            instanceEntity.setUri(getURI(instanceRegisterJsonStr, instanceEntity.getPort(), instanceEntity.getHost()));
-            return instanceEntity;
-        }).collect(Collectors.toList());
-
-        if (watcherInstanceRegisterMap.containsKey(selectKey)) {
-            return watcherInstanceRegisterMap.get(selectKey);
-        }
-
-        List<String> childrenPathList = client.subscribeChildrenChanges(watchKey, new CuratorWatcher() {
-            @Override
-            public void process(final WatchedEvent event) {
-                try {
-                    String path = Objects.isNull(event.getPath()) ? selectKey : event.getPath();
-                    List<String> childrenList = StringUtils.isNotBlank(path) ? client.subscribeChildrenChanges(path, this)
-                            : Collections.emptyList();
-                    if (!childrenList.isEmpty()) {
-                        watcherInstanceRegisterMap.put(selectKey, getInstanceRegisterFun.apply(childrenList));
-                    }
-                } catch (Exception e) {
-                    watcherInstanceRegisterMap.remove(selectKey);
-                    LOGGER.error("zookeeper client subscribeChildrenChanges watch interrupt error:", e);
+        try {
+            final String watchKey = buildInstancePath(selectKey);
+            final Function<List<String>, List<InstanceEntity>> getInstanceRegisterFun = childrenList -> childrenList.stream().map(childPath -> {
+                String instanceRegisterJsonStr = client.get(InstancePathConstants.buildRealNode(watchKey, childPath));
+                InstanceEntity instanceEntity = GsonUtils.getInstance().fromJson(instanceRegisterJsonStr, InstanceEntity.class);
+                instanceEntity.setUri(getURI(instanceRegisterJsonStr, instanceEntity.getPort(), instanceEntity.getHost()));
+                if (Objects.isNull(instanceEntity.getUri())) {
+                    final JsonObject hashMap = GsonUtils.getInstance().fromJson(instanceRegisterJsonStr, JsonObject.class);
+                    final String address = hashMap.get("address").getAsString();
+                    final Integer port = hashMap.get("port").getAsInt();
+                    instanceEntity.setUri(getURI(instanceRegisterJsonStr, port, address));
                 }
-            }
-        });
+                return instanceEntity;
+            }).collect(Collectors.toList());
 
-        final List<InstanceEntity> instanceEntities = getInstanceRegisterFun.apply(childrenPathList);
-        watcherInstanceRegisterMap.put(selectKey, instanceEntities);
-        return instanceEntities;
+            final List<InstanceEntity> cachedInstances = watcherInstanceRegisterMap.get(selectKey);
+            if (Objects.nonNull(cachedInstances)) {
+                return cachedInstances;
+            }
+
+            List<String> childrenPathList = client.subscribeChildrenChanges(watchKey, new CuratorWatcher() {
+                @Override
+                public void process(final WatchedEvent event) {
+                    try {
+                        String path = Objects.isNull(event.getPath()) ? watchKey : event.getPath();
+                        List<String> childrenList = StringUtils.isNotBlank(path) ? client.subscribeChildrenChanges(path, this)
+                                : Collections.emptyList();
+                        watcherInstanceRegisterMap.put(selectKey, getInstanceRegisterFun.apply(childrenList));
+                    } catch (Exception e) {
+                        watcherInstanceRegisterMap.remove(selectKey);
+                        LOGGER.error("zookeeper registry client subscribeChildrenChanges watch interrupt error:", e);
+                    }
+                }
+            });
+
+            final List<InstanceEntity> instanceEntities = getInstanceRegisterFun.apply(childrenPathList);
+            watcherInstanceRegisterMap.put(selectKey, instanceEntities);
+            return instanceEntities;
+        } catch (Exception e) {
+            LOGGER.error("zookeeper registry client selectInstances error:", e);
+            return Collections.emptyList();
+        }
     }
 
-    private URI getURI(final String instanceRegisterJsonStr, final int port, final String host) {
+    @Override
+    public boolean serviceExists(final String key) {
+        try {
+            return client.isExist(buildInstancePath(key));
+        } catch (Exception e) {
+            throw new ShenyuException(e);
+        }
+    }
+
+    @Override
+    public void watchInstances(final String key, final ChangedEventListener listener) {
+        try {
+            CuratorCache treeCache = client.addCache(buildInstancePath(key), (type, oldData, data) -> {
+                // Curator delivers NODE_DELETED with a null new ChildData and the deleted node in oldData
+                ChildData changedNode = CuratorCacheListener.Type.NODE_DELETED == type ? oldData : data;
+                if (!Objects.nonNull(changedNode) || !Objects.nonNull(changedNode.getData())) {
+                    return;
+                }
+                String currentPath = changedNode.getPath();
+                String currentData = new String(changedNode.getData(), StandardCharsets.UTF_8);
+                LOGGER.info("zookeeper registry watch find resultData ={}", currentData);
+                Stat stat = changedNode.getStat();
+                boolean isEphemeral = Objects.nonNull(stat) && stat.getEphemeralOwner() > 0;
+                if (!isEphemeral) {
+                    LOGGER.info("zookeeper registry watch Ignore non-ephemeral node changes path {}", currentPath);
+                    return;
+                }
+                if (currentPath.startsWith(InstancePathConstants.buildInstanceParentPath() + "/")) {
+                    JsonObject instanceData = GsonUtils.getInstance().fromJson(currentData, JsonObject.class);
+                    JsonElement host = instanceData.get("host");
+                    String address = Objects.nonNull(host) && !host.isJsonNull() ? host.getAsString() : instanceData.get("address").getAsString();
+                    instanceData.addProperty("url", address + Constants.COLONS + instanceData.get("port").getAsInt());
+                    currentData = GsonUtils.getInstance().toJson(instanceData);
+                }
+                switch (type) {
+                    case NODE_CREATED:
+                        listener.onEvent(currentPath, currentData, ChangedEventListener.Event.ADDED);
+                        break;
+                    case NODE_CHANGED:
+                        listener.onEvent(currentPath, currentData, ChangedEventListener.Event.UPDATED);
+                        break;
+                    case NODE_DELETED:
+                        listener.onEvent(currentPath, currentData, ChangedEventListener.Event.DELETED);
+                        break;
+                    default:
+                        listener.onEvent(currentPath, currentData, ChangedEventListener.Event.IGNORED);
+                        break;
+                }
+            });
+            cacheMap.put(key, treeCache);
+            LOGGER.info("zookeeper registry subscribed to eureka updates for key: {}", key);
+        } catch (Exception e) {
+            LOGGER.error("zookeeper registry error watching key: {}", key, e);
+            throw new ShenyuException(e);
+        }
+    }
+
+    @Override
+    public void unWatchInstances(final String key) {
+        if (cacheMap.containsKey(key)) {
+            cacheMap.get(key).forEach(CuratorCache::close);
+            cacheMap.removeAll(key);
+        }
+    }
+
+    private URI getURI(final String instanceRegisterJsonStr, final Integer port, final String host) {
+        if (Objects.isNull(port) || Objects.isNull(host)) {
+            return null;
+        }
         String scheme = (instanceRegisterJsonStr.contains("https") || instanceRegisterJsonStr.contains("HTTPS")) ? "https" : "http";
         String uri = String.format("%s://%s:%s", scheme, host, port);
         return URI.create(uri);
@@ -150,7 +245,21 @@ public class ZookeeperInstanceRegisterRepository implements ShenyuInstanceRegist
 
     @Override
     public void close() {
-        client.close();
+        try {
+            watcherInstanceRegisterMap.clear();
+            //close treeCache
+            cacheMap.values().forEach(CuratorCache::close);
+            this.client.close();
+            this.client = null;
+            LOGGER.info("zookeeper registry shutting down...");
+        } catch (Exception e) {
+            LOGGER.error("zookeeper registry shutting down error", e);
+            throw new ShenyuException(e);
+        }
+    }
+
+    private String buildInstancePath(final String key) {
+        return key.startsWith("/") ? key : InstancePathConstants.buildInstanceParentPath(key);
     }
 
     private String buildInstanceNodeName(final InstanceEntity instance) {

@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.sign.custom;
 
+import io.lettuce.core.api.StatefulConnection;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -152,7 +153,7 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         }
     }
 
-    
+
     private LettuceConnectionFactory createLettuceConnectionFactory(final CustomSignPluginConfig pluginConfig) {
         LettuceClientConfiguration lettuceClientConfiguration = getLettuceClientConfiguration(pluginConfig);
         if (RedisModeEnum.SENTINEL.getName().equals(pluginConfig.getMode())) {
@@ -163,13 +164,13 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         }
         return new LettuceConnectionFactory(redisStandaloneConfiguration(pluginConfig), lettuceClientConfiguration);
     }
-    
+
     private LettuceClientConfiguration getLettuceClientConfiguration(final CustomSignPluginConfig pluginConfig) {
         return LettucePoolingClientConfiguration.builder().poolConfig(getPoolConfig(pluginConfig)).build();
     }
-    
-    private GenericObjectPoolConfig<?> getPoolConfig(final CustomSignPluginConfig pluginConfig) {
-        GenericObjectPoolConfig<?> config = new GenericObjectPoolConfig<>();
+
+    private GenericObjectPoolConfig<StatefulConnection<?, ?>> getPoolConfig(final CustomSignPluginConfig pluginConfig) {
+        GenericObjectPoolConfig<StatefulConnection<?, ?>> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(pluginConfig.getMaxActive());
         config.setMaxIdle(pluginConfig.getMaxIdle());
         config.setMinIdle(pluginConfig.getMinIdle());
@@ -178,7 +179,7 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         //      }
         return config;
     }
-    
+
     /**
      * Redis standalone configuration redis standalone configuration.
      *
@@ -197,7 +198,7 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         config.setDatabase(pluginConfig.getDatabase());
         return config;
     }
-    
+
     private RedisClusterConfiguration redisClusterConfiguration(final CustomSignPluginConfig pluginConfig) {
         RedisClusterConfiguration config = new RedisClusterConfiguration();
         config.setClusterNodes(createRedisNode(pluginConfig.getUrl()));
@@ -206,7 +207,7 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         }
         return config;
     }
-    
+
     private RedisSentinelConfiguration redisSentinelConfiguration(final CustomSignPluginConfig pluginConfig) {
         RedisSentinelConfiguration config = new RedisSentinelConfiguration();
         config.master(pluginConfig.getMaster());
@@ -217,7 +218,7 @@ public class CustomSignPluginHandler implements PluginDataHandler {
         config.setDatabase(pluginConfig.getDatabase());
         return config;
     }
-    
+
     private List<RedisNode> createRedisNode(final String url) {
         List<RedisNode> redisNodes = new ArrayList<>();
         List<String> nodes = Lists.newArrayList(Splitter.on(";").split(url));

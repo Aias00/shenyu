@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.encrypt.handler;
 
+import io.lettuce.core.api.StatefulConnection;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -167,8 +168,8 @@ public class CustomEncryptPluginDataHandler implements PluginDataHandler {
         return LettucePoolingClientConfiguration.builder().poolConfig(getPoolConfig(pluginConfig)).build();
     }
 
-    private GenericObjectPoolConfig<?> getPoolConfig(final CustomEncryptConfig pluginConfig) {
-        GenericObjectPoolConfig<?> config = new GenericObjectPoolConfig<>();
+    private GenericObjectPoolConfig<StatefulConnection<?, ?>> getPoolConfig(final CustomEncryptConfig pluginConfig) {
+        GenericObjectPoolConfig<StatefulConnection<?, ?>> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(pluginConfig.getMaxActive());
         config.setMaxIdle(pluginConfig.getMaxIdle());
         config.setMinIdle(pluginConfig.getMinIdle());

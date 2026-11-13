@@ -22,6 +22,7 @@ import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.dto.RuleData;
 import org.apache.shenyu.common.dto.SelectorData;
 import org.apache.shenyu.common.dto.convert.rule.impl.CacheRuleHandle;
+import org.apache.shenyu.common.dto.convert.selector.CacheUpstream;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
@@ -31,6 +32,8 @@ import org.apache.shenyu.plugin.base.utils.BeanHolder;
 import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.cache.ICache;
 import org.apache.shenyu.plugin.cache.ICacheBuilder;
+import org.apache.shenyu.plugin.cache.cache.ApplicationConfigCache;
+import org.apache.shenyu.plugin.cache.cache.ResponseSingleFlight;
 import org.apache.shenyu.plugin.cache.config.CacheConfig;
 import org.apache.shenyu.plugin.cache.utils.CacheUtils;
 import org.apache.shenyu.spi.ExtensionLoader;
@@ -75,9 +78,14 @@ public class CachePluginDataHandler implements PluginDataHandler {
             return;
         }
         Singleton.INST.single(CacheConfig.class, cacheConfig);
-        this.closeCacheIfNeed();
+        Singleton.INST.single(ResponseSingleFlight.class, buildSingleFlight(cacheConfig));
         final ICacheBuilder cacheBuilder = ExtensionLoader.getExtensionLoader(ICacheBuilder.class).getJoin(cacheConfig.getCacheType());
+        final ICache lastCache = CacheUtils.getCache();
+        ApplicationConfigCache.getInstance().invalidateAll();
+        // install the new cache before closing the previous one: once a cache closes, its client is
+        // released, and a request that is handed that cache fails.
         Singleton.INST.single(ICache.class, cacheBuilder.builderCache(config));
+        this.closeCache(lastCache);
     }
     
     @Override
@@ -87,6 +95,11 @@ public class CachePluginDataHandler implements PluginDataHandler {
     
     @Override
     public void handlerSelector(final SelectorData selectorData) {
+        CacheUpstream nCacheUpstream = GsonUtils.getInstance().fromJson(selectorData.getHandle(), CacheUpstream.class);
+        CacheUpstream oCacheUpstream = ApplicationConfigCache.getInstance().getUpstream(selectorData.getId());
+        if (Objects.nonNull(oCacheUpstream) && !Objects.equals(nCacheUpstream, oCacheUpstream)) {
+            ApplicationConfigCache.getInstance().invalidateCache(selectorData.getId());
+        }
         if (!selectorData.getContinued()) {
             CACHED_HANDLE.get().cachedHandle(CacheKeyUtils.INST.getKey(selectorData.getId(), Constants.DEFAULT_RULE), CacheRuleHandle.newInstance());
         }
@@ -94,6 +107,7 @@ public class CachePluginDataHandler implements PluginDataHandler {
     
     @Override
     public void removeSelector(final SelectorData selectorData) {
+        ApplicationConfigCache.getInstance().invalidateCache(selectorData.getId());
         CACHED_HANDLE.get().removeHandle(CacheKeyUtils.INST.getKey(selectorData.getId(), Constants.DEFAULT_RULE));
     }
     
@@ -116,14 +130,47 @@ public class CachePluginDataHandler implements PluginDataHandler {
     }
 
     /**
+     * Build the miss coordinator from the plugin configuration.
+     *
+     * <p>A configuration reload installs a new coordinator. Fills already running keep their own
+     * coordinator and still signal their waiters, so nothing hangs; a request that follows just after
+     * the swap starts a new fill on the new instance.</p>
+     *
+     * @param cacheConfig the plugin configuration
+     * @return the coordinator, disabled unless configured otherwise
+     */
+    private ResponseSingleFlight buildSingleFlight(final CacheConfig cacheConfig) {
+        if (!cacheConfig.isSingleFlightEnabled()) {
+            return ResponseSingleFlight.disabled();
+        }
+        return new ResponseSingleFlight(cacheConfig.getSingleFlightMaxKeys(), cacheConfig.getSingleFlightMaxWaiters(),
+                cacheConfig.getSingleFlightWaitTimeoutMillis(), cacheConfig.getSingleFlightFillTimeoutMillis(),
+                cacheConfig.getSingleFlightMaxResponseBytes());
+    }
+
+    /**
      * close the cache if you need.
      */
     private void closeCacheIfNeed() {
-        ICache lastCache = CacheUtils.getCache();
-        if (Objects.nonNull(lastCache)) {
+        final ICache lastCache = CacheUtils.getCache();
+        // Retire the published backend and config before close callbacks, so re-enable can rebuild them.
+        Singleton.INST.remove(ICache.class);
+        Singleton.INST.remove(CacheConfig.class);
+        Singleton.INST.single(ResponseSingleFlight.class, ResponseSingleFlight.disabled());
+        ApplicationConfigCache.getInstance().invalidateAll();
+        this.closeCache(lastCache);
+    }
+
+    /**
+     * close the given cache, if it exists.
+     *
+     * @param cache the cache to close, may be null
+     */
+    private void closeCache(final ICache cache) {
+        if (Objects.nonNull(cache)) {
             // close last cache.
-            LOG.info("close the last cache {}", lastCache);
-            lastCache.close();
+            LOG.info("close the last cache {}", cache);
+            cache.close();
         }
     }
 }

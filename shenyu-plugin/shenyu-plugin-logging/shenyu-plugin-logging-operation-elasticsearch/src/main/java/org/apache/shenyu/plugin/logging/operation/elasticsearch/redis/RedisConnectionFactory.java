@@ -17,6 +17,7 @@
 
 package org.apache.shenyu.plugin.logging.operation.elasticsearch.redis;
 
+import io.lettuce.core.api.StatefulConnection;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
@@ -46,7 +47,7 @@ import java.util.Objects;
  * RedisConnectionFactory.
  */
 public class RedisConnectionFactory {
-    
+
     private static final Logger LOG = LoggerFactory.getLogger(RedisConnectionFactory.class);
 
     private final LettuceConnectionFactory lettuceConnectionFactory;
@@ -99,8 +100,8 @@ public class RedisConnectionFactory {
         return LettucePoolingClientConfiguration.builder().poolConfig(getPoolConfig(redisConfigProperties)).build();
     }
 
-    private GenericObjectPoolConfig<?> getPoolConfig(final RedisConfigProperties redisConfigProperties) {
-        GenericObjectPoolConfig<?> config = new GenericObjectPoolConfig<>();
+    private GenericObjectPoolConfig<StatefulConnection<?, ?>> getPoolConfig(final RedisConfigProperties redisConfigProperties) {
+        GenericObjectPoolConfig<StatefulConnection<?, ?>> config = new GenericObjectPoolConfig<>();
         config.setMaxTotal(redisConfigProperties.getMaxActive());
         config.setMaxIdle(redisConfigProperties.getMaxIdle());
         config.setMinIdle(redisConfigProperties.getMinIdle());

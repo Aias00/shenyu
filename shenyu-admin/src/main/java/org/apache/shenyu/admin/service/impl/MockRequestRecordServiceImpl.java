@@ -18,6 +18,7 @@
 package org.apache.shenyu.admin.service.impl;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.shenyu.admin.aspect.annotation.Pageable;
 import org.apache.shenyu.admin.mapper.MockRequestRecordMapper;
 import org.apache.shenyu.admin.model.dto.MockRequestRecordDTO;
 import org.apache.shenyu.admin.model.entity.MockRequestRecordDO;
@@ -55,7 +56,7 @@ public class MockRequestRecordServiceImpl implements MockRequestRecordService {
     @Override
     public int delete(final String id) {
         MockRequestRecordDO mockRequestRecordDO = mockRequestRecordMapper.queryById(id);
-        if (mockRequestRecordDO == null) {
+        if (Objects.isNull(mockRequestRecordDO)) {
             return 0;
         }
         return mockRequestRecordMapper.deleteById(id);
@@ -73,12 +74,13 @@ public class MockRequestRecordServiceImpl implements MockRequestRecordService {
             return mockRequestRecordVO;
         }
         MockRequestRecordDO mockRequestRecordDO = mockRequestRecordMapper.queryById(id);
-        if (mockRequestRecordDO == null) {
+        if (Objects.isNull(mockRequestRecordDO)) {
             return mockRequestRecordVO;
         }
         return MockRequestRecordVO.buildMockRequestRecordVO(mockRequestRecordDO);
     }
 
+    @Pageable
     @Override
     public CommonPager<MockRequestRecordVO> listByPage(final MockRequestRecordQuery mockRequestRecordQuery) {
         List<MockRequestRecordDO> list = mockRequestRecordMapper.selectByQuery(mockRequestRecordQuery);
@@ -106,7 +108,7 @@ public class MockRequestRecordServiceImpl implements MockRequestRecordService {
     }
 
     private int create(final MockRequestRecordDTO mockRequestRecordDTO) {
-        if (mockRequestRecordDTO == null) {
+        if (Objects.isNull(mockRequestRecordDTO)) {
             return 0;
         }
         Timestamp currentTime = new Timestamp(System.currentTimeMillis());

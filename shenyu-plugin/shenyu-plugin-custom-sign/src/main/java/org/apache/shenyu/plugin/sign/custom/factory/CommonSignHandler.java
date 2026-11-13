@@ -145,7 +145,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             if (value instanceof Map) {
                 Object normalizedValue = normalizeNumbers(value);
                 valueStr = GsonUtils.getInstance().toJson(normalizedValue);
-            } 
+            }
             // 处理 List/Collection 类型，转换为 JSON 字符串
             // 需要规范化数字类型，确保整数保持为整数格式（1.0 -> 1）
             else if (value instanceof java.util.Collection) {
@@ -253,7 +253,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
         if (value == null) {
             return null;
         }
-        
+
         // 处理集合类型
         if (value instanceof Collection) {
             Collection<?> collection = (Collection<?>) value;
@@ -263,7 +263,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             }
             return normalizedList;
         }
-        
+
         // 处理 Map 类型
         if (value instanceof Map) {
             Map<?, ?> map = (Map<?, ?>) value;
@@ -273,7 +273,7 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             }
             return normalizedMap;
         }
-        
+
         // 处理数字类型：将 Double 类型的整数值转换为 Integer
         if (value instanceof Double) {
             Double doubleValue = (Double) value;
@@ -282,11 +282,11 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
                 return doubleValue.intValue();
             }
         }
-        
+
         // 其他类型直接返回
         return value;
     }
-    
+
     /**
      * 忽略大小写获取请求头值
      *

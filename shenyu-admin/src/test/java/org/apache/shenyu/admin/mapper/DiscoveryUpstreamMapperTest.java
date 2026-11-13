@@ -51,6 +51,13 @@ class DiscoveryUpstreamMapperTest extends AbstractSpringIntegrationTest {
     }
 
     @Test
+    void selectPageUpstreams() {
+        assertEquals(discoveryUpstreamDO.getId(), discoveryUpstreamMapper.selectByDiscoveryHandlerIds(Collections.singletonList(discoveryUpstreamDO.getDiscoveryHandlerId())).get(0).getId());
+        assertEquals(0, discoveryUpstreamMapper.selectByDiscoveryHandlerIds(Collections.emptyList()).size());
+        assertEquals(0, discoveryUpstreamMapper.selectByDiscoveryHandlerIds(Collections.singletonList("missing")).size());
+    }
+
+    @Test
     void existed() {
 
         Boolean b = discoveryUpstreamMapper.existed(discoveryUpstreamDO.getId());
@@ -93,10 +100,10 @@ class DiscoveryUpstreamMapperTest extends AbstractSpringIntegrationTest {
         DiscoveryUpstreamDO discoveryUpstreamDO = new DiscoveryUpstreamDO();
         discoveryUpstreamDO.setId(UUIDUtils.getInstance().generateShortUuid());
         discoveryUpstreamDO.setDiscoveryHandlerId("1");
-        discoveryUpstreamDO.setStatus(1);
+        discoveryUpstreamDO.setUpstreamStatus(1);
         discoveryUpstreamDO.setWeight(1);
         discoveryUpstreamDO.setProps("test");
-        discoveryUpstreamDO.setUrl("test");
+        discoveryUpstreamDO.setUpstreamUrl("test");
         discoveryUpstreamDO.setProtocol("test");
         discoveryUpstreamDO.setNamespaceId(SYS_DEFAULT_NAMESPACE_ID);
         discoveryUpstreamDO.setDateCreated(new Timestamp(System.currentTimeMillis()));

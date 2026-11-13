@@ -36,94 +36,94 @@ import java.util.Set;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserDetailsDTO implements Serializable {
-    
+
     private static final long serialVersionUID = -6254993404604422935L;
-    
+
     /**
      * 用户ID.
      */
     private Long id;
-    
+
     /**
      * 用户姓名.
      */
     private String username;
-    
+
     /**
      * 用户类型（0-普通用户 1-租户管理员 2-超级管理员（管理租户）3-产品配置管理员）.
      */
     private Integer userType;
-    
+
     /**
      * 租户ID.
      */
     private Long tenantId;
-    
+
     /**
      * 租户名称.
      */
     private String tenantName;
-    
+
     /**
      * 机构ID.
      */
     private Long deptId;
-    
+
     /**
      * 用户多个机构的ID列表.
      */
     private List<Long> deptIds;
-    
+
     /**
      * 机构名称.
      */
     private String deptName;
-    
+
     /**
      * 地区.
      */
     private String areaCode;
-    
+
     /**
      * 用户账号.
      */
     private String account;
-    
+
     /**
      * 手机.
      */
     private String phone;
-    
+
     /**
      * 邮箱.
      */
     private String email;
-    
+
     /**
      * 角色类型.
      */
     private Set<Integer> roleTypeSet = new HashSet<>();
-    
+
     /**
      * 角色名称列表.
      */
     private Set<String> roleNameSet = new HashSet<>();
-    
+
     /**
      * 角色ID列表.
      */
     private Set<Long> roleIdSet = new HashSet<>();
-    
+
     /**
      * 接口权限列表.
      */
     private Set<String> permissions = new HashSet<>();
-    
+
     /**
      * 扩展字段.
      */
     private Map<String, Object> ext = new HashMap<>();
-    
+
     @Override
     public String toString() {
         return "{" + "id=" + id + ", username='" + username + '\'' + ", account='" + account + '\'' + '\'' + ", phone='" + phone

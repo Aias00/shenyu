@@ -23,11 +23,11 @@
         <result column="date_created" jdbcType="TIMESTAMP" property="dateCreated"/>
         <result column="date_updated" jdbcType="TIMESTAMP" property="dateUpdated"/>
         <result column="selector_id" jdbcType="VARCHAR" property="selectorId"/>
-        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="rule_name" jdbcType="VARCHAR" property="ruleName"/>
         <result column="match_mode" jdbcType="INTEGER" property="matchMode"/>
-        <result column="sort" jdbcType="INTEGER" property="sort"/>
+        <result column="sort_code" jdbcType="INTEGER" property="sortCode"/>
         <result column="enabled" jdbcType="TINYINT" property="enabled"/>
-        <result column="loged" jdbcType="TINYINT" property="loged"/>
+        <result column="logged" jdbcType="TINYINT" property="logged"/>
         <result column="match_restful" jdbcType="TINYINT" property="matchRestful"/>
         <result column="namespace_id" jdbcType="VARCHAR" property="namespaceId"/>
         <result column="handle" jdbcType="VARCHAR" property="handle"/>
@@ -38,11 +38,11 @@
         date_created,
         date_updated,
         selector_id,
-        name,
+        rule_name,
         match_mode,
-        sort,
+        sort_code,
         enabled,
-        loged,
+        logged,
         match_restful,
         handle,
         namespace_id
@@ -55,11 +55,17 @@
          WHERE id = #{id, jdbcType=VARCHAR}
     </select>
 
+    <select id="selectNamespaceIdById" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT namespace_id
+          FROM rule
+         WHERE id = #{id, jdbcType=VARCHAR}
+    </select>
+
     <select id="findByName" parameterType="java.lang.String" resultMap="BaseResultMap">
         SELECT
                <include refid="Base_Column_List"/>
           FROM rule
-         WHERE name = #{name, jdbcType=VARCHAR}
+         WHERE rule_name = #{name, jdbcType=VARCHAR}
     </select>
 
     <select id="findBySelectorIdAndName" resultMap="BaseResultMap">
@@ -67,7 +73,7 @@
                <include refid="Base_Column_List"/>
           FROM rule
          WHERE 1=1
-           AND name = #{name, jdbcType=VARCHAR}
+           AND rule_name = #{name, jdbcType=VARCHAR}
            AND selector_id = #{selectorId, jdbcType=VARCHAR}
     </select>
 
@@ -81,16 +87,21 @@
             </if>
             <if test="name != null and name != ''">
                 <bind name="nameLike" value="('%' + name + '%')"/>
-                AND name like #{nameLike, jdbcType=VARCHAR}
+                AND rule_name like #{nameLike, jdbcType=VARCHAR}
             </if>
-            <if test="filterIds != null">
-                AND id IN
-                <foreach item="filterId" collection="filterIds" open="(" separator="," close=")">
-                    #{filterId, jdbcType=VARCHAR}
-                </foreach>
-            </if>
+            <choose>
+                <when test="filterIds != null and filterIds.size() > 0">
+                    AND id IN
+                    <foreach item="filterId" collection="filterIds" open="(" separator="," close=")">
+                        #{filterId, jdbcType=VARCHAR}
+                    </foreach>
+                </when>
+                <when test="filterIds != null">
+                    AND 1 = 0
+                </when>
+            </choose>
         </where>
-        ORDER BY sort
+        ORDER BY sort_code
     </select>
 
     <select id="findBySelectorId" parameterType="java.lang.String" resultMap="BaseResultMap">
@@ -119,14 +130,20 @@
                 selector_id = #{selectorId, jdbcType=VARCHAR}
             </if>
             <if test="name != null and name != ''">
-                AND name = #{name, jdbcType=VARCHAR}
+                <bind name="nameLike" value="('%' + name + '%')"/>
+                AND rule_name LIKE #{nameLike, jdbcType=VARCHAR}
             </if>
-            <if test="filterIds != null">
-                AND id IN
-                <foreach item="filterId" collection="filterIds" open="(" separator="," close=")">
-                    #{filterId, jdbcType=VARCHAR}
-                </foreach>
-            </if>
+            <choose>
+                <when test="filterIds != null and filterIds.size() > 0">
+                    AND id IN
+                    <foreach item="filterId" collection="filterIds" open="(" separator="," close=")">
+                        #{filterId, jdbcType=VARCHAR}
+                    </foreach>
+                </when>
+                <when test="filterIds != null">
+                    AND 1 = 0
+                </when>
+            </choose>
         </where>
     </select>
 
@@ -154,24 +171,31 @@
     </select>
 
     <select id="existed" resultType="java.lang.Boolean">
-        SELECT TRUE
+        SELECT 1
           FROM rule
          WHERE id = #{id}
          LIMIT 1
     </select>
 
-    <select id="selectByCondition" resultType="org.apache.shenyu.admin.model.vo.RuleVO">
+    <select databaseId="oracle" id="existed" resultType="java.lang.Boolean">
+        SELECT 1
+          FROM rule
+         WHERE id = #{id}
+         AND ROWNUM = 1
+    </select>
+
+    <select id="selectByCondition" resultType="org.apache.shenyu.admin.model.entity.RuleDO" resultMap="BaseResultMap">
         SELECT
         <include refid="Base_Column_List"/>
         FROM rule
         <where>
             <if test="condition.keyword != null and condition.keyword != ''">
                 <bind name="keyword" value="('%' + condition.keyword + '%')"/>
-                AND name LIKE #{keyword, jdbcType=VARCHAR}
+                AND rule_name LIKE #{keyword, jdbcType=VARCHAR}
             </if>
             <if test="condition.excluded != null and condition.excluded != ''">
                 <bind name="excluded" value="('%' + condition.excluded + '%')"/>
-                AND name NOT LIKE #{excluded, jdbcType=VARCHAR}
+                AND rule_name NOT LIKE #{excluded, jdbcType=VARCHAR}
             </if>
             <if test="condition.switchStatus != null">
                 AND enabled = #{condition.switchStatus, jdbcType=BOOLEAN}
@@ -183,7 +207,7 @@
                 </foreach>
             </if>
             <if test="condition.userId != null and condition.userId != ''">
-                AND exists(select true
+                AND exists(select 1
                     from data_permission
                     where data_id = rule.id
                         and user_id = #{condition.userId})
@@ -193,7 +217,6 @@
             </if>
         </where>
     </select>
-
     <select id="getPluginNameBySelectorId" resultType="java.lang.String">
         select p.name
         from plugin p
@@ -210,16 +233,26 @@
         </foreach>
     </select>
 
+    <select id="selectByIdsAndNamespaceId" resultType="org.apache.shenyu.admin.model.entity.RuleDO">
+        select *
+        from rule
+        where id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id, jdbcType=VARCHAR}
+        </foreach>
+        AND namespace_id = #{namespaceId, jdbcType=VARCHAR}
+    </select>
+
     <insert id="insert" parameterType="org.apache.shenyu.admin.model.entity.RuleDO">
         INSERT INTO rule (id,
                          date_created,
                          date_updated,
                          selector_id,
-                         name,
+                         rule_name,
                          match_mode,
-                         sort,
+                         sort_code,
                          enabled,
-                         loged,
+                         logged,
                          match_restful,
                          handle,
                          namespace_id)
@@ -227,11 +260,11 @@
                           #{dateCreated, jdbcType=TIMESTAMP},
                           #{dateUpdated, jdbcType=TIMESTAMP},
                           #{selectorId, jdbcType=VARCHAR},
-                          #{name, jdbcType=VARCHAR},
+                          #{ruleName, jdbcType=VARCHAR},
                           #{matchMode, jdbcType=INTEGER},
-                          #{sort, jdbcType=INTEGER},
+                          #{sortCode, jdbcType=INTEGER},
                           #{enabled, jdbcType=TINYINT},
-                          #{loged, jdbcType=TINYINT},
+                          #{logged, jdbcType=TINYINT},
                           #{matchRestful, jdbcType=TINYINT},
                           #{handle, jdbcType=VARCHAR},
                           #{namespaceId, jdbcType=VARCHAR})
@@ -250,20 +283,20 @@
             <if test="selectorId != null">
                 selector_id,
             </if>
-            <if test="name != null">
-                name,
+            <if test="ruleName != null">
+                rule_name,
             </if>
             <if test="matchMode != null">
                 match_mode,
             </if>
-            <if test="sort != null">
-                sort,
+            <if test="sortCode != null">
+                sort_code,
             </if>
             <if test="enabled != null">
                 enabled,
             </if>
-            <if test="loged != null">
-                loged,
+            <if test="logged != null">
+                logged,
             </if>
             <if test="matchRestful != null">
                 match_restful,
@@ -286,20 +319,20 @@
             <if test="selectorId != null">
                 #{selectorId, jdbcType=VARCHAR},
             </if>
-            <if test="name != null">
-                #{name, jdbcType=VARCHAR},
+            <if test="ruleName != null">
+                #{ruleName, jdbcType=VARCHAR},
             </if>
             <if test="matchMode != null">
                 #{matchMode, jdbcType=INTEGER},
             </if>
-            <if test="sort != null">
-                #{sort, jdbcType=INTEGER},
+            <if test="sortCode != null">
+                #{sortCode, jdbcType=INTEGER},
             </if>
             <if test="enabled != null">
                 #{enabled, jdbcType=TINYINT},
             </if>
-            <if test="loged != null">
-                #{loged, jdbcType=TINYINT},
+            <if test="logged != null">
+                #{logged, jdbcType=TINYINT},
             </if>
             <if test="matchRestful != null">
                 #{matchRestful, jdbcType=TINYINT},
@@ -318,11 +351,11 @@
            SET date_created  = #{dateCreated, jdbcType=TIMESTAMP},
                date_updated  = #{dateUpdated, jdbcType=TIMESTAMP},
                selector_id   = #{selectorId, jdbcType=VARCHAR},
-               name          = #{name, jdbcType=VARCHAR},
+               rule_name     = #{ruleName, jdbcType=VARCHAR},
                match_mode    = #{matchMode, jdbcType=INTEGER},
-               sort          = #{sort, jdbcType=INTEGER},
+               sort_code     = #{sortCode, jdbcType=INTEGER},
                enabled       = #{enabled, jdbcType=TINYINT},
-               loged         = #{loged, jdbcType=TINYINT},
+               logged         = #{logged, jdbcType=TINYINT},
                match_restful = #{matchRestful, jdbcType=TINYINT},
                handle        = #{handle, jdbcType=VARCHAR}
          WHERE id = #{id, jdbcType=VARCHAR}
@@ -340,20 +373,20 @@
             <if test="selectorId != null">
                 selector_id = #{selectorId, jdbcType=VARCHAR},
             </if>
-            <if test="name != null">
-                name = #{name, jdbcType=VARCHAR},
+            <if test="ruleName != null">
+                rule_name = #{ruleName, jdbcType=VARCHAR},
             </if>
             <if test="matchMode != null">
                 match_mode = #{matchMode, jdbcType=INTEGER},
             </if>
-            <if test="sort != null">
-                sort = #{sort, jdbcType=INTEGER},
+            <if test="sortCode != null">
+                sort_code = #{sortCode, jdbcType=INTEGER},
             </if>
             <if test="enabled != null">
                 enabled = #{enabled, jdbcType=TINYINT},
             </if>
-            <if test="loged != null">
-                loged = #{loged, jdbcType=TINYINT},
+            <if test="logged != null">
+                logged = #{logged, jdbcType=TINYINT},
             </if>
             <if test="matchRestful != null">
                 match_restful = #{matchRestful, jdbcType=TINYINT},
@@ -381,5 +414,14 @@
                     <foreach item="id" collection="list" open="(" separator="," close=")">
                         #{id, jdbcType=VARCHAR}
                     </foreach>
+    </delete>
+
+    <delete id="deleteByIdsAndNamespaceId">
+        DELETE FROM rule
+              WHERE id IN
+                    <foreach item="id" collection="ids" open="(" separator="," close=")">
+                        #{id, jdbcType=VARCHAR}
+                    </foreach>
+              AND namespace_id = #{namespaceId, jdbcType=VARCHAR}
     </delete>
 </mapper>

@@ -20,7 +20,7 @@
     <parent>
         <groupId>org.apache.shenyu</groupId>
         <artifactId>shenyu-dist</artifactId>
-        <version>2.7.0-unicom-snapshot</version>
+        <version>2.7.2-unicom-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>shenyu-admin-dist</artifactId>
@@ -32,11 +32,6 @@
             <groupId>org.apache.shenyu</groupId>
             <artifactId>shenyu-admin</artifactId>
             <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
@@ -70,7 +65,7 @@
                 <activeByDefault>false</activeByDefault>
             </activation>
             <build>
-                <finalName>apache-shenyu</finalName>
+                <finalName>apache-shenyu-${project.version}</finalName>
                 <plugins>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
@@ -103,7 +98,7 @@
         <profile>
             <id>docker</id>
             <properties>
-                <docker.buildArg.APP_NAME>apache-shenyu-admin-bin</docker.buildArg.APP_NAME>
+                <docker.buildArg.APP_NAME>apache-shenyu-${project.version}-admin-bin</docker.buildArg.APP_NAME>
             </properties>
             <activation>
                 <activeByDefault>false</activeByDefault>
@@ -116,15 +111,15 @@
                         <version>${docker-maven-plugin.version}</version>
                         <configuration>
                             <images>
-<!--                                <image>-->
-<!--                                    <name>harbor.dap.local/demo/shenyu-admin:latest</name>-->
-<!--                                    <build>-->
-<!--                                        <contextDir>${project.basedir}</contextDir>-->
-<!--                                        <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>-->
-<!--                                    </build>-->
-<!--                                </image>-->
                                 <image>
-                                    <name>harbor.dap.local/demo/shenyu-admin:2.7.0</name>
+                                    <name>apache/shenyu-admin:latest</name>
+                                    <build>
+                                        <contextDir>${project.basedir}</contextDir>
+                                        <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>
+                                    </build>
+                                </image>
+                                <image>
+                                    <name>apache/shenyu-admin:${project.version}</name>
                                     <build>
                                         <contextDir>${project.basedir}</contextDir>
                                         <dockerFile>${project.basedir}/docker/Dockerfile</dockerFile>
@@ -135,6 +130,7 @@
                         <executions>
                             <execution>
                                 <id>start</id>
+                                <phase>package</phase>
                                 <goals>
                                     <goal>build</goal>
                                 </goals>

@@ -22,7 +22,6 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.shenyu.admin.model.entity.SelectorDO;
 import org.apache.shenyu.admin.model.query.SelectorQuery;
 import org.apache.shenyu.admin.model.query.SelectorQueryCondition;
-import org.apache.shenyu.admin.model.vo.SelectorVO;
 import org.apache.shenyu.admin.validation.ExistProvider;
 
 import java.io.Serializable;
@@ -51,6 +50,22 @@ public interface SelectorMapper extends ExistProvider {
      * @return {@linkplain SelectorDO}
      */
     SelectorDO selectById(String id);
+
+    /**
+     * Select a selector while holding the database row lock.
+     *
+     * @param id selector id
+     * @return selector
+     */
+    SelectorDO selectByIdForUpdate(String id);
+
+    /**
+     * select selector namespace id by id.
+     *
+     * @param id primary key.
+     * @return namespace id, or null when the selector does not exist
+     */
+    String selectNamespaceIdById(String id);
 
     /**
      * Select selector by a list of ids.
@@ -114,6 +129,19 @@ public interface SelectorMapper extends ExistProvider {
     SelectorDO findByNameAndPluginIdAndNamespaceId(@Param("name") String name,
                                                    @Param("pluginId") String pluginId,
                                                    @Param("namespaceId") String namespaceId);
+
+    /**
+     * Read the current selector while holding the registration transaction's plugin lock.
+     * FOR UPDATE forces a current read rather than an older REPEATABLE READ snapshot.
+     *
+     * @param name selector name
+     * @param pluginId plugin identifier
+     * @param namespaceId namespace identifier
+     * @return existing selector, or null
+     */
+    SelectorDO findByNameAndPluginIdAndNamespaceIdForUpdate(@Param("name") String name,
+                                                          @Param("pluginId") String pluginId,
+                                                          @Param("namespaceId") String namespaceId);
 
     /**
      * count selector by query.
@@ -208,7 +236,7 @@ public interface SelectorMapper extends ExistProvider {
      * @param condition condition
      * @return view data list
      */
-    List<SelectorVO> selectByCondition(@Param("condition") SelectorQueryCondition condition);
+    List<SelectorDO> selectByCondition(@Param("condition") SelectorQueryCondition condition);
 
     /**
      * selectByDiscoveryHandlerId.

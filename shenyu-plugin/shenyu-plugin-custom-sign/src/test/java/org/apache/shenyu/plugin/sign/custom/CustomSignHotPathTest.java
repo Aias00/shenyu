@@ -123,7 +123,8 @@ public final class CustomSignHotPathTest {
         HANDLER_EVENTS.clear();
         previousContext = ReflectionTestUtils.getField(SpringBeanUtils.getInstance(), "applicationContext");
         ConfigurableApplicationContext context = mock(ConfigurableApplicationContext.class);
-        when(context.getBean(ShenyuResult.class)).thenReturn(new DefaultShenyuResult());
+        DefaultShenyuResult result = new DefaultShenyuResult();
+        when(context.getBean(ShenyuResult.class)).thenReturn(result);
         SpringBeanUtils.getInstance().setApplicationContext(context);
         singletons = (Map<String, Object>) ReflectionTestUtils.getField(Singleton.class, "SINGLES");
         previousConfig = singletons.get(CustomSignPluginConfig.class.getName());
@@ -134,7 +135,8 @@ public final class CustomSignHotPathTest {
         ReactiveRedisTemplate redis = mock(ReactiveRedisTemplate.class);
         operations = mock(ReactiveValueOperations.class);
         when(redis.opsForValue()).thenReturn(operations);
-        when(operations.get("apps")).thenReturn(Mono.just(List.of(Map.of("appKey", "client", "appSecret", "secret"))));
+        Mono<?> appInfo = Mono.just(List.of(Map.of("appKey", "client", "appSecret", "secret")));
+        when(operations.get("apps")).thenReturn(appInfo);
         Singleton.INST.single("CustomSignPluginReactiveRedisTemplate", redis);
         plugin = new CustomSignPlugin();
         // Initialize Spring shared codecs before measuring request-local allocations.

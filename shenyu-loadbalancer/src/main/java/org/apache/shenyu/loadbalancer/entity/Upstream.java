@@ -19,8 +19,11 @@ package org.apache.shenyu.loadbalancer.entity;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -28,10 +31,17 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class Upstream {
 
+    private static final String DEFAULT_PROTOCOL = "http://";
+
     /**
      * protocol.
      */
     private final String protocol;
+
+    /**
+     * Normalized protocol prefix, computed once because the protocol is immutable.
+     */
+    private final transient String protocolPrefix;
 
     /**
      * url.
@@ -39,9 +49,14 @@ public final class Upstream {
     private String url;
 
     /**
+     * One selector-scoped domain key, bounded by this upstream's lifetime.
+     */
+    private transient volatile SelectorKey selectorKey;
+
+    /**
      * weight.
      */
-    private final int weight;
+    private int weight;
 
     /**
      * false close, true open.
@@ -83,6 +98,8 @@ public final class Upstream {
      */
     private String version;
 
+    private transient UpstreamIdentity identity;
+
     /**
      * ewma value.
      */
@@ -101,8 +118,28 @@ public final class Upstream {
     /**
      * this is gray.
      */
-    private boolean gray;
+    private volatile boolean gray;
 
+    /**
+     * health check enabled.
+     */
+    private boolean healthCheckEnabled = true;
+
+    /**
+     * draining: alive, but excluded from new selections (#8042).
+     */
+    private volatile boolean draining;
+
+    /**
+     * ready: alive and ready to receive new work; false excludes new selections (#8042).
+     */
+    private volatile boolean ready = true;
+    
+    private volatile Map<String, String> labels = Collections.emptyMap();
+
+    private volatile Map<String, String> metadata = new ConcurrentHashMap<>();
+    
+    
     /**
      * Total number of requests being processed.
      */
@@ -114,6 +151,7 @@ public final class Upstream {
 
     private Upstream(final Builder builder) {
         this.protocol = builder.protocol;
+        this.protocolPrefix = normalizeProtocol(builder.protocol);
         this.url = builder.url;
         this.weight = builder.weight;
         this.status = builder.status;
@@ -122,6 +160,27 @@ public final class Upstream {
         this.group = builder.group;
         this.version = builder.version;
         this.gray = builder.gray;
+        this.healthCheckEnabled = builder.healthCheckEnabled;
+        this.draining = builder.draining;
+        this.ready = builder.ready;
+    }
+    
+    /**
+     * Gets upstream labels independently of scalar metadata.
+     *
+     * @return immutable upstream labels
+     */
+    public Map<String, String> getLabels() {
+        return labels;
+    }
+
+    /**
+     * Sets an immutable snapshot of upstream labels.
+     *
+     * @param labels upstream labels
+     */
+    public void setLabels(final Map<String, String> labels) {
+        this.labels = Map.copyOf(labels);
     }
 
     /**
@@ -132,7 +191,7 @@ public final class Upstream {
     public String getProtocol() {
         return protocol;
     }
-
+    
     /**
      * Is status boolean.
      *
@@ -141,7 +200,7 @@ public final class Upstream {
     public boolean isStatus() {
         return status;
     }
-
+    
     /**
      * Sets status.
      *
@@ -150,7 +209,7 @@ public final class Upstream {
     public void setStatus(final boolean status) {
         this.status = status;
     }
-
+    
     /**
      * Gets timestamp.
      *
@@ -159,7 +218,7 @@ public final class Upstream {
     public long getTimestamp() {
         return timestamp;
     }
-
+    
     /**
      * Gets warmup.
      *
@@ -168,7 +227,7 @@ public final class Upstream {
     public int getWarmup() {
         return warmup;
     }
-
+    
     /**
      * Gets url.
      *
@@ -177,7 +236,7 @@ public final class Upstream {
     public String getUrl() {
         return url;
     }
-
+    
     /**
      * Sets url.
      *
@@ -185,8 +244,10 @@ public final class Upstream {
      */
     public void setUrl(final String url) {
         this.url = url;
+        this.selectorKey = null;
+        this.identity = null;
     }
-
+    
     /**
      * get weight.
      *
@@ -195,7 +256,16 @@ public final class Upstream {
     public int getWeight() {
         return weight;
     }
-
+    
+    /**
+     * Sets weight.
+     *
+     * @param weight the weight
+     */
+    public void setWeight(final int weight) {
+        this.weight = weight;
+    }
+    
     /**
      * Is healthy boolean.
      *
@@ -204,7 +274,7 @@ public final class Upstream {
     public boolean isHealthy() {
         return healthy;
     }
-
+    
     /**
      * Sets healthy.
      *
@@ -215,6 +285,60 @@ public final class Upstream {
     }
 
     /**
+     * Is health check enabled.
+     *
+     * @return the boolean
+     */
+    public boolean isHealthCheckEnabled() {
+        return healthCheckEnabled;
+    }
+
+    /**
+     * Sets health check enabled.
+     *
+     * @param healthCheckEnabled the health check enabled
+     */
+    public void setHealthCheckEnabled(final boolean healthCheckEnabled) {
+        this.healthCheckEnabled = healthCheckEnabled;
+    }
+
+    /**
+     * Whether the upstream is draining: alive but excluded from new selections.
+     *
+     * @return the draining
+     */
+    public boolean isDraining() {
+        return draining;
+    }
+
+    /**
+     * Sets draining.
+     *
+     * @param draining the draining
+     */
+    public void setDraining(final boolean draining) {
+        this.draining = draining;
+    }
+
+    /**
+     * Whether the upstream is ready to receive new work.
+     *
+     * @return the ready
+     */
+    public boolean isReady() {
+        return ready;
+    }
+
+    /**
+     * Sets ready.
+     *
+     * @param ready the ready
+     */
+    public void setReady(final boolean ready) {
+        this.ready = ready;
+    }
+    
+    /**
      * Gets last health timestamp.
      *
      * @return the last health timestamp
@@ -222,7 +346,7 @@ public final class Upstream {
     public long getLastHealthTimestamp() {
         return lastHealthTimestamp;
     }
-
+    
     /**
      * Sets last health timestamp.
      *
@@ -231,7 +355,7 @@ public final class Upstream {
     public void setLastHealthTimestamp(final long lastHealthTimestamp) {
         this.lastHealthTimestamp = lastHealthTimestamp;
     }
-
+    
     /**
      * Gets last unhealthy timestamp.
      *
@@ -240,7 +364,7 @@ public final class Upstream {
     public long getLastUnhealthyTimestamp() {
         return lastUnhealthyTimestamp;
     }
-
+    
     /**
      * Sets last unhealthy timestamp.
      *
@@ -249,7 +373,7 @@ public final class Upstream {
     public void setLastUnhealthyTimestamp(final long lastUnhealthyTimestamp) {
         this.lastUnhealthyTimestamp = lastUnhealthyTimestamp;
     }
-
+    
     /**
      * Gets group.
      *
@@ -258,7 +382,7 @@ public final class Upstream {
     public String getGroup() {
         return group;
     }
-
+    
     /**
      * Sets group.
      *
@@ -266,8 +390,9 @@ public final class Upstream {
      */
     public void setGroup(final String group) {
         this.group = group;
+        this.identity = null;
     }
-
+    
     /**
      * Gets version.
      *
@@ -276,7 +401,7 @@ public final class Upstream {
     public String getVersion() {
         return version;
     }
-
+    
     /**
      * Sets version.
      *
@@ -284,8 +409,9 @@ public final class Upstream {
      */
     public void setVersion(final String version) {
         this.version = version;
+        this.identity = null;
     }
-
+    
     /**
      * Gets lag.
      *
@@ -294,15 +420,16 @@ public final class Upstream {
     public long getLag() {
         return lag;
     }
-
+    
     /**
      * Sets lag.
+     *
      * @param lag the lag
      */
     public void setLag(final long lag) {
         this.lag = lag;
     }
-
+    
     /**
      * Gets responseStamp.
      *
@@ -311,15 +438,16 @@ public final class Upstream {
     public long getResponseStamp() {
         return responseStamp;
     }
-
+    
     /**
      * Sets responseStamp.
+     *
      * @param responseStamp the responseStamp
      */
     public void setResponseStamp(final long responseStamp) {
         this.responseStamp = responseStamp;
     }
-
+    
     /**
      * Gets lastPickedStamp.
      *
@@ -328,15 +456,16 @@ public final class Upstream {
     public long getLastPicked() {
         return lastPicked;
     }
-
+    
     /**
      * Sets lastPickedStamp.
+     *
      * @param lastPicked the lastPickedStamp
      */
     public void setLastPicked(final long lastPicked) {
         this.lastPicked = lastPicked;
     }
-
+    
     /**
      * Gets inflight.
      *
@@ -345,24 +474,25 @@ public final class Upstream {
     public AtomicLong getInflight() {
         return inflight;
     }
-
+    
     /**
      * Sets inflight.
+     *
      * @param inflight the inflight
      */
     public void setInflight(final AtomicLong inflight) {
         this.inflight = inflight;
     }
-
+    
     /**
      * gray.
      *
-     * @return Gray
+     * @return Gray boolean
      */
     public boolean isGray() {
         return gray;
     }
-
+    
     /**
      * set gray.
      *
@@ -371,25 +501,46 @@ public final class Upstream {
     public void setGray(final boolean gray) {
         this.gray = gray;
     }
-
+    
+    /**
+     * Gets metadata.
+     *
+     * @return the metadata
+     */
+    public Map<String, String> getMetadata() {
+        return metadata;
+    }
+    
+    /**
+     * Sets metadata.
+     *
+     * @param metadata the metadata
+     */
+    public void setMetadata(final Map<String, String> metadata) {
+        this.metadata = metadata;
+    }
+    
     /**
      * Gets succeeded.
+     *
      * @return the succeeded
      */
     public AtomicLong getSucceeded() {
         return succeeded;
     }
-
+    
     /**
      * Gets succeededElapsed.
+     *
      * @return the succeededElapsed
      */
     public AtomicLong getSucceededElapsed() {
         return succeededElapsed;
     }
-
+    
     /**
      * Gets succeededAverageElapsed.
+     *
      * @return the succeededAverageElapsed.
      */
     public long getSucceededAverageElapsed() {
@@ -399,30 +550,66 @@ public final class Upstream {
         }
         return getSucceededElapsed().get() / succeeded;
     }
-
+    
     /**
      * build request domain.
      *
-     * @return domain
+     * @return domain string
      */
     public String buildDomain() {
-        String protocol = this.getProtocol();
-        if (StringUtils.isBlank(protocol)) {
-            protocol = "http://";
-        }
-        return protocol + Optional.ofNullable(this.getUrl()).map(String::trim).orElse(null);
+        return protocolPrefix + Optional.ofNullable(this.getUrl()).map(String::trim).orElse(null);
     }
-    
+
     /**
      * Build request with protocol.
      *
      * @param protocol protocol
-     * @return domain
+     * @return domain string
      */
     public String buildDomain(final String protocol) {
-        return protocol + Optional.ofNullable(this.getUrl()).map(String::trim).orElse(null);
+        return normalizeProtocol(protocol) + Optional.ofNullable(this.getUrl()).map(String::trim).orElse(null);
     }
 
+    /**
+     * Build a selector-scoped domain key without request-time concatenation.
+     *
+     * <p>Only one immutable entry is retained per upstream. Sharing an upstream
+     * between selectors replaces that entry, and URL changes invalidate it.
+     * Weight, group and version do not change the domain key.
+     *
+     * @param selectorId the selector id
+     * @return the selector id and current request domain separated by a colon
+     */
+    public String buildSelectorKey(final String selectorId) {
+        SelectorKey cached = selectorKey;
+        String currentUrl = url;
+        if (Objects.nonNull(cached) && Objects.equals(cached.selectorId, selectorId) && Objects.equals(cached.url, currentUrl)) {
+            return cached.key;
+        }
+        String domain = protocolPrefix + (Objects.isNull(currentUrl) ? null : currentUrl.trim());
+        SelectorKey updated = new SelectorKey(selectorId, currentUrl, selectorId + ":" + domain);
+        selectorKey = updated;
+        return updated.key;
+    }
+
+    /**
+     * Normalize a protocol value to a url prefix, so a bare scheme such as {@code http}
+     * cannot be concatenated directly with the upstream address.
+     *
+     * @param protocol protocol
+     * @return the normalized protocol, always ending with {@code ://}
+     */
+    private static String normalizeProtocol(final String protocol) {
+        if (StringUtils.isBlank(protocol)) {
+            return DEFAULT_PROTOCOL;
+        }
+        String scheme = StringUtils.stripEnd(StringUtils.stripEnd(protocol.trim(), "/"), ":");
+        if (scheme.isEmpty()) {
+            return DEFAULT_PROTOCOL;
+        }
+        return scheme + "://";
+    }
+    
     /**
      * class builder.
      *
@@ -430,6 +617,18 @@ public final class Upstream {
      */
     public static Builder builder() {
         return new Builder();
+    }
+
+    /**
+     * Get the current immutable logical target identity.
+     *
+     * @return the logical target identity
+     */
+    public UpstreamIdentity identity() {
+        if (Objects.isNull(identity)) {
+            identity = new UpstreamIdentity(protocol, url, group, version, buildDomain());
+        }
+        return identity;
     }
 
     @Override
@@ -441,12 +640,12 @@ public final class Upstream {
             return false;
         }
         Upstream that = (Upstream) o;
-        return Objects.equals(url, that.url) && Objects.equals(protocol, that.protocol) && Objects.equals(weight, that.weight);
+        return identity().equals(that.identity());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(protocol, url, weight);
+        return identity().hashCode();
     }
 
     @Override
@@ -462,9 +661,27 @@ public final class Upstream {
                 + ", version='" + version
                 + '}';
     }
+    
+    /**
+     * Immutable selector-scoped domain cache entry.
+     */
+    private static final class SelectorKey {
+
+        private final String selectorId;
+
+        private final String url;
+
+        private final String key;
+
+        private SelectorKey(final String selectorId, final String url, final String key) {
+            this.selectorId = selectorId;
+            this.url = url;
+            this.key = key;
+        }
+    }
 
     /**
-     * class builder.
+     * Class builder.
      */
     public static final class Builder {
 
@@ -514,11 +731,26 @@ public final class Upstream {
         private Boolean gray = false;
 
         /**
+         * health check enabled.
+         */
+        private boolean healthCheckEnabled = true;
+
+        /**
+         * draining.
+         */
+        private boolean draining;
+
+        /**
+         * ready.
+         */
+        private boolean ready = true;
+
+        /**
          * no args constructor.
          */
         private Builder() {
         }
-
+        
         /**
          * build new Object.
          *
@@ -527,7 +759,7 @@ public final class Upstream {
         public Upstream build() {
             return new Upstream(this);
         }
-
+        
         /**
          * build protocol.
          *
@@ -538,7 +770,7 @@ public final class Upstream {
             this.protocol = protocol;
             return this;
         }
-
+        
         /**
          * build url.
          *
@@ -549,7 +781,7 @@ public final class Upstream {
             this.url = url;
             return this;
         }
-
+        
         /**
          * build weight.
          *
@@ -560,7 +792,7 @@ public final class Upstream {
             this.weight = weight;
             return this;
         }
-
+        
         /**
          * build status.
          *
@@ -571,7 +803,7 @@ public final class Upstream {
             this.status = status;
             return this;
         }
-
+        
         /**
          * build timestamp.
          *
@@ -582,7 +814,7 @@ public final class Upstream {
             this.timestamp = timestamp;
             return this;
         }
-
+        
         /**
          * build warmup.
          *
@@ -593,7 +825,7 @@ public final class Upstream {
             this.warmup = warmup;
             return this;
         }
-
+        
         /**
          * build group.
          *
@@ -604,7 +836,7 @@ public final class Upstream {
             this.group = group;
             return this;
         }
-
+        
         /**
          * build version.
          *
@@ -615,8 +847,8 @@ public final class Upstream {
             this.version = version;
             return this;
         }
-
-
+        
+        
         /**
          * build gray.
          *
@@ -625,6 +857,39 @@ public final class Upstream {
          */
         public Builder gray(final Boolean gray) {
             this.gray = gray;
+            return this;
+        }
+
+        /**
+         * build healthCheckEnabled.
+         *
+         * @param healthCheckEnabled healthCheckEnabled
+         * @return this builder
+         */
+        public Builder healthCheckEnabled(final boolean healthCheckEnabled) {
+            this.healthCheckEnabled = healthCheckEnabled;
+            return this;
+        }
+
+        /**
+         * build draining.
+         *
+         * @param draining draining
+         * @return this builder
+         */
+        public Builder draining(final boolean draining) {
+            this.draining = draining;
+            return this;
+        }
+
+        /**
+         * build ready.
+         *
+         * @param ready ready
+         * @return this builder
+         */
+        public Builder ready(final boolean ready) {
+            this.ready = ready;
             return this;
         }
 

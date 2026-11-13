@@ -20,7 +20,7 @@
     <parent>
         <groupId>org.apache.shenyu</groupId>
         <artifactId>shenyu</artifactId>
-        <version>2.7.0-unicom-snapshot</version>
+        <version>2.7.2-unicom-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>shenyu-plugin</artifactId>
@@ -28,13 +28,10 @@
 
     <modules>
         <module>shenyu-plugin-api</module>
-        <module>shenyu-plugin-api-custom</module>
         <module>shenyu-plugin-wasm-api</module>
         <module>shenyu-plugin-base</module>
         <module>shenyu-plugin-wasm-base</module>
         <module>shenyu-plugin-httpclient</module>
-        <module>shenyu-plugin-license</module>
-        <module>shenyu-plugin-token-info</module>
         <module>shenyu-plugin-rewrite</module>
         <module>shenyu-plugin-waf</module>
         <module>shenyu-plugin-global</module>
@@ -46,12 +43,19 @@
         <module>shenyu-plugin-param-mapping</module>
         <module>shenyu-plugin-uri</module>
         <module>shenyu-plugin-metrics</module>
+        <module>shenyu-plugin-tracing</module>
         <module>shenyu-plugin-cache</module>
         <module>shenyu-plugin-logging</module>
         <module>shenyu-plugin-mock</module>
         <module>shenyu-plugin-proxy</module>
         <module>shenyu-plugin-security</module>
         <module>shenyu-plugin-fault-tolerance</module>
+        <module>shenyu-plugin-ai</module>
+        <module>shenyu-plugin-agent-gateway</module>
+        <module>shenyu-plugin-mcp-server</module>
+        <module>shenyu-plugin-api-custom</module>
+        <module>shenyu-plugin-license</module>
+        <module>shenyu-plugin-token-info</module>
         <module>shenyu-plugin-frequencylimiter</module>
         <module>shenyu-plugin-encrypt</module>
         <module>shenyu-plugin-custom-sign</module>

@@ -17,8 +17,16 @@
 
 package org.apache.shenyu.plugin.api.utils;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
@@ -27,12 +35,10 @@ import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.ReflectUtils;
 import org.springframework.util.LinkedMultiValueMap;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 
 /**
  * Common rpc parameter builder utils.
@@ -41,6 +47,11 @@ public final class BodyParamUtils {
 
     private static final Pattern QUERY_PARAM_PATTERN = Pattern.compile("([^&=]+)(=?)([^&]+)?");
     
+    // Caffeine cache with maximum size of 5000
+    private static final Cache<String, Boolean> BASE_TYPE_CACHE = Caffeine.newBuilder()
+            .maximumSize(5000)
+            .build();
+
     private BodyParamUtils() {
     }
 
@@ -54,10 +65,10 @@ public final class BodyParamUtils {
         LinkedMultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         Matcher matcher = QUERY_PARAM_PATTERN.matcher(param);
         while (matcher.find()) {
-            String name = matcher.group(1);
+            String name = URLDecoder.decode(matcher.group(1), StandardCharsets.UTF_8);
             String eq = matcher.group(2);
             String value = matcher.group(3);
-            params.add(name, value != null ? value : (StringUtils.isNotBlank(eq) ? "" : null));
+            params.add(name, Objects.nonNull(value) ? URLDecoder.decode(value, StandardCharsets.UTF_8) : (StringUtils.isNotBlank(eq) ? "" : null));
         }
         return params;
     }
@@ -105,7 +116,7 @@ public final class BodyParamUtils {
             paramTypeList.addAll(Arrays.asList(StringUtils.split(parameterTypes, ",")));
         }
 
-        if (paramTypeList.size() == 1 && !isBaseType(paramTypeList.get(0))) {
+        if (!isNameMapping(parameterTypes) && paramTypeList.size() == 1 && !isBaseType(paramTypeList.get(0))) {
             return buildSingleParameter(body, parameterTypes);
         }
         Map<String, Object> paramMap = GsonUtils.getInstance().toObjectMap(body);
@@ -127,6 +138,7 @@ public final class BodyParamUtils {
         return parameterTypes.startsWith("{") && parameterTypes.endsWith("}");
     }
 
+
     /**
      * isBaseType.
      *
@@ -134,10 +146,12 @@ public final class BodyParamUtils {
      * @return whether the base type is.
      */
     private static boolean isBaseType(final String paramType) {
-        try {
-            return ReflectUtils.isPrimitives(ClassUtils.getClass(paramType));
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
+        return BASE_TYPE_CACHE.get(paramType, key -> {
+            try {
+                return ReflectUtils.isPrimitives(ClassUtils.getClass(key));
+            } catch (ClassNotFoundException e) {
+                return false;
+            }
+        });
     }
 }
