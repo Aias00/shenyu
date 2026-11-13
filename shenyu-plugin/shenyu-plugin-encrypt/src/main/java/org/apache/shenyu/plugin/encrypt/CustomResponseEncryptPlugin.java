@@ -172,19 +172,19 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                                    final SelectorData selector,
                                    final RuleData rule) {
-        LOG.info("开始处理响应报文加密逻辑");
+        LOG.debug("开始处理响应报文加密逻辑");
         final ShenyuContext shenyuContext = exchange.getAttribute(Constants.CONTEXT);
         assert shenyuContext != null;
         String appKey = shenyuContext.getAppKey();
         String urlPath = exchange.getRequest().getURI().getPath();
         if (StringUtils.isEmpty(appKey)) {
-            LOG.info("处理响应报文加密逻辑, appKey is null");
+            LOG.debug("处理响应报文加密逻辑, appKey is null");
             return chain.execute(exchange);
         }
         ReactiveRedisTemplate redisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class,
                 "CustomEncryptPluginReactiveRedisTemplate");
         if (Objects.isNull(redisTemplate)) {
-            LOG.info("处理响应报文加密逻辑, redisTemplate is null");
+            LOG.debug("处理响应报文加密逻辑, redisTemplate is null");
             return chain.execute(exchange);
         }
         return handleApplierEncryptConfig(exchange, chain, appKey, urlPath, redisTemplate);
@@ -199,7 +199,7 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
                 .switchIfEmpty(Mono.just(Optional.empty()));
         return mono.flatMap(config -> {
             if (!config.isPresent()) {
-                LOG.info("应用方: {} 未配置有效的密钥信息,不进行请求解密处理", appKey);
+                LOG.debug("应用方: {} 未配置有效的密钥信息,不进行请求解密处理", appKey);
                 return chain.execute(exchange);
             }
             return handleApplierServerEncryptConfig(exchange, chain, appKey, urlPath, redisTemplate, config);
@@ -216,7 +216,7 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
                 .switchIfEmpty(Mono.just(Optional.empty()));
         return applierServerEncryptMono.flatMap(serverConfig -> {
             if (!serverConfig.isPresent()) {
-                LOG.info("应用方: {} 对服务: {}未配置有效的密钥信息,不进行返回加密处理", appKey, urlPath);
+                LOG.debug("应用方: {} 对服务: {}未配置有效的密钥信息,不进行返回加密处理", appKey, urlPath);
                 return chain.execute(exchange);
             }
             return processEncryptConfig(exchange, chain, appKey, urlPath, config, serverConfig);
@@ -228,19 +228,19 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
                                             final Optional<List<Object>> config,
                                             final Optional<Object> serverConfig) {
         String serverConfigInfo = GsonUtils.getInstance().toJson(serverConfig.get());
-        LOG.info("应用方: {} 对服务: {}配置的加密信息: {}", appKey, urlPath, serverConfigInfo);
+        LOG.debug("应用方: {} 对服务: {}配置的加密信息: {}", appKey, urlPath, serverConfigInfo);
         ApplierServerEncryptConfig applierServerEncryptConfig =
                 GsonUtils.getInstance().fromJson(serverConfigInfo, ApplierServerEncryptConfig.class);
         if (applierServerEncryptConfig == null) {
-            LOG.info("应用方: {} 对服务: {}未配置有效的密钥信息,不进行返回加密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}未配置有效的密钥信息,不进行返回加密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         if (applierServerEncryptConfig.getIsEncrypt() == null || applierServerEncryptConfig.getIsEncrypt() != null && applierServerEncryptConfig.getIsEncrypt() == 0) {
-            LOG.info("应用方: {} 对服务: {}未开启加解密配置,不进行返回加密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}未开启加解密配置,不进行返回加密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         if (applierServerEncryptConfig.getResponseIsEncrypt() == null || applierServerEncryptConfig.getResponseIsEncrypt() != null && applierServerEncryptConfig.getResponseIsEncrypt() == 0) {
-            LOG.info("应用方: {} 对服务: {}没有开启响应加密,不进行返回加密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}没有开启响应加密,不进行返回加密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         return handleEncryptLogic(exchange, chain, config, applierServerEncryptConfig);
@@ -265,7 +265,7 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
             allResponseEncrypt = applierServerEncryptConfig.getAllResponseEncrypt();
         }
         if ((allResponseEncrypt == null || allResponseEncrypt == 0) && StringUtils.isBlank(responseBodyConfig)) {
-            LOG.info("未开启整体返回报文加密 且字段加密设置为空，直接返回原始报文内容");
+            LOG.debug("未开启整体返回报文加密 且字段加密设置为空，直接返回原始报文内容");
             return chain.execute(exchange);
         }
         return chain.execute(exchange.mutate().response(new EncryptResponseDecorator(exchange,
@@ -380,9 +380,9 @@ public class CustomResponseEncryptPlugin extends AbstractShenyuPlugin {
                 paramBodyOriginBody.put("data", JSON.parseObject(result));
             }
             // 出参整体加密，0：不加密，1：加密。 如果需要整体参数加密，将加密的信息整体进行整体加密
-            LOG.info("出参整体是否加密: {}", allResponseEncrypt);
+            LOG.debug("出参整体是否加密: {}", allResponseEncrypt);
             if (allResponseEncrypt != null && allResponseEncrypt == 1) {
-                LOG.info("开始进行出参整体加密");
+                LOG.debug("开始进行出参整体加密");
                 String allEncryptResult = EncryptUtils.encryptContentByEncryptType(responseDecryptType,
                         paramBodyOriginBody.toJSONString(), secretKey);
                 if (StringUtils.isBlank(allEncryptResult)) {

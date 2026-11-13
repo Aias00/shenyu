@@ -62,6 +62,10 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
     
     private static final Logger LOG = LoggerFactory.getLogger(CustomSignPlugin.class);
     
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    private static final TypeReference<List<Map<String, Object>>> APP_LIST_TYPE = new TypeReference<>() { };
+
     private static final List<HttpMessageReader<?>> MESSAGE_READERS = HandlerStrategies.builder().build().messageReaders();
     
     @Override
@@ -107,13 +111,11 @@ public class CustomSignPlugin extends AbstractShenyuPlugin {
             // 在这里处理异步结果 appInfo
             try {
                 String appInfo = GsonUtils.getInstance().toJson(appInfoString.get());
-                LOG.error("appInfo : {}", appInfo);
+                LOG.debug("appInfo : {}", appInfo);
                 // Convert Redis value to List<Map>
-                ObjectMapper objectMapper = new ObjectMapper();
                 List<Map<String, Object>> appList;
                 try {
-                    appList = objectMapper.readValue(appInfo.toString(), new TypeReference<>() {
-                    });
+                    appList = OBJECT_MAPPER.readValue(appInfo, APP_LIST_TYPE);
                 } catch (JsonProcessingException e) {
                     LOG.error("Failed to parse Redis value to List<Map>", e);
                     return chain.execute(exchange);

@@ -19,13 +19,11 @@ package org.apache.shenyu.plugin.cache.redis;
 
 import org.apache.shenyu.plugin.cache.ICache;
 import org.apache.shenyu.plugin.cache.redis.serializer.ShenyuRedisSerializationContext;
-import org.springframework.data.redis.connection.ReactiveRedisConnection;
-import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
-import java.util.Objects;
 
 /**
  * RedisCache.
@@ -34,8 +32,11 @@ public final class RedisCache implements ICache {
 
     private final ReactiveRedisTemplate<String, byte[]> redisTemplate;
 
+    private final LettuceConnectionFactory connectionFactory;
+
     public RedisCache(final RedisConfigProperties redisConfigProperties) {
-        this.redisTemplate = new ReactiveRedisTemplate<>(new RedisConnectionFactory(redisConfigProperties).getLettuceConnectionFactory(),
+        this.connectionFactory = new RedisConnectionFactory(redisConfigProperties).getLettuceConnectionFactory();
+        this.redisTemplate = new ReactiveRedisTemplate<>(connectionFactory,
                 ShenyuRedisSerializationContext.bytesSerializationContext());
     }
 
@@ -76,16 +77,6 @@ public final class RedisCache implements ICache {
      */
     @Override
     public void close() {
-        if (Objects.isNull(this.redisTemplate)) {
-            return;
-        }
-        final ReactiveRedisConnectionFactory connectionFactory = this.redisTemplate.getConnectionFactory();
-        try {
-            ReactiveRedisConnection connection = connectionFactory.getReactiveConnection();
-            connection.close();
-            connection = connectionFactory.getReactiveClusterConnection();
-            connection.close();
-        } catch (Exception ignored) {
-        }
+        connectionFactory.destroy();
     }
 }

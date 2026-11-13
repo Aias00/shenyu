@@ -63,13 +63,7 @@ public final class MemoryCache implements ICache {
      */
     @Override
     public Mono<Boolean> isExist(final String key) {
-        final Cache<String, byte[]> cache = this.mainCache.get(key);
-        if (Objects.isNull(cache) || !cache.asMap().containsKey(key)) {
-            // remove from main cache
-            this.mainCache.remove(key);
-            return Mono.fromCallable(() -> Boolean.FALSE).subscribeOn(Schedulers.boundedElastic());
-        }
-        return Mono.fromCallable(() -> Boolean.TRUE).subscribeOn(Schedulers.boundedElastic());
+        return Mono.fromSupplier(() -> Objects.nonNull(getCachedData(key)));
     }
 
     /**
@@ -80,12 +74,19 @@ public final class MemoryCache implements ICache {
      */
     @Override
     public Mono<byte[]> getData(final String key) {
-        return isExist(key).mapNotNull(exist -> {
-            if (exist) {
-                return this.mainCache.get(key).asMap().get(key);
-            }
+        return Mono.fromSupplier(() -> getCachedData(key));
+    }
+
+    private byte[] getCachedData(final String key) {
+        final Cache<String, byte[]> cache = this.mainCache.get(key);
+        if (Objects.isNull(cache)) {
             return null;
-        });
+        }
+        final byte[] data = cache.getIfPresent(key);
+        if (Objects.isNull(data)) {
+            this.mainCache.remove(key, cache);
+        }
+        return data;
     }
 
     /**

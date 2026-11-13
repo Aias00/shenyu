@@ -56,80 +56,102 @@ public class CustomSignPluginHandler implements PluginDataHandler {
     private static final Logger LOG = LoggerFactory.getLogger(CustomSignPluginHandler.class);
 
     @Override
-    public void handlerPlugin(final PluginData pluginData) {
-        if (Objects.nonNull(pluginData) && pluginData.getEnabled()) {
+    public synchronized void handlerPlugin(final PluginData pluginData) {
+        if (Objects.nonNull(pluginData) && Boolean.TRUE.equals(pluginData.getEnabled())) {
             //init redis
             CustomSignPluginConfig pluginConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(), CustomSignPluginConfig.class);
             //spring data redisTemplate.
-            if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "CustomSignPluginReactiveRedisTemplate")) || Objects.isNull(
-                    Singleton.INST.get(CustomSignPluginConfig.class)) || !pluginConfig.equals(Singleton.INST.get(CustomSignPluginConfig.class))) {
+            ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "CustomSignPluginReactiveRedisTemplate");
+            if (previous == null || !pluginConfig.equals(Singleton.INST.get(CustomSignPluginConfig.class))) {
                 LettuceConnectionFactory lettuceConnectionFactory = createLettuceConnectionFactory(pluginConfig);
-                lettuceConnectionFactory.afterPropertiesSet();
-                RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
-                //                Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
-                //                ObjectMapper om = new ObjectMapper();
-                //                // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
-                //                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                //                // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会跑出异常
-                //                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-                //                jacksonSerializer.setObjectMapper(om);
-                
-                // 配置 ObjectMapper
-                ObjectMapper om = new ObjectMapper();
-                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                
-                // 配置更宽松的反序列化设置，避免类型信息不匹配问题
-                om.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-                om.configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false);
-                om.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
-                om.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
-                
-                // 不启用类型信息，因为存储的是简单的 JSON 数据（List<Map>），不需要多态支持
-                // 这样可以避免类型信息格式不匹配导致的反序列化错误
-                // 默认情况下 ObjectMapper 不包含类型信息，这样可以兼容 Redis 中已有的纯 JSON 数据
-                
-                // 通过构造函数注入
-                Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
-                
-                RedisSerializationContext.SerializationPair<String> keySerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
-                RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
-                    @Override
-                    public SerializationPair<String> getKeySerializationPair() {
-                        return keySerializationPair;
-                    }
-                    
-                    @Override
-                    public SerializationPair<Object> getValueSerializationPair() {
-                        return valueSerializationPair;
-                    }
-                    
-                    @Override
-                    public SerializationPair getHashKeySerializationPair() {
-                        return keySerializationPair;
-                    }
-                    
-                    @Override
-                    public SerializationPair getHashValueSerializationPair() {
-                        return hashValueSerializationPair;
-                    }
-                    
-                    @Override
-                    public SerializationPair<String> getStringSerializationPair() {
-                        return keySerializationPair;
-                    }
-                };
-                ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
-                        new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
-                Singleton.INST.single("CustomSignPluginReactiveRedisTemplate", reactiveRedisTemplate);
-                Singleton.INST.single(CustomSignPluginConfig.class, pluginConfig);
+                try {
+                    lettuceConnectionFactory.afterPropertiesSet();
+                    RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
+
+                    // 配置 ObjectMapper
+                    ObjectMapper om = new ObjectMapper();
+                    om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
+
+                    // 配置更宽松的反序列化设置，避免类型信息不匹配问题
+                    om.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+                    om.configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false);
+                    om.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
+                    om.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+
+                    // 不启用类型信息，因为存储的是简单的 JSON 数据（List<Map>），不需要多态支持
+                    // 这样可以避免类型信息格式不匹配导致的反序列化错误
+                    // 默认情况下 ObjectMapper 不包含类型信息，这样可以兼容 Redis 中已有的纯 JSON 数据
+
+                    // 通过构造函数注入
+                    Jackson2JsonRedisSerializer<Object> jacksonSerializer = new Jackson2JsonRedisSerializer<>(om, Object.class);
+
+                    RedisSerializationContext.SerializationPair<String> keySerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
+                    RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
+                    RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
+                    RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
+                        @Override
+                        public SerializationPair<String> getKeySerializationPair() {
+                            return keySerializationPair;
+                        }
+
+                        @Override
+                        public SerializationPair<Object> getValueSerializationPair() {
+                            return valueSerializationPair;
+                        }
+
+                        @Override
+                        public SerializationPair getHashKeySerializationPair() {
+                            return keySerializationPair;
+                        }
+
+                        @Override
+                        public SerializationPair getHashValueSerializationPair() {
+                            return hashValueSerializationPair;
+                        }
+
+                        @Override
+                        public SerializationPair<String> getStringSerializationPair() {
+                            return keySerializationPair;
+                        }
+                    };
+                    ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
+                            new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
+                    Singleton.INST.single("CustomSignPluginReactiveRedisTemplate", reactiveRedisTemplate);
+                    Singleton.INST.single(CustomSignPluginConfig.class, pluginConfig);
+                } catch (RuntimeException ex) {
+                    destroyQuietly(lettuceConnectionFactory);
+                    throw ex;
+                }
+                if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+                    destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+                }
             }
+        } else if (pluginData != null) {
+            removePlugin(pluginData);
         }
     }
+
+    @Override
+    public synchronized void removePlugin(final PluginData pluginData) {
+        ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "CustomSignPluginReactiveRedisTemplate");
+        Singleton.INST.remove("CustomSignPluginReactiveRedisTemplate");
+        Singleton.INST.remove(CustomSignPluginConfig.class.getName());
+        if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+            destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+        }
+    }
+
+    private void destroyQuietly(final LettuceConnectionFactory factory) {
+        try {
+            factory.destroy();
+        } catch (Exception ex) {
+            LOG.warn("Failed to destroy custom-sign Redis connection factory", ex);
+        }
+    }
+
     
     private LettuceConnectionFactory createLettuceConnectionFactory(final CustomSignPluginConfig pluginConfig) {
         LettuceClientConfiguration lettuceClientConfiguration = getLettuceClientConfiguration(pluginConfig);

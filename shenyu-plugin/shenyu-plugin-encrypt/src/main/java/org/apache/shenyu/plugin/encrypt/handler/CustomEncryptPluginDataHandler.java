@@ -29,6 +29,8 @@ import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.base.handler.PluginDataHandler;
 import org.apache.shenyu.plugin.encrypt.config.CustomEncryptConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.RedisClusterConfiguration;
 import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisSentinelConfiguration;
@@ -53,65 +55,95 @@ import java.util.Objects;
  */
 public class CustomEncryptPluginDataHandler implements PluginDataHandler {
 
+    private static final Logger LOG = LoggerFactory.getLogger(CustomEncryptPluginDataHandler.class);
+
     @Override
-    public void handlerPlugin(final PluginData pluginData) {
-        if (Objects.nonNull(pluginData) && pluginData.getEnabled()) {
+    public synchronized void handlerPlugin(final PluginData pluginData) {
+        if (Objects.nonNull(pluginData) && Boolean.TRUE.equals(pluginData.getEnabled())) {
             //init redis
             CustomEncryptConfig pluginConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(),
                     CustomEncryptConfig.class);
             //spring data redisTemplate
-            if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class,
-                    "CustomEncryptPluginReactiveRedisTemplate")) || Objects.isNull(
-                    Singleton.INST.get(CustomEncryptConfig.class)) || !pluginConfig.equals(Singleton.INST.get(CustomEncryptConfig.class))) {
+            ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "CustomEncryptPluginReactiveRedisTemplate");
+            if (previous == null || !pluginConfig.equals(Singleton.INST.get(CustomEncryptConfig.class))) {
                 LettuceConnectionFactory lettuceConnectionFactory = createLettuceConnectionFactory(pluginConfig);
-                lettuceConnectionFactory.afterPropertiesSet();
-                RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
-                ObjectMapper om = new ObjectMapper();
-                Jackson2JsonRedisSerializer<Object> jacksonSerializer =
-                        new Jackson2JsonRedisSerializer<>(om, Object.class);
-                // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
-                om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-                // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会跑出异常
-//                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-                RedisSerializationContext.SerializationPair<String> keySerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
-                RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
-                        RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
-                RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
-                    @Override
-                    public SerializationPair<String> getKeySerializationPair() {
-                        return keySerializationPair;
-                    }
+                try {
+                    lettuceConnectionFactory.afterPropertiesSet();
+                    RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
+                    ObjectMapper om = new ObjectMapper();
+                    Jackson2JsonRedisSerializer<Object> jacksonSerializer =
+                            new Jackson2JsonRedisSerializer<>(om, Object.class);
+                    // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
+                    om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
+                    // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会跑出异常
+    //                om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
+                    RedisSerializationContext.SerializationPair<String> keySerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(stringRedisSerializer);
+                    RedisSerializationContext.SerializationPair<Object> valueSerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
+                    RedisSerializationContext.SerializationPair<Object> hashValueSerializationPair =
+                            RedisSerializationContext.SerializationPair.fromSerializer(jacksonSerializer);
+                    RedisSerializationContext<String, Object> context = new RedisSerializationContext<String, Object>() {
+                        @Override
+                        public SerializationPair<String> getKeySerializationPair() {
+                            return keySerializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<Object> getValueSerializationPair() {
-                        return valueSerializationPair;
-                    }
+                        @Override
+                        public SerializationPair<Object> getValueSerializationPair() {
+                            return valueSerializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair getHashKeySerializationPair() {
-                        return keySerializationPair;
-                    }
+                        @Override
+                        public SerializationPair getHashKeySerializationPair() {
+                            return keySerializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair getHashValueSerializationPair() {
-                        return hashValueSerializationPair;
-                    }
+                        @Override
+                        public SerializationPair getHashValueSerializationPair() {
+                            return hashValueSerializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<String> getStringSerializationPair() {
-                        return keySerializationPair;
-                    }
-                };
-                ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
-                        new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
-                Singleton.INST.single("CustomEncryptPluginReactiveRedisTemplate", reactiveRedisTemplate);
-                Singleton.INST.single(CustomEncryptConfig.class, pluginConfig);
+                        @Override
+                        public SerializationPair<String> getStringSerializationPair() {
+                            return keySerializationPair;
+                        }
+                    };
+                    ReactiveRedisTemplate<String, Object> reactiveRedisTemplate =
+                            new ReactiveRedisTemplate<>(lettuceConnectionFactory, context);
+                    Singleton.INST.single("CustomEncryptPluginReactiveRedisTemplate", reactiveRedisTemplate);
+                    Singleton.INST.single(CustomEncryptConfig.class, pluginConfig);
+                } catch (RuntimeException ex) {
+                    destroyQuietly(lettuceConnectionFactory);
+                    throw ex;
+                }
+                if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+                    destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+                }
             }
+        } else if (pluginData != null) {
+            removePlugin(pluginData);
         }
     }
+
+    @Override
+    public synchronized void removePlugin(final PluginData pluginData) {
+        ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "CustomEncryptPluginReactiveRedisTemplate");
+        Singleton.INST.remove("CustomEncryptPluginReactiveRedisTemplate");
+        Singleton.INST.remove(CustomEncryptConfig.class.getName());
+        if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+            destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+        }
+    }
+
+    private void destroyQuietly(final LettuceConnectionFactory factory) {
+        try {
+            factory.destroy();
+        } catch (Exception ex) {
+            LOG.warn("Failed to destroy encrypt Redis connection factory", ex);
+        }
+    }
+
 
 
     @Override

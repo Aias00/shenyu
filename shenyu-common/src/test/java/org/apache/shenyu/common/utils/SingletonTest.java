@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class SingletonTest {
 
@@ -30,4 +31,14 @@ public class SingletonTest {
         assertNotNull(Singleton.INST.get(this.getClass()));
         assertEquals(this, Singleton.INST.get(this.getClass()));
     }
+
+    @Test
+    public void testRemove() {
+        String key = "SingletonTest.resource";
+        Singleton.INST.single(key, this);
+        Singleton.INST.remove(key);
+        assertNull(Singleton.INST.get(Object.class, key));
+        Singleton.INST.remove(key);
+    }
+
 }

@@ -325,12 +325,26 @@ public class OperationKafkaLogCollectConfig {
                     && Objects.equals(getSampleRate(), that.getSampleRate())
                     && Objects.equals(getBufferQueueSize(), that.getBufferQueueSize())
                     && Objects.equals(getMaxRequestBody(), that.getMaxRequestBody())
-                    && Objects.equals(getMaxResponseBody(), that.getMaxResponseBody());
+                    && Objects.equals(getMaxResponseBody(), that.getMaxResponseBody())
+                    && Objects.equals(getSecurityProtocol(), that.getSecurityProtocol())
+                    && Objects.equals(getSaslMechanism(), that.getSaslMechanism())
+                    && Objects.equals(getUserName(), that.getUserName())
+                    && Objects.equals(getPassWord(), that.getPassWord())
+                    && Objects.equals(getDatabase(), that.getDatabase())
+                    && Objects.equals(getMaster(), that.getMaster())
+                    && Objects.equals(getMode(), that.getMode())
+                    && Objects.equals(getUrl(), that.getUrl())
+                    && Objects.equals(getRedisPassword(), that.getRedisPassword())
+                    && Objects.equals(getMaxIdle(), that.getMaxIdle())
+                    && Objects.equals(getMinIdle(), that.getMinIdle())
+                    && Objects.equals(getMaxActive(), that.getMaxActive())
+                    && Objects.equals(getMaxWait(), that.getMaxWait());
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(topic, compressAlg, namesrvAddr, producerGroup);
+            return Objects.hash(topic, compressAlg, namesrvAddr, producerGroup, securityProtocol, saslMechanism, userName, passWord,
+                    database, master, mode, url, redisPassword, maxIdle, minIdle, maxActive, maxWait);
         }
     }
 

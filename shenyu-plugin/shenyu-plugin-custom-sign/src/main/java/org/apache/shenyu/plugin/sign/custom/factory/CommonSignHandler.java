@@ -57,13 +57,13 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
             String inputSign = getHeaderIgnoreCase(request.getHeaders(), "sign");
             String frontendSign = buildFrontendSignature(request, clientId, clientSecret);
             if (frontendSign.equals(inputSign)) {
-                LOG.error("sign verified with frontend-compatible mode, clientId: {}", clientId);
+                LOG.debug("sign verified with frontend-compatible mode, clientId: {}", clientId);
                 return true;
             }
             String legacySign = buildLegacySignature(request, legacyClientId, clientSecret);
             boolean verified = legacySign.equals(inputSign);
             if (verified) {
-                LOG.error("sign verified with legacy-query mode, clientId: {}", clientId);
+                LOG.debug("sign verified with legacy-query mode, clientId: {}", clientId);
                 return true;
             }
             LOG.error("sign verification failed, path: {}, requestClientId: {}, redisClientId: {}, "
@@ -163,12 +163,14 @@ public class CommonSignHandler implements SignHandler, InitializingBean {
 
             return String.join("=", entry.getKey(), valueStr);
         }).collect(Collectors.joining("&")).trim();
-        LOG.error("build legacy signature, clientId: {}, timestamp: {}, sortedParameterNames: {}, "
-                        + "queryParameterNames: {}, signContentLength: {}, signContentFingerprint: {}, "
-                        + "clientSecretLength: {}",
-                clientId, getHeaderIgnoreCase(request.getHeaders(), "timestamp"), param.keySet(),
-                request.getQueryParams().keySet(), signContent.length(), signFingerprint(signContent),
-                clientSecret.length());
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("build legacy signature, clientId: {}, timestamp: {}, sortedParameterNames: {}, "
+                            + "queryParameterNames: {}, signContentLength: {}, signContentFingerprint: {}, "
+                            + "clientSecretLength: {}",
+                    clientId, getHeaderIgnoreCase(request.getHeaders(), "timestamp"), param.keySet(),
+                    request.getQueryParams().keySet(), signContent.length(), signFingerprint(signContent),
+                    clientSecret.length());
+        }
         String signContentWithSecret = signContent.concat("&" + "clientSecret" + "=" + clientSecret);
         return DigestUtils.md5DigestAsHex(signContentWithSecret.getBytes(StandardCharsets.UTF_8)).toUpperCase();
     }

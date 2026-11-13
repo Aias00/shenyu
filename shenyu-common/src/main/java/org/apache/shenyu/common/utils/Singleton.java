@@ -80,4 +80,13 @@ public enum Singleton {
         return (T) SINGLES.get(key);
     }
 
+    /**
+     * Remove a singleton whose owner has released its resources.
+     *
+     * @param key the key
+     */
+    public void remove(final String key) {
+        SINGLES.remove(key);
+    }
+
 }

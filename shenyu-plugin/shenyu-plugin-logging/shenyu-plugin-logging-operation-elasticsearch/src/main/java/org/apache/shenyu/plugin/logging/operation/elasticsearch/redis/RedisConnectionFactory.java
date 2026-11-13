@@ -24,6 +24,8 @@ import org.apache.shenyu.common.enums.RedisModeEnum;
 import org.apache.shenyu.common.utils.JsonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.data.redis.connection.RedisClusterConfiguration;
 import org.springframework.data.redis.connection.RedisNode;
 import org.springframework.data.redis.connection.RedisPassword;
@@ -51,7 +53,12 @@ public class RedisConnectionFactory {
 
     public RedisConnectionFactory(final RedisConfigProperties redisConfigProperties) {
         lettuceConnectionFactory = createLettuceConnectionFactory(redisConfigProperties);
-        lettuceConnectionFactory.afterPropertiesSet();
+        try {
+            lettuceConnectionFactory.afterPropertiesSet();
+        } catch (RuntimeException ex) {
+            destroyQuietly(lettuceConnectionFactory);
+            throw ex;
+        }
     }
 
     /**
@@ -60,6 +67,21 @@ public class RedisConnectionFactory {
      */
     public LettuceConnectionFactory getLettuceConnectionFactory() {
         return this.lettuceConnectionFactory;
+    }
+
+    /**
+     * Release a Redis factory owned by an operation logging plugin.
+     *
+     * @param factory the factory
+     */
+    public static void destroyQuietly(final ReactiveRedisConnectionFactory factory) {
+        if (factory instanceof DisposableBean) {
+            try {
+                ((DisposableBean) factory).destroy();
+            } catch (Exception ex) {
+                LOG.warn("Failed to destroy operation logging Redis connection factory", ex);
+            }
+        }
     }
 
     private LettuceConnectionFactory createLettuceConnectionFactory(final RedisConfigProperties redisConfigProperties) {

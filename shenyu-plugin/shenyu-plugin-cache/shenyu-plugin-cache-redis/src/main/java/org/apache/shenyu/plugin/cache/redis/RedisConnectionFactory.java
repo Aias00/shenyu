@@ -46,7 +46,16 @@ public class RedisConnectionFactory {
 
     public RedisConnectionFactory(final RedisConfigProperties redisConfigProperties) {
         lettuceConnectionFactory = createLettuceConnectionFactory(redisConfigProperties);
-        lettuceConnectionFactory.afterPropertiesSet();
+        try {
+            lettuceConnectionFactory.afterPropertiesSet();
+        } catch (RuntimeException ex) {
+            try {
+                lettuceConnectionFactory.destroy();
+            } catch (Exception cleanupException) {
+                ex.addSuppressed(cleanupException);
+            }
+            throw ex;
+        }
     }
 
     /**

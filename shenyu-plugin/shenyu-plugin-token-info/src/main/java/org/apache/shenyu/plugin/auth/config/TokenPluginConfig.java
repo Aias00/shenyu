@@ -20,6 +20,7 @@ package org.apache.shenyu.plugin.auth.config;
 import org.apache.shenyu.common.enums.RedisModeEnum;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * The type token plugin config.
@@ -275,6 +276,28 @@ public class TokenPluginConfig implements Serializable {
      */
     public void setInfoKeyName(final String infoKeyName) {
         this.infoKeyName = infoKeyName;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        TokenPluginConfig other = (TokenPluginConfig) obj;
+        return Objects.equals(tokenName, other.tokenName) && Objects.equals(tokenCacheKeyPrefix, other.tokenCacheKeyPrefix)
+                && Objects.equals(infoKeyName, other.infoKeyName) && Objects.equals(database, other.database)
+                && Objects.equals(master, other.master) && Objects.equals(mode, other.mode)
+                && Objects.equals(url, other.url) && Objects.equals(password, other.password)
+                && maxIdle == other.maxIdle && minIdle == other.minIdle
+                && maxActive == other.maxActive;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tokenName, tokenCacheKeyPrefix, infoKeyName, database, master, mode, url, password, maxIdle, minIdle, maxActive);
     }
 
 }

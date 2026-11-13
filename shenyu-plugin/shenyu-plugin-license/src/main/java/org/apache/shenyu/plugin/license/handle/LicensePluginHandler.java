@@ -26,6 +26,8 @@ import org.apache.shenyu.common.utils.GsonUtils;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.base.handler.PluginDataHandler;
 import org.apache.shenyu.plugin.license.config.LicensePluginConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.RedisClusterConfiguration;
 import org.springframework.data.redis.connection.RedisNode;
 import org.springframework.data.redis.connection.RedisPassword;
@@ -46,56 +48,85 @@ import java.util.Objects;
 
 public class LicensePluginHandler implements PluginDataHandler {
 
+    private static final Logger LOG = LoggerFactory.getLogger(LicensePluginHandler.class);
+
     @Override
-    public void handlerPlugin(final PluginData pluginData) {
-        if (Objects.nonNull(pluginData) && pluginData.getEnabled()) {
+    public synchronized void handlerPlugin(final PluginData pluginData) {
+        if (Objects.nonNull(pluginData) && Boolean.TRUE.equals(pluginData.getEnabled())) {
             // init redis
             LicensePluginConfig pluginConfig = GsonUtils.getInstance().fromJson(pluginData.getConfig(),
                     LicensePluginConfig.class);
             // spring data redisTemplate.
-            if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate"))
-                    || Objects.isNull(
-                            Singleton.INST.get(LicensePluginConfig.class))
-                    || !pluginConfig.equals(Singleton.INST.get(LicensePluginConfig.class))) {
+            ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate");
+            if (previous == null || !pluginConfig.equals(Singleton.INST.get(LicensePluginConfig.class))) {
                 LettuceConnectionFactory lettuceConnectionFactory = createLettuceConnectionFactory(pluginConfig);
-                lettuceConnectionFactory.afterPropertiesSet();
-                RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
+                try {
+                    lettuceConnectionFactory.afterPropertiesSet();
+                    RedisSerializer<String> stringRedisSerializer = new StringRedisSerializer();
 
-                RedisSerializationContext.SerializationPair<String> serializationPair = RedisSerializationContext.SerializationPair
-                        .fromSerializer(stringRedisSerializer);
-                RedisSerializationContext<String, String> context = new RedisSerializationContext<>() {
-                    @Override
-                    public SerializationPair<String> getKeySerializationPair() {
-                        return serializationPair;
-                    }
+                    RedisSerializationContext.SerializationPair<String> serializationPair = RedisSerializationContext.SerializationPair
+                            .fromSerializer(stringRedisSerializer);
+                    RedisSerializationContext<String, String> context = new RedisSerializationContext<>() {
+                        @Override
+                        public SerializationPair<String> getKeySerializationPair() {
+                            return serializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<String> getValueSerializationPair() {
-                        return serializationPair;
-                    }
+                        @Override
+                        public SerializationPair<String> getValueSerializationPair() {
+                            return serializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<String> getHashKeySerializationPair() {
-                        return serializationPair;
-                    }
+                        @Override
+                        public SerializationPair<String> getHashKeySerializationPair() {
+                            return serializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<String> getHashValueSerializationPair() {
-                        return serializationPair;
-                    }
+                        @Override
+                        public SerializationPair<String> getHashValueSerializationPair() {
+                            return serializationPair;
+                        }
 
-                    @Override
-                    public SerializationPair<String> getStringSerializationPair() {
-                        return serializationPair;
-                    }
-                };
-                ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
-                        lettuceConnectionFactory, context);
-                Singleton.INST.single("LicensePluginReactiveRedisTemplate", reactiveRedisTemplate);
-                Singleton.INST.single(LicensePluginConfig.class, pluginConfig);
+                        @Override
+                        public SerializationPair<String> getStringSerializationPair() {
+                            return serializationPair;
+                        }
+                    };
+                    ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
+                            lettuceConnectionFactory, context);
+                    Singleton.INST.single("LicensePluginReactiveRedisTemplate", reactiveRedisTemplate);
+                    Singleton.INST.single(LicensePluginConfig.class, pluginConfig);
+                } catch (RuntimeException ex) {
+                    destroyQuietly(lettuceConnectionFactory);
+                    throw ex;
+                }
+                if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+                    destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+                }
             }
+        } else if (pluginData != null) {
+            removePlugin(pluginData);
         }
     }
+
+    @Override
+    public synchronized void removePlugin(final PluginData pluginData) {
+        ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "LicensePluginReactiveRedisTemplate");
+        Singleton.INST.remove("LicensePluginReactiveRedisTemplate");
+        Singleton.INST.remove(LicensePluginConfig.class.getName());
+        if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+            destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+        }
+    }
+
+    private void destroyQuietly(final LettuceConnectionFactory factory) {
+        try {
+            factory.destroy();
+        } catch (Exception ex) {
+            LOG.warn("Failed to destroy license Redis connection factory", ex);
+        }
+    }
+
 
     @Override
     public String pluginNamed() {

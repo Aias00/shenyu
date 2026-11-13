@@ -72,7 +72,9 @@ public class CustomFrequencyLimiterPlugin extends AbstractShenyuPlugin {
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                                    final SelectorData selector,
                                    final RuleData rule) {
-        LOG.info("判断是否触发限流规则-调用频率限制: {}", JsonUtils.toJson(rule));
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("判断是否触发限流规则-调用频率限制: {}", JsonUtils.toJson(rule));
+        }
         CustomRateLimiterHandle limiterHandle = CustomRateLimiterPluginDataHandler.CACHED_HANDLE.get()
                 .obtainHandle(CacheKeyUtils.INST.getKey(rule));
 
@@ -80,7 +82,9 @@ public class CustomFrequencyLimiterPlugin extends AbstractShenyuPlugin {
         return isAllowed(path, limiterHandle)
                 .flatMap(response -> {
                     if (!response.isAllowed()) {
-                        LOG.info("触发了限流规则-调用频率限制: {}", JsonUtils.toJson(rule));
+                        if (LOG.isDebugEnabled()) {
+                            LOG.debug("触发了限流规则-调用频率限制: {}", JsonUtils.toJson(rule));
+                        }
                         ServerHttpRequest modifiedRequest = exchange.getRequest()
                                 .mutate()
                                 .headers(httpHeaders -> httpHeaders.set("frequencyLimiterNotPass", "true"))

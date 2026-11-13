@@ -20,6 +20,7 @@ package org.apache.shenyu.plugin.license.config;
 import org.apache.shenyu.common.enums.RedisModeEnum;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * The type license plugin config.
@@ -206,6 +207,26 @@ public class LicensePluginConfig implements Serializable {
      */
     public void setMaxActive(final int maxActive) {
         this.maxActive = maxActive;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        LicensePluginConfig other = (LicensePluginConfig) obj;
+        return Objects.equals(database, other.database) && Objects.equals(master, other.master)
+                && Objects.equals(mode, other.mode) && Objects.equals(url, other.url)
+                && Objects.equals(password, other.password) && maxIdle == other.maxIdle
+                && minIdle == other.minIdle && maxActive == other.maxActive;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(database, master, mode, url, password, maxIdle, minIdle, maxActive);
     }
 
 }

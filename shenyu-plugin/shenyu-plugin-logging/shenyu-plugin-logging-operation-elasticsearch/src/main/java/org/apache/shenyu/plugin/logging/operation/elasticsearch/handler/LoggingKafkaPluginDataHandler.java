@@ -17,13 +17,13 @@
 
 package org.apache.shenyu.plugin.logging.operation.elasticsearch.handler;
 
+import org.apache.shenyu.common.dto.PluginData;
 import org.apache.shenyu.common.enums.PluginEnum;
 import org.apache.shenyu.common.utils.Singleton;
 import org.apache.shenyu.plugin.logging.common.collector.LogCollector;
 import org.apache.shenyu.plugin.logging.common.handler.AbstractLogPluginDataHandler;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.client.KafkaLogCollectClient;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.collector.OperationKafkaLogCollector;
-import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationElasticSearchLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationKafkaLogCollectConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationKafkaLogCollectConfig.KafkaLogConfig;
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.config.OperationKafkaLogCollectConfig.LogApiConfig;
@@ -32,7 +32,6 @@ import org.apache.shenyu.plugin.logging.operation.elasticsearch.redis.RedisConne
 import org.apache.shenyu.plugin.logging.operation.elasticsearch.redis.serializer.ShenyuRedisSerializationContext;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 
-import java.util.Objects;
 
 
 /**
@@ -41,6 +40,36 @@ import java.util.Objects;
 public class LoggingKafkaPluginDataHandler extends AbstractLogPluginDataHandler<KafkaLogConfig, LogApiConfig> {
 
     private static final KafkaLogCollectClient KAFKA_LOG_COLLECT_CLIENT = new KafkaLogCollectClient();
+
+    @Override
+    public synchronized void handlerPlugin(final PluginData pluginData) {
+        if (pluginData == null) {
+            return;
+        }
+        try {
+            super.handlerPlugin(pluginData);
+        } finally {
+            if (!Boolean.TRUE.equals(pluginData.getEnabled())) {
+                final ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationKafkaRedis");
+                Singleton.INST.remove("OperationKafkaRedis");
+                Singleton.INST.remove("OperationKafkaRedisConfig");
+                Singleton.INST.remove(KafkaLogConfig.class.getName());
+                if (previous != null) {
+                    RedisConnectionFactory.destroyQuietly(previous.getConnectionFactory());
+                }
+            }
+        }
+    }
+
+    @Override
+    public synchronized void removePlugin(final PluginData pluginData) {
+        if (pluginData != null) {
+            PluginData disabled = new PluginData();
+            disabled.setId(pluginData.getId());
+            disabled.setEnabled(false);
+            handlerPlugin(disabled);
+        }
+    }
 
     /**
      * logCollector.
@@ -56,7 +85,7 @@ public class LoggingKafkaPluginDataHandler extends AbstractLogPluginDataHandler<
      * @param globalLogConfig globalLogConfig
      */
     @Override
-    protected void doRefreshConfig(final OperationKafkaLogCollectConfig.KafkaLogConfig globalLogConfig) {
+    protected synchronized void doRefreshConfig(final OperationKafkaLogCollectConfig.KafkaLogConfig globalLogConfig) {
         OperationKafkaLogCollectConfig.INSTANCE.setKafkaLogConfig(globalLogConfig);
         KAFKA_LOG_COLLECT_CLIENT.initClient(globalLogConfig);
         
@@ -65,19 +94,32 @@ public class LoggingKafkaPluginDataHandler extends AbstractLogPluginDataHandler<
         redisConfigProperties.setPassword(globalLogConfig.getRedisPassword());
         redisConfigProperties.setDatabase(globalLogConfig.getDatabase());
         redisConfigProperties.setMode(globalLogConfig.getMode());
+        redisConfigProperties.setMaster(globalLogConfig.getMaster());
         redisConfigProperties.setMaxIdle(globalLogConfig.getMaxIdle());
         redisConfigProperties.setMaxActive(globalLogConfig.getMaxActive());
         redisConfigProperties.setMaxWait(globalLogConfig.getMaxWait());
         redisConfigProperties.setMinIdle(globalLogConfig.getMinIdle());
         
-        if (Objects.isNull(Singleton.INST.get(ReactiveRedisTemplate.class, "OperationKafkaRedis")) || Objects.isNull(
-                Singleton.INST.get(RedisConfigProperties.class, "OperationKafkaRedisConfig")) || !redisConfigProperties.equals(Singleton.INST.get(RedisConfigProperties.class))) {
+        refreshRedisTemplate(redisConfigProperties);
+    }
+
+    synchronized void refreshRedisTemplate(final RedisConfigProperties redisConfigProperties) {
+        final ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class, "OperationKafkaRedis");
+        if (previous == null || !redisConfigProperties.equals(Singleton.INST.get(RedisConfigProperties.class, "OperationKafkaRedisConfig"))) {
             final RedisConnectionFactory redisConnectionFactory = new RedisConnectionFactory(redisConfigProperties);
-            ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
-                    redisConnectionFactory.getLettuceConnectionFactory(),
-                    ShenyuRedisSerializationContext.stringSerializationContext());
-            Singleton.INST.single("OperationKafkaRedis", reactiveRedisTemplate);
-            Singleton.INST.single("OperationKafkaRedisConfig", redisConfigProperties);
+            try {
+                ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ReactiveRedisTemplate<>(
+                        redisConnectionFactory.getLettuceConnectionFactory(),
+                        ShenyuRedisSerializationContext.stringSerializationContext());
+                Singleton.INST.single("OperationKafkaRedis", reactiveRedisTemplate);
+                Singleton.INST.single("OperationKafkaRedisConfig", redisConfigProperties);
+            } catch (RuntimeException ex) {
+                RedisConnectionFactory.destroyQuietly(redisConnectionFactory.getLettuceConnectionFactory());
+                throw ex;
+            }
+            if (previous != null) {
+                RedisConnectionFactory.destroyQuietly(previous.getConnectionFactory());
+            }
         }
     }
 

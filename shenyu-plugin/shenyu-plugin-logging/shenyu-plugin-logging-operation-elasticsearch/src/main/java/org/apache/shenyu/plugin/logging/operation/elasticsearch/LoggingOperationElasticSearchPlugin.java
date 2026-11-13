@@ -104,7 +104,7 @@ public class LoggingOperationElasticSearchPlugin extends AbstractLoggingPlugin<O
         String requestMethod = request.getMethod().name();
         String requestUri = request.getURI().getRawPath();
         String userId = request.getHeaders().getFirst("userId");
-        String userName = request.getHeaders().getFirst("userName");
+        String userName = StringUtils.defaultIfBlank(request.getHeaders().getFirst("userName"), "游客");
         String deptId = request.getHeaders().getFirst("deptId");
         String tenantId = request.getHeaders().getFirst("tenantId");
         LOG.debug("request method: {}, request uri: {}", requestMethod, requestUri);

@@ -27,18 +27,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.redis.connection.ReactiveRedisClusterConnection;
-import org.springframework.data.redis.connection.ReactiveRedisConnection;
-import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
-import org.springframework.data.redis.core.ReactiveRedisTemplate;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 import redis.embedded.RedisServer;
 
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * RedisCacheTest.
@@ -74,20 +71,14 @@ public class RedisCacheTest {
     }
 
     @Test
-    public void closeCache() throws NoSuchFieldException, IllegalAccessException {
+    public void closeCache() {
         final ICache cache = new RedisCache(getConfig());
+        LettuceConnectionFactory factory = (LettuceConnectionFactory) ReflectionTestUtils.getField(cache, "connectionFactory");
+        assertTrue(factory.isRunning());
         cache.close();
-        final Field redisTemplate = RedisCache.class.getDeclaredField("redisTemplate");
-        redisTemplate.setAccessible(true);
-        redisTemplate.set(cache, null);
+        assertFalse(factory.isRunning());
         cache.close();
-        final ReactiveRedisTemplate reactiveRedisTemplate = mock(ReactiveRedisTemplate.class);
-        final ReactiveRedisConnectionFactory redisConnectionFactory = mock(ReactiveRedisConnectionFactory.class);
-        redisTemplate.set(cache, reactiveRedisTemplate);
-        when(reactiveRedisTemplate.getConnectionFactory()).thenReturn(redisConnectionFactory);
-        when(redisConnectionFactory.getReactiveClusterConnection()).thenReturn(mock(ReactiveRedisClusterConnection.class));
-        when(redisConnectionFactory.getReactiveConnection()).thenReturn(mock(ReactiveRedisConnection.class));
-        cache.close();
+        assertFalse(factory.isRunning());
     }
 
     @Test

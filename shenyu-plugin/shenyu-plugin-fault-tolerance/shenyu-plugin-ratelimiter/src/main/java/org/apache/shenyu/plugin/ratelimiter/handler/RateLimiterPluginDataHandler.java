@@ -32,6 +32,9 @@ import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.cache.redis.RedisConfigProperties;
 import org.apache.shenyu.plugin.cache.redis.RedisConnectionFactory;
 import org.apache.shenyu.plugin.cache.redis.serializer.ShenyuRedisSerializationContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 
 import java.util.Objects;
@@ -43,10 +46,13 @@ import java.util.function.Supplier;
  */
 public class RateLimiterPluginDataHandler implements PluginDataHandler {
 
+
     public static final Supplier<CommonHandleCache<String, RateLimiterHandle>> CACHED_HANDLE = new BeanHolder<>(CommonHandleCache::new);
 
+    private static final Logger LOG = LoggerFactory.getLogger(RateLimiterPluginDataHandler.class);
+
     @Override
-    public void handlerPlugin(final PluginData pluginData) {
+    public synchronized void handlerPlugin(final PluginData pluginData) {
         if (Objects.nonNull(pluginData) && Boolean.TRUE.equals(pluginData.getEnabled())) {
             //init redis
             RedisConfigProperties redisConfigProperties = GsonUtils.getInstance().fromJson(pluginData.getConfig(), RedisConfigProperties.class);
@@ -55,12 +61,41 @@ public class RateLimiterPluginDataHandler implements PluginDataHandler {
                     || Objects.isNull(Singleton.INST.get(RedisConfigProperties.class))
                     || !redisConfigProperties.equals(Singleton.INST.get(RedisConfigProperties.class))) {
                 final RedisConnectionFactory redisConnectionFactory = new RedisConnectionFactory(redisConfigProperties);
-                ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ShenyuReactiveRedisTemplate<>(
-                        redisConnectionFactory.getLettuceConnectionFactory(),
-                        ShenyuRedisSerializationContext.stringSerializationContext());
-                Singleton.INST.single(ReactiveRedisTemplate.class, reactiveRedisTemplate);
-                Singleton.INST.single(RedisConfigProperties.class, redisConfigProperties);
+                ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class);
+                try {
+                    ReactiveRedisTemplate<String, String> reactiveRedisTemplate = new ShenyuReactiveRedisTemplate<>(
+                            redisConnectionFactory.getLettuceConnectionFactory(),
+                            ShenyuRedisSerializationContext.stringSerializationContext());
+                    Singleton.INST.single(ReactiveRedisTemplate.class, reactiveRedisTemplate);
+                    Singleton.INST.single(RedisConfigProperties.class, redisConfigProperties);
+                } catch (RuntimeException ex) {
+                    destroyQuietly(redisConnectionFactory.getLettuceConnectionFactory());
+                    throw ex;
+                }
+                if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+                    destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+                }
             }
+        } else if (pluginData != null) {
+            removePlugin(pluginData);
+        }
+    }
+
+    @Override
+    public synchronized void removePlugin(final PluginData pluginData) {
+        ReactiveRedisTemplate<?, ?> previous = Singleton.INST.get(ReactiveRedisTemplate.class);
+        Singleton.INST.remove(ReactiveRedisTemplate.class.getName());
+        Singleton.INST.remove(RedisConfigProperties.class.getName());
+        if (previous != null && previous.getConnectionFactory() instanceof LettuceConnectionFactory) {
+            destroyQuietly((LettuceConnectionFactory) previous.getConnectionFactory());
+        }
+    }
+
+    private void destroyQuietly(final LettuceConnectionFactory factory) {
+        try {
+            factory.destroy();
+        } catch (Exception ex) {
+            LOG.warn("Failed to destroy rate limiter Redis connection factory", ex);
         }
     }
 

@@ -128,12 +128,14 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
                 GsonUtils.getInstance().fromJson(applierServerEncryptConfig.getParamBodyConfig(),
                         ApplierEncryptConfigPostJsonVo.class);
         // 原始待解密内容
-        LOG.info("paramBody为:{}", paramBody);
+        LOG.debug("paramBody为:{}", paramBody);
         JSONObject paramBodyOrignBody = JSON.parseObject(paramBody);
         List<ApplierEncryptConfigPostJsonVo> childList = paramBodyConfig.getChildList();
         for (ApplierEncryptConfigPostJsonVo info : childList) {
             // 待解密的原始内容
-            LOG.info("参数配置内容为:{}", GsonUtils.getGson().toJson(info));
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("参数配置内容为:{}", GsonUtils.getGson().toJson(info));
+            }
             String beforeParam = paramBodyOrignBody.getString(info.getName());
             // 解密后的内容
             String paramQueryContent = EncryptUtils.decryptContentByEncryptType(paramDecryptType, beforeParam,
@@ -238,14 +240,14 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                      final SelectorData selector,
                      final RuleData rule) {
-        LOG.info("开始处理请求参数解密插件逻辑");
+        LOG.debug("开始处理请求参数解密插件逻辑");
         final ShenyuContext shenyuContext = exchange.getAttribute(Constants.CONTEXT);
         assert shenyuContext != null;
         String appKey = shenyuContext.getAppKey();
         ServerHttpRequest request = exchange.getRequest();
         String urlPath = request.getURI().getPath();
         if (StringUtils.isEmpty(appKey)) {
-            LOG.info("处理请求参数解密插件逻辑, appKey is null");
+            LOG.debug("处理请求参数解密插件逻辑, appKey is null");
             return chain.execute(exchange);
         }
         return handleRedisTemplate(exchange, chain, appKey, urlPath);
@@ -256,7 +258,7 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
         ReactiveRedisTemplate redisTemplate = Singleton.INST.get(ReactiveRedisTemplate.class,
                 "CustomEncryptPluginReactiveRedisTemplate");
         if (ObjectUtil.isNull(redisTemplate)) {
-            LOG.info("处理请求参数解密插件逻辑, redisTemplate is null");
+            LOG.debug("处理请求参数解密插件逻辑, redisTemplate is null");
             return chain.execute(exchange);
         }
         String applierEncryptKey = APPLIER_ENCRYPT_CONFIG + appKey;
@@ -269,7 +271,7 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
     private Mono<Void> handleConfig(final ServerWebExchange exchange, final ShenyuPluginChain chain,
                                     final String appKey, final String urlPath, final Optional<List<Object>> config) {
         if (!config.isPresent()) {
-            LOG.info("应用方: {} 未配置有效的密钥信息,不进行请求解密处理", appKey);
+            LOG.debug("应用方: {} 未配置有效的密钥信息,不进行请求解密处理", appKey);
             return chain.execute(exchange);
         }
         String applierServerEncryptKey = APPLIER_SERVER_ENCRYPT_CONFIG + appKey + ":" + urlPath;
@@ -287,23 +289,23 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
                                           final Optional<Object> serverConfig,
                                           final Optional<List<Object>> config) {
         if (!serverConfig.isPresent()) {
-            LOG.info("应用方: {} 对服务: {}未配置有效的密钥信息,不进行请求解密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}未配置有效的密钥信息,不进行请求解密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         String serverConfigInfo = GsonUtils.getInstance().toJson(serverConfig.get());
-        LOG.info("应用方: {} 对服务: {}配置信息: {}", appKey, urlPath, serverConfigInfo);
+        LOG.debug("应用方: {} 对服务: {}配置信息: {}", appKey, urlPath, serverConfigInfo);
         ApplierServerEncryptConfig applierServerEncryptConfig =
                 GsonUtils.getInstance().fromJson(serverConfigInfo, ApplierServerEncryptConfig.class);
         if (applierServerEncryptConfig == null) {
-            LOG.info("应用方: {} 对服务: {}未配置有效的密钥信息,不进行请求解密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}未配置有效的密钥信息,不进行请求解密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         if (applierServerEncryptConfig.getIsEncrypt() == null || applierServerEncryptConfig.getIsEncrypt() != null && applierServerEncryptConfig.getIsEncrypt() == 0) {
-            LOG.info("应用方: {} 对服务: {}未开启加解密配置,不进行请求解密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}未开启加解密配置,不进行请求解密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         if (applierServerEncryptConfig.getResponseIsEncrypt() == null || applierServerEncryptConfig.getRequestIsEncrypt() != null && applierServerEncryptConfig.getRequestIsEncrypt() == 0) {
-            LOG.info("应用方: {} 对服务: {}没有开启请求参数加密,不进行请求解密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}没有开启请求参数加密,不进行请求解密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         return handleEncryptConfig(exchange, chain, appKey, urlPath, config, applierServerEncryptConfig);
@@ -315,7 +317,7 @@ public class CustomEncryptPlugin extends AbstractShenyuPlugin {
                                            final ApplierServerEncryptConfig applierServerEncryptConfig) {
         String configInfo = GsonUtils.getInstance().toJson(config.get());
         if (ObjectUtil.isEmpty(configInfo)) {
-            LOG.info("应用方: {} 对服务: {}没有配置请求参数加密,不进行请求解密处理", appKey, urlPath);
+            LOG.debug("应用方: {} 对服务: {}没有配置请求参数加密,不进行请求解密处理", appKey, urlPath);
             return chain.execute(exchange);
         }
         ApplierEncryptConfig applierEncryptConfig = GsonUtils.getInstance().fromJson(configInfo,

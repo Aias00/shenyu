@@ -20,6 +20,7 @@ package org.apache.shenyu.plugin.encrypt.config;
 import org.apache.shenyu.common.enums.RedisModeEnum;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * The custom encrypt plugin config.
@@ -207,5 +208,25 @@ public class CustomEncryptConfig implements Serializable {
         this.maxActive = maxActive;
     }
 
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        CustomEncryptConfig other = (CustomEncryptConfig) obj;
+        return Objects.equals(database, other.database) && Objects.equals(master, other.master)
+                && Objects.equals(mode, other.mode) && Objects.equals(url, other.url)
+                && Objects.equals(password, other.password) && maxIdle == other.maxIdle
+                && minIdle == other.minIdle && maxActive == other.maxActive;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(database, master, mode, url, password, maxIdle, minIdle, maxActive);
+    }
 
 }

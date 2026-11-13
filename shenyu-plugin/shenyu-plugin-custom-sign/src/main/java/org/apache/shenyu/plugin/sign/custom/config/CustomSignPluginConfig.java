@@ -20,6 +20,7 @@ package org.apache.shenyu.plugin.sign.custom.config;
 import org.apache.shenyu.common.enums.RedisModeEnum;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * 签名插件配置信息.
@@ -240,4 +241,26 @@ public class CustomSignPluginConfig implements Serializable {
     public void setCacheKey(final String cacheKey) {
         this.cacheKey = cacheKey;
     }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        CustomSignPluginConfig other = (CustomSignPluginConfig) obj;
+        return Objects.equals(cacheKey, other.cacheKey) && Objects.equals(database, other.database)
+                && Objects.equals(master, other.master) && Objects.equals(mode, other.mode)
+                && Objects.equals(url, other.url) && Objects.equals(password, other.password)
+                && maxIdle == other.maxIdle && minIdle == other.minIdle
+                && maxActive == other.maxActive && Objects.equals(delayMills, other.delayMills);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cacheKey, database, master, mode, url, password, maxIdle, minIdle, maxActive, delayMills);
+    }
+
 }

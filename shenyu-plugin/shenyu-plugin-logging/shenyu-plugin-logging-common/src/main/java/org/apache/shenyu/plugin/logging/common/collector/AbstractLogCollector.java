@@ -53,36 +53,52 @@ public abstract class AbstractLogCollector<T extends AbstractLogConsumeClient<?,
 
     private static final Logger LOG = LoggerFactory.getLogger(AbstractLogCollector.class);
 
-    private int bufferSize;
+    private volatile int bufferSize;
 
-    private BlockingQueue<L> bufferQueue;
+    // Keep queued logs when capacity changes; collect enforces the configured limit.
+    private final BlockingQueue<L> bufferQueue = new LinkedBlockingDeque<>();
 
-    private long lastPushTime;
+    private ShenyuThreadPoolExecutor threadExecutor;
 
-    private final AtomicBoolean started = new AtomicBoolean(true);
+    private volatile AtomicBoolean started = new AtomicBoolean(false);
 
     @Override
-    public void start() {
-        bufferSize = getLogCollectConfig().getBufferQueueSize();
-        bufferQueue = new LinkedBlockingDeque<>(bufferSize);
+    public synchronized void start() {
+        int configuredSize = getLogCollectConfig().getBufferQueueSize();
+        if (configuredSize <= 0) {
+            throw new IllegalArgumentException("Log buffer queue size must be positive");
+        }
+        bufferSize = configuredSize;
+        if (started.get()) {
+            return;
+        }
         ShenyuConfig config = Optional.ofNullable(Singleton.INST.get(ShenyuConfig.class)).orElse(new ShenyuConfig());
         final ShenyuConfig.SharedPool sharedPool = config.getSharedPool();
-        ShenyuThreadPoolExecutor threadExecutor = new ShenyuThreadPoolExecutor(sharedPool.getCorePoolSize(),
+        threadExecutor = new ShenyuThreadPoolExecutor(sharedPool.getCorePoolSize(),
                 sharedPool.getMaximumPoolSize(), sharedPool.getKeepAliveTime(), TimeUnit.MILLISECONDS,
                 new MemorySafeTaskQueue<>(Constants.THE_256_MB),
                 ShenyuThreadFactory.create(config.getSharedPool().getPrefix(), true),
                 new ThreadPoolExecutor.AbortPolicy());
-        started.set(true);
-        threadExecutor.execute(this::consume);
+        AtomicBoolean running = new AtomicBoolean(true);
+        started = running;
+        try {
+            threadExecutor.execute(() -> consume(running));
+        } catch (RuntimeException ex) {
+            running.set(false);
+            threadExecutor.shutdown();
+            throw ex;
+        }
     }
 
     @Override
     public void collect(final L log) {
-        if (Objects.isNull(log) || Objects.isNull(getLogConsumeClient())) {
+        if (!started.get() || Objects.isNull(log) || Objects.isNull(getLogConsumeClient())) {
             return;
         }
-        if (bufferQueue.size() < bufferSize) {
-            bufferQueue.add(log);
+        synchronized (bufferQueue) {
+            if (started.get() && bufferQueue.size() < bufferSize) {
+                bufferQueue.offer(log);
+            }
         }
     }
 
@@ -95,8 +111,9 @@ public abstract class AbstractLogCollector<T extends AbstractLogConsumeClient<?,
     /**
      * batch and async consume.
      */
-    private void consume() {
-        while (started.get()) {
+    private void consume(final AtomicBoolean running) {
+        long lastPushTime = 0;
+        while (running.get()) {
             int diffTimeMSForPush = 100;
             try {
                 List<L> logs = new ArrayList<>();
@@ -175,8 +192,11 @@ public abstract class AbstractLogCollector<T extends AbstractLogConsumeClient<?,
     protected abstract void desensitizeLog(L log, KeyWordMatch keyWordMatch, String desensitizeAlg);
 
     @Override
-    public void close() throws Exception {
+    public synchronized void close() throws Exception {
         started.set(false);
+        if (threadExecutor != null) {
+            threadExecutor.shutdown();
+        }
         AbstractLogConsumeClient<?, ?> logCollectClient = getLogConsumeClient();
         if (logCollectClient != null) {
             logCollectClient.close();
