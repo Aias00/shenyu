@@ -1,0 +1,70 @@
+{
+  "tag": "20261112-f23dcde45",
+  "source_commit": "f23dcde45827c17f9ed6a571e1718f167e8d4e68",
+  "remote_release": "/data/shenyu-unicom-2.7.2/releases/20261112-f23dcde45",
+  "artifacts": {
+    "admin": {
+      "path": "/Users/aias/Work/unicom/shenyu270/shenyu-dist/shenyu-admin-dist/target/apache-shenyu-2.7.2-unicom-SNAPSHOT-admin-bin.tar.gz",
+      "sha256": "9f0ce0fb11839f61d99bd09a35e80e7f97d5b82e8366292ac3c807f5910cd565",
+      "bytes": 133592221
+    },
+    "gateway": {
+      "path": "/Users/aias/Work/unicom/shenyu270/shenyu-dist/shenyu-bootstrap-dist/target/apache-shenyu-2.7.2-unicom-SNAPSHOT-bootstrap-bin.tar.gz",
+      "sha256": "8dd1f9bc1bb7d788848ac71ee499d264f6ed0937462ee739053c237d5c6697f5",
+      "bytes": 140080206
+    }
+  },
+  "mysql_driver": {
+    "version": "8.3.0",
+    "sha256": "94e7fa815370cdcefed915db7f53f88445fac110f8c3818392b992ec9ee6d295"
+  },
+  "restart_smoke": {
+    "status": 200,
+    "body": {
+      "service": "shenyu-upgrade-smoke",
+      "status": "ok",
+      "path": "/__upgrade/smoke"
+    },
+    "config_restored_after_restart": true
+  },
+  "backup": {
+    "path": "/data/shenyu-unicom-2.7.2/backups/ready-20261112-f23dcde45.sql",
+    "sha256": "9f658d753f155ecbef5733208b16bbd5f41409cf15d2b95af287da0bdf93af03"
+  },
+  "containers": {
+    "admin": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:faf8d4b91ea139a69d45a8daec3080f807fbd3588bb03b73d379728514a40a34"
+    },
+    "gateway": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:e565f01f290a1c1759f3fd2d9bcc4c4ff1345b9ddf5457c55f6fcc9c7a122a65"
+    },
+    "mysql": {
+      "health": "healthy",
+      "restart_count": 1,
+      "image_id": "sha256:6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39"
+    },
+    "redis": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:466e5b1da2ef27f8c769875a8b17a50edcb0731ac9207b47b0e22306d95362bd"
+    }
+  },
+  "verification_utc": "2026-11-13T02:36:35.197230+00:00",
+  "configuration_commit": "38841ea60c19bea09a4683cf72f065aa5ef22550",
+  "fresh_seed": {
+    "plugins": 9,
+    "plugin_handles": 84,
+    "resources": 90,
+    "permissions": 90,
+    "namespace_plugins": 9,
+    "total": 282,
+    "mapped_metadata_ids": 273,
+    "duplicate_field_definitions_removed": 8,
+    "orphan_permissions_excluded": 10
+  },
+  "seed_sha256": "1ab3c84abf8e11684e46649570728ed140a8fc4ff2f536fa262b2670e67d7dd9"
+}
