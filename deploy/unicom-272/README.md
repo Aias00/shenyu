@@ -1,0 +1,39 @@
+# 内部 ShenYu 2.7.2 单机部署
+
+目标为 `172.16.22.139`，使用 `/data/shenyu-unicom-2.7.2` 下的独立 release 目录及 `current` 链接。
+Compose 项目名固定为 `shenyu-unicom272`，对外提供 Admin 9095、Gateway 9195。MySQL、Redis 和验证上游仅在容器网络内访问。
+
+部署包由本分支 Admin / Bootstrap 的官方 Maven `release` 分发包组成。Java 17 基础镜像及 MySQL 8.0 通过本地下载后传至目标服务器，发布记录保存实际镜像 ID 和分发包校验和。
+
+首次安装使用新建 Docker 数据卷，按顺序载入：
+
+1. 当前 `db/init/mysql/schema.sql`。
+2. `db/unicom/unicom-mysql-2.7.2-fresh.sql`。
+3. 部署时私下生成的站点配置 SQL，包括管理员 BCrypt 密码和内网 Redis 配置。
+
+内部 seed 保留 9 个公开 plugin ID，将其余 291 个元数据 ID 映射到独立范围，避免与正式版种子冲突；共写入 300 行。映射见 `db/unicom/unicom-mysql-2.7.2-fresh-id-map.csv`。这些文件用于新数据库，不能作为已有内部数据库的原地升级脚本。
+
+部署目录中的 `.env` 和 `mysql-client.cnf` 只在站点生成，权限为 0600，源码不包含凭据。内部业务插件初始在默认 namespace 中保持关闭，业务数据和选择器需要按实际接入配置。
+
+在 `current` 目录查看状态和日志：
+
+```bash
+docker-compose -p shenyu-unicom272 ps
+docker-compose -p shenyu-unicom272 logs --tail=100 admin gateway
+```
+
+数据库备份使用容器内已挂载的客户端配置：
+
+```bash
+docker-compose -p shenyu-unicom272 exec -T mysql \
+  mysqldump --defaults-extra-file=/run/secrets/mysql-client.cnf \
+  --single-transaction --no-tablespaces shenyu > /data/shenyu-unicom-2.7.2/backups/shenyu.sql
+```
+
+本次是首次部署，回退到部署前状态时，在该 release 目录执行：
+
+```bash
+docker-compose -p shenyu-unicom272 down
+```
+
+这只移除本项目容器和网络，数据卷保留。后续版本回退应使用相应 release 的镜像、配置及匹配的数据库备份。
