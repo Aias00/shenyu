@@ -1,0 +1,350 @@
+{
+  "local_branch": "upgrade/unicom-master",
+  "version": "2.7.3-unicom-SNAPSHOT",
+  "starting_commit": "0c3e996e332c2556d88d0234e7ead9b97b6d0b8d",
+  "official_release": "0b69b8df886be458e55a9e1794dc8c1cdae85921",
+  "official_master": "a16746cded4bb29e6dce2391fff3c4f69b4448fc",
+  "reactor_modules": 176,
+  "test_results": {
+    "suites": [
+      {
+        "class": "org.apache.shenyu.common.dto.convert.rule.impl.DivideRuleHandlePoolGroupTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.dto.convert.rule.sticky.StickySessionConfigValidatorTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.config.contract.ConfigurationContractRegistryTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.utils.SingletonTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.ai.AiNormalizedRequestViewTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.loadbalancer.spi.AdaptiveLoadBalancerTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.base.match.SelectorRuleMatchObservationTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.base.utils.SingletonTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.handler.ShenyuChainObservationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.LegacyPluginRuntimeTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.mapper.AgentGatewayImportMapperTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.mapper.ExistenceProbeDialectTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.ShenyuClientRuleRegistryControllerTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.DiscoveryUpstreamDeleteNamespaceTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.IndexControllerTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.impl.AppAuthTransactionServiceH2Test",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.PluginResourceTransactionTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.openapi.AgentGatewayOpenApiRoutingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.shiro.config.ShiroRealmTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.httpclient.config.DefaultUpstreamPoolGroupRegistryTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.httpclient.UpstreamPoolGroupIsolationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientGroupRegistryRollbackTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.common.view.AiRequestViewOperationsTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.cache.redis.RedisCacheTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ratelimiter.handler.RateLimiterPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollectorLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.cache.memory.MemoryCacheHotPathTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.cache.AiExactResponseCacheTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.license.handle.LicensePluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.license.config.LicensePluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.auth.handle.TokenPluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.auth.config.TokenPluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.config.CustomSignPluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.CustomSignPluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.CustomSignHotPathTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.encrypt.handler.CustomEncryptPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.encrypt.config.CustomEncryptConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.frequency.limiter.handler.CustomRateLimiterPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.frequency.limiter.config.CustomFrequencyLimiterConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandlerLifecycleTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingKafkaPluginDataHandlerLifecycleTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.config.KafkaRedisConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.client.OperationKafkaClientInitializationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sync.data.websocket.WebsocketSyncDataServiceTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.bootstrap.InternalPluginAutoConfigurationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "totals": {
+      "tests": 261,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "mysql_delta_validation": {
+    "database": "isolated local MySQL 8.0",
+    "source_schema": "0c3e996e3",
+    "target_master": "a16746cded4bb29e6dce2391fff3c4f69b4448fc",
+    "migration_repeated_successfully": true,
+    "existing_payloads_preserved": true,
+    "large_field_bytes": [
+      100000,
+      100000,
+      100000
+    ],
+    "import_rule_uniqueness_enforced": true,
+    "remote_database_modified": false
+  },
+  "core_checkstyle": "passed",
+  "server_139_updated": false,
+  "pr_review_scope": "version relationship, dependency comparison and live review/check status; independent code approval unavailable"
+}
