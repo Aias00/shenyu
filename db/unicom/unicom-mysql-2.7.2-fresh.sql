@@ -20,6 +20,7 @@
 -- Preserve the nine public plugin IDs; remap internal metadata IDs into a reserved range.
 -- The mapping is recorded in unicom-mysql-2.7.2-fresh-id-map.csv.
 
+SET NAMES utf8mb4;
 START TRANSACTION;
 INSERT INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1851223315614683136', 'license', '{"url":"localhost:6379"}', 'Authentication', 99, 1);
 INSERT INTO `plugin` (`id`, `name`, `config`, `role`, `sort`, `enabled`) VALUES ('1635193768842543115', 'token_info', '{"tokenName":"dgcc_authorization","tokenCacheKeyPrefix":"EXPOS:TOKEN:USER:","infoKeyName":"dgcc_userinfo","url":"localhost:6379"}', 'Authentication', 96, 1);
@@ -114,14 +115,6 @@ INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `
 INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010082', '1610902946579136514', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010083', '1610902946579136514', 'delayMills', 'delayMills', 1, 3, 10, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010084', '1610902946579136514', 'cacheKey', 'cacheKey', 2, 3, 0, '{"required":"1","defaultValue":"EXPOS:ADMIN:SYS_APP_PARTNER_LIST","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010085', '1610902946579136514', 'database', 'database', 1, 3, 2, '{"required":"1","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010086', '1610902946579136514', 'master', 'master', 2, 3, 3, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010087', '1610902946579136514', 'mode', 'mode', 2, 3, 4, '{"required":"0","defaultValue":"standalone","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010088', '1610902946579136514', 'url', 'url', 2, 3, 5, '{"required":"1","defaultValue":"localhost:3306","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010089', '1610902946579136514', 'password', 'password', 2, 3, 6, '{"required":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010090', '1610902946579136514', 'maxIdle', 'maxIdle', 1, 3, 7, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010091', '1610902946579136514', 'minIdle', 'minIdle', 1, 3, 8, '{"required":"0","defaultValue":"0","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
-INSERT INTO `plugin_handle` (`id`, `plugin_id`, `field`, `label`, `data_type`, `type`, `sort`, `ext_obj`, `date_created`, `date_updated`) VALUES ('8272000000000010092', '1610902946579136514', 'maxActive', 'maxActive', 1, 3, 9, '{"required":"0","defaultValue":"8","rule":""}', '2022-05-25 18:02:53', '2022-05-25 18:02:53');
 INSERT INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('8272000000000020001', '1346775491550474240', 'token_info', 'token_info', '/plug/token_info', 'token_info', 1, 0, 'block', 0, 0, '', 1);
 INSERT INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('8272000000000020002', '8272000000000020001', 'SHENYU.BUTTON.PLUGIN.SELECTOR.ADD', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:add', 1);
 INSERT INTO `resource` (`id`, `parent_id`, `title`, `name`, `url`, `component`, `resource_type`, `sort`, `icon`, `is_leaf`, `is_route`, `perms`, `status`) VALUES ('8272000000000020003', '8272000000000020001', 'SHENYU.BUTTON.PLUGIN.SELECTOR.DELETE', '', '', '', 2, 0, '', 1, 0, 'plugin:token_infoSelector:delete', 1);
@@ -232,16 +225,6 @@ INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('82720000000
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030018', '1346358560427216896', '8272000000000020018');
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030019', '1346358560427216896', '8272000000000020019');
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030020', '1346358560427216896', '8272000000000020020');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030021', '1346358560427216896', '1579748490007011328');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030022', '1346358560427216896', '1579748490577436672');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030023', '1346358560427216896', '1579748490808123392');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030024', '1346358560427216896', '1579748490971701248');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030025', '1346358560427216896', '1579748491252719616');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030026', '1346358560427216896', '1579748491458240512');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030027', '1346358560427216896', '1579748491839922176');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030028', '1346358560427216896', '1579748492129329152');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030029', '1346358560427216896', '1579748492397764608');
-INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030030', '1346358560427216896', '1579748492716531712');
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030031', '1346358560427216896', '8272000000000020021');
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030032', '1346358560427216896', '8272000000000020022');
 INSERT INTO `permission` (`id`, `object_id`, `resource_id`) VALUES ('8272000000000030033', '1346358560427216896', '8272000000000020023');

@@ -69,6 +69,7 @@ services:
       SHENYU_SYNC_WEBSOCKET_TOKEN: ${SHENYU_SYNC_WEBSOCKET_TOKEN:?required}
     volumes:
       - ./config/admin.yml:/config/application-deploy.yml:ro
+      - ./drivers/mysql-connector-j-8.3.0.jar:/opt/shenyu/ext-lib/mysql-connector-j-8.3.0.jar:ro
     command: ["-Xms128m", "-Xmx768m", "-XX:MaxDirectMemorySize=128m", "-XX:ActiveProcessorCount=2", "-Dfile.encoding=UTF-8", "-Duser.timezone=Asia/Shanghai", "-cp", "/opt/shenyu/conf:/opt/shenyu/lib/*:/opt/shenyu/ext-lib/*", "org.apache.shenyu.admin.ShenyuAdminBootstrap", "--spring.config.additional-location=file:/config/"]
     mem_limit: 1280m
     cpus: 1.5

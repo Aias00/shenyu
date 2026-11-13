@@ -11,9 +11,11 @@ Compose 项目名固定为 `shenyu-unicom272`，对外提供 Admin 9095、Gatewa
 2. `db/unicom/unicom-mysql-2.7.2-fresh.sql`。
 3. 部署时私下生成的站点配置 SQL，包括管理员 BCrypt 密码和内网 Redis 配置。
 
-内部 seed 保留 9 个公开 plugin ID，将其余 291 个元数据 ID 映射到独立范围，避免与正式版种子冲突；共写入 300 行。映射见 `db/unicom/unicom-mysql-2.7.2-fresh-id-map.csv`。这些文件用于新数据库，不能作为已有内部数据库的原地升级脚本。
+内部 seed 保留 9 个公开 plugin ID，将其余 273 个元数据 ID 映射到独立范围，避免与正式版种子冲突；按旧版 INSERT IGNORE 的首条优先语义去除 8 个重复字段定义，并排除 10 个指向不存在资源的权限记录后，共写入 282 行。映射见 `db/unicom/unicom-mysql-2.7.2-fresh-id-map.csv`。这些文件用于新数据库，不能作为已有内部数据库的原地升级脚本。
 
 部署目录中的 `.env` 和 `mysql-client.cnf` 只在站点生成，权限为 0600，源码不包含凭据。内部业务插件初始在默认 namespace 中保持关闭，业务数据和选择器需要按实际接入配置。
+
+上游分发包不包含 provided 范围的 MySQL 驱动。本部署单独放置与根 POM 一致的 `mysql-connector-j-8.3.0.jar` 到 release 的 `drivers/`，只读挂载到 Admin 的 `ext-lib/`。站点初始化 SQL 保持 0600，并由容器内 mysql 用户对应的 UID 持有，供首次初始化读取。
 
 在 `current` 目录查看状态和日志：
 
