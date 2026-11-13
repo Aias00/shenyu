@@ -1,5 +1,7 @@
 # 内部 ShenYu 2.7.2 部署记录
 
+当前服务已更新至内部 master 整合版 `2.7.3-unicom-SNAPSHOT` / `36f7b514f`，见 [最新部署记录](deployment-master-172.16.22.139.md)。以下保留首次 2.7.2 部署的历史信息。
+
 已在 `172.16.22.139` 完成独立单机部署，Admin、Gateway、MySQL、Redis 均健康运行。
 
 | 入口 | 地址 | 验证 |

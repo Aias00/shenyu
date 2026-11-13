@@ -1,0 +1,119 @@
+{
+  "application_version": "2.7.3-unicom-SNAPSHOT",
+  "tag": "20261113-36f7b514f-master",
+  "source_commit": "36f7b514fef9ad92bde25e71a6ac33d193228606",
+  "upstream_master": "23dc1bd221fa600df1473fdf92f648efe9f9e37d",
+  "remote_release": "/data/shenyu-unicom-2.7.2/releases/20261113-36f7b514f-master",
+  "previous_release": "/data/shenyu-unicom-2.7.2/releases/20261112-f23dcde45",
+  "artifacts": {
+    "admin": {
+      "sha256": "351d2dc61932957dee1ac146e62f859f859b0f3486542ad02e98d13e71b04165",
+      "bytes": 133673551,
+      "name": "apache-shenyu-2.7.3-unicom-SNAPSHOT-admin-bin.tar.gz"
+    },
+    "gateway": {
+      "sha256": "11d01b11aeb29c16e0af8c4866f64403b258fba1f2e0a305726ba769b26b6e9f",
+      "bytes": 140219393,
+      "name": "apache-shenyu-2.7.3-unicom-SNAPSHOT-bootstrap-bin.tar.gz"
+    }
+  },
+  "artifact_content_checks": [
+    {
+      "component": "admin",
+      "jar": "shenyu-admin-2.7.3-unicom-SNAPSHOT.jar",
+      "verified_classes": [
+        "org/apache/shenyu/admin/service/permission/PluginDataPermissionChecker.class",
+        "org/apache/shenyu/admin/service/SelectiveConfigsExportService.class"
+      ]
+    },
+    {
+      "component": "bootstrap",
+      "jar": "shenyu-plugin-ai-proxy-2.7.3-unicom-SNAPSHOT.jar",
+      "verified_classes": [
+        "org/apache/shenyu/plugin/ai/proxy/enhanced/service/AiStructuredOutputPolicy.class"
+      ]
+    }
+  ],
+  "containers": {
+    "admin": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:c1acf1f4fe6b93e44ab2aa9b5339266edcc8a63b9ed7a09f590279c2d727e9c2",
+      "source_commit": "36f7b514fef9ad92bde25e71a6ac33d193228606"
+    },
+    "gateway": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:7ba1a75456837f8d13e2872dc34f99d3769d672ed6a3d2a61c697e04fcebf7a1",
+      "source_commit": "36f7b514fef9ad92bde25e71a6ac33d193228606"
+    },
+    "mysql": {
+      "health": "healthy",
+      "restart_count": 1,
+      "image_id": "sha256:6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39"
+    },
+    "redis": {
+      "health": "healthy",
+      "restart_count": 0,
+      "image_id": "sha256:466e5b1da2ef27f8c769875a8b17a50edcb0731ac9207b47b0e22306d95362bd"
+    }
+  },
+  "database_backup": {
+    "path": "/data/shenyu-unicom-2.7.2/backups/pre-master-20261113-36f7b514f-master.sql",
+    "sha256": "a1703611ab3a45c64492b65352874797669d7119bf826d08ab03c505f7bc35e0",
+    "dump_completion_marker_verified": true
+  },
+  "database_migration": {
+    "script": "db/unicom/upgrade/2.7.2-integrated-to-master-a16746c-mysql.sql",
+    "sha256": "b1765996dcfcaf2f7ab25c3b0bdfc29d90a472f5b4418e04e62e7c3571e83a6c",
+    "agent_gateway_import_created": true,
+    "rule_handle_type": "mediumtext",
+    "operation_record_log_context_type": "mediumtext",
+    "selector_count_before": 2,
+    "selector_count_after": 2,
+    "rule_count_before": 1,
+    "rule_count_after": 1
+  },
+  "verification": {
+    "admin_health": {
+      "status": 200,
+      "health": "UP"
+    },
+    "gateway_health": {
+      "status": 200,
+      "health": "UP"
+    },
+    "admin_login": "passed",
+    "plugin_count": 48,
+    "registered_plugins_preserved": true,
+    "dashboard_assets_checked": 2,
+    "forwarding": {
+      "status": 200,
+      "body": {
+        "service": "shenyu-upgrade-smoke",
+        "status": "ok",
+        "path": "/__upgrade/smoke"
+      },
+      "upstream_header": true
+    }
+  },
+  "verification_utc": "2026-11-13T06:32:20.400728+00:00",
+  "build_command": [
+    "./mvnw",
+    "-B",
+    "-ntp",
+    "-Prelease",
+    "-pl",
+    "shenyu-dist/shenyu-admin-dist,shenyu-dist/shenyu-bootstrap-dist",
+    "-am",
+    "package",
+    "-DskipTests",
+    "-Dcheckstyle.skip=true",
+    "-Dmaven.javadoc.skip=true",
+    "-Drat.skip=true",
+    "-Djacoco.skip=true"
+  ],
+  "prior_regression_evidence": "docs/upstream-sync-verification.json",
+  "mysql_and_redis_recreated": false,
+  "secrets_in_record": false
+}
