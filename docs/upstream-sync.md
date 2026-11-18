@@ -2,6 +2,8 @@
 
 内部整合分支为 `upgrade/unicom-master`。本仓库的 `origin` 指向 `apache/shenyu`，`unicom` 指向内网仓库；同步开源代码使用 `origin/master`。
 
+最新一轮同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)，以下保留日常操作说明和首次同步记录。
+
 ## 日常同步
 
 先提交或妥善保存工作区中的改动，然后执行：

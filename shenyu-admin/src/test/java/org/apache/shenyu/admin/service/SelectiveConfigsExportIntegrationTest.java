@@ -236,7 +236,7 @@ public class SelectiveConfigsExportIntegrationTest extends AbstractSpringIntegra
             when(subject.isPermitted("system:plugin:edit")).thenReturn(true);
             security.when(SecurityUtils::getSubject).thenReturn(subject);
             // Exercise real source validation, including enabled global extension dictionaries.
-            assertEquals(1, ruleService.createOrUpdate(rule));
+            assertEquals(1, ruleService.create(rule));
             assertEquals(handle, jdbc.queryForObject("SELECT handle FROM rule WHERE namespace_id = ? AND rule_name = 'canary-rule'", String.class, SOURCE));
             assertEquals("Canary rule configurations are not supported by selective export",
                     assertThrows(ShenyuException.class, () -> exporter.export(request())).getMessage());

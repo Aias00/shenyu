@@ -1,0 +1,1449 @@
+{
+  "date": "2026-11-18",
+  "local_branch": "upgrade/unicom-master",
+  "starting_commit": "c001ecd8886b45917b242322ecf1848fddfc39c7",
+  "previous_upstream": "23dc1bd221fa600df1473fdf92f648efe9f9e37d",
+  "upstream_master": "3a7e3ceb36dce4ec81cf883b6f9d41cd34a7002b",
+  "upstream_verification": "GitHub branches/master REST API; objects fetched from verified local apache/shenyu repository after remote Git fetch stalled",
+  "new_upstream_commits": 26,
+  "conflict_paths": [
+    "pom.xml",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/service/RuleServiceTest.java",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/licenses/LICENSE-dashboard.txt",
+    "shenyu-dist/shenyu-bootstrap-dist/src/main/release-docs/LICENSE",
+    "shenyu-dist/shenyu-bootstrap-dist/src/main/release-docs/licenses/LICENSE-bundled-dependencies.txt",
+    "shenyu-integrated-test/pom.xml"
+  ],
+  "project_version": "2.7.3-unicom-SNAPSHOT",
+  "root_pom_unchanged": true,
+  "preserved_dependencies": {
+    "spring-boot.version": "3.5.16",
+    "shiro.version": "2.2.1",
+    "jackson-databind.version": "2.21.7",
+    "h2.version": "2.3.232",
+    "fastjson.version": "2.0.66"
+  },
+  "reactor_modules": 182,
+  "selected_test_class_names": [
+    "AbstractLogCollectorLifecycleTest",
+    "AbstractLoggingPluginBodyLimitTest",
+    "AbstractNodeDataSyncServiceTest",
+    "AdaptiveLoadBalancerTest",
+    "AgentGatewayImportMapperTest",
+    "AgentGatewayOpenApiRoutingTest",
+    "AgentGatewayPluginConfigurationTest",
+    "AgentGatewayPluginTest",
+    "AgentGovernanceHttpTest",
+    "AgentInvocationAuditBridgeTest",
+    "AgentInvocationAuditCollectorTest",
+    "AgentInvocationAuditEventTest",
+    "AgentMcpResultFilterTest",
+    "AgentMcpTerminalObservationTest",
+    "AiExactResponseCacheTest",
+    "AiNormalizedRequestViewTest",
+    "AiProxyApiKeyServiceImplTest",
+    "AiProxyConfigServiceStructuredOutputTest",
+    "AiProxyConfigServiceTest",
+    "AiProxyConfigValidatorTest",
+    "AiProxyDownstreamDisconnectHttpTest",
+    "AiProxyEngineOrchestrationTest",
+    "AiProxyEngineStructuredOutputTest",
+    "AiProxyEngineTest",
+    "AiProxyHttpClientResourcesTest",
+    "AiProxyPluginConfigurationTest",
+    "AiProxyPluginDataSubscriberTest",
+    "AiProxyPluginHandlerTest",
+    "AiProxyPluginTest",
+    "AiRequestObservationTest",
+    "AiRequestViewOperationsTest",
+    "AlertTransferTest",
+    "ApiServiceTest",
+    "AppAuthPathStatusIntegrationTest",
+    "AppAuthServiceTest",
+    "AppAuthTransactionServiceH2Test",
+    "BoundedJsonSchemaValidatorTest",
+    "ConfigsExportImportControllerTest",
+    "ConfigsImportDuplicateTest",
+    "ConfigsServiceTest",
+    "ConfigurationContractRegistryTest",
+    "ContextPathPluginTest",
+    "ContractProbeTest",
+    "CustomEncryptConfigTest",
+    "CustomEncryptPluginDataHandlerLifecycleTest",
+    "CustomFrequencyLimiterConfigTest",
+    "CustomRateLimiterPluginDataHandlerLifecycleTest",
+    "CustomSignHotPathTest",
+    "CustomSignPluginConfigTest",
+    "CustomSignPluginHandlerLifecycleTest",
+    "DashboardUserControllerTest",
+    "DashboardUserDOTest",
+    "DefaultUpstreamPoolGroupRegistryTest",
+    "DiscoveryUpstreamDeleteNamespaceTest",
+    "DividePluginTest",
+    "DivideRuleHandlePoolGroupTest",
+    "DivideStickySessionAffinityTest",
+    "ExistenceProbeDialectTest",
+    "ForwardedRemoteAddressResolverTest",
+    "GatewayApiControllerConfigurationTest",
+    "GatewayClassReconcilerTest",
+    "GeneratorFactoryTest",
+    "GlobalErrorHandlerTest",
+    "GzipBoundedObservationTest",
+    "HTTPRouteNamespaceRevocationTest",
+    "HTTPRouteReconcilerTest",
+    "HttpClientConnectionProviderTest",
+    "HttpClientGroupRegistryRollbackTest",
+    "HttpClientPluginConfigurationTest",
+    "HttpClientPoolCapacityTest",
+    "HttpClientPoolMetricsTest",
+    "HttpLongPollingDataChangedListenerTest",
+    "HttpRouteDeadlineTest",
+    "HttpRouteNamespaceHandlerTest",
+    "HttpRouteParserTest",
+    "HttpRouteTimeoutRoutingTest",
+    "IndexControllerTest",
+    "IngressControllerConfigurationTest",
+    "InstanceCheckServiceTest",
+    "InstanceStatusEnumTest",
+    "InternalPluginAutoConfigurationTest",
+    "JwtAgentMcpHttpTest",
+    "JwtAgentMcpSecurityResolverTest",
+    "KafkaRedisConfigTest",
+    "KeyAuthMcpHttpTest",
+    "KeyAuthMcpSecurityConfigurationTest",
+    "LegacyPluginRuntimeTest",
+    "LicensePluginConfigTest",
+    "LicensePluginHandlerLifecycleTest",
+    "LogCollectUtilsTest",
+    "LoggingConsolePluginTest",
+    "LoggingKafkaPluginDataHandlerLifecycleTest",
+    "LoggingOperationElasticSearchPluginDataHandlerLifecycleTest",
+    "MemoryCacheHotPathTest",
+    "MockPluginTest",
+    "MockUtilTest",
+    "NamespaceSelectorTest",
+    "NettyClientMessageWriterTest",
+    "OAuth2PluginTest",
+    "OAuthLoginMcpHttpTest",
+    "OkHttpShenyuSdkClientTest",
+    "OpenAiTest",
+    "OperationKafkaClientInitializationTest",
+    "PasswordEncryptionAdviceTest",
+    "PasswordEncryptionServiceTest",
+    "PluginContractMetadataTest",
+    "PluginDataPermissionCheckerTest",
+    "PluginDataPermissionIntegrationTest",
+    "PluginHandleControllerTest",
+    "PluginResourceIdempotenceTest",
+    "PluginResourceTransactionTest",
+    "PluginServiceTest",
+    "PrincipalMcpHttpTest",
+    "PrincipalMcpSecurityResolverTest",
+    "RandomLoadBalancerTest",
+    "RateLimiterPluginDataHandlerLifecycleTest",
+    "RedisCacheTest",
+    "RegistrationFencingPersistenceTest",
+    "RegistrationFencingSnapshotTest",
+    "RemoteResourceNetworkTest",
+    "ResourceControllerTest",
+    "ResourceServiceTest",
+    "ResourceUtilTest",
+    "RetryStrategyTest",
+    "RuleControllerTest",
+    "RuleServiceTest",
+    "SelectiveConfigsExportIntegrationTest",
+    "SelectiveConfigsExportServiceTest",
+    "SelectorControllerTest",
+    "SelectorRegistrationConcurrencyTest",
+    "SelectorRuleContractTest",
+    "SelectorRuleFixtureTest",
+    "SelectorRuleMatchObservationTest",
+    "SelectorServiceTest",
+    "ShenyuChainObservationTest",
+    "ShenyuClientRuleRegistryControllerTest",
+    "ShenyuDictControllerTest",
+    "ShenyuPluginTest",
+    "ShenyuToolCallbackBodyTest",
+    "ShiroConfigurationTest",
+    "ShiroRealmTest",
+    "ShortestResponseLoadBalancerTest",
+    "SingletonTest",
+    "StickySessionConfigValidatorTest",
+    "SwaggerDocManagerImplTest",
+    "TokenPluginConfigTest",
+    "TokenPluginHandlerLifecycleTest",
+    "UUIDUtilsTest",
+    "UpstreamCheckServiceTest",
+    "UpstreamPoolGroupIsolationTest",
+    "W3cTraceContextPropagatorTest",
+    "WebConfigurationTest",
+    "WebSocketPluginConfigurationTest",
+    "WebSocketPluginTest",
+    "WebsocketSyncDataServiceTest"
+  ],
+  "reactor_test_results": {
+    "suites": [
+      {
+        "class": "org.apache.shenyu.admin.config.WebConfigurationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.ConfigsExportImportControllerTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.DashboardUserControllerTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.DiscoveryUpstreamDeleteNamespaceTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.IndexControllerTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.PluginDataPermissionIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.PluginHandleControllerTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.ResourceControllerTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.RuleControllerTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.SelectorControllerTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.ShenyuClientRuleRegistryControllerTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.controller.ShenyuDictControllerTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.listener.http.HttpLongPollingDataChangedListenerTest",
+        "tests": 43,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.mapper.AgentGatewayImportMapperTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.mapper.ExistenceProbeDialectTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.model.entity.DashboardUserDOTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.security.password.PasswordEncryptionAdviceTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.security.password.PasswordEncryptionServiceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.ApiServiceTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.AppAuthPathStatusIntegrationTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.AppAuthServiceTest",
+        "tests": 46,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.ConfigsImportDuplicateTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.ConfigsServiceTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.PluginResourceIdempotenceTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.PluginResourceTransactionTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.PluginServiceTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.ResourceServiceTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.RuleServiceTest",
+        "tests": 66,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.SelectiveConfigsExportIntegrationTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.SelectiveConfigsExportServiceTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.SelectorRegistrationConcurrencyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.SelectorServiceTest",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.UpstreamCheckServiceTest",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.fencing.RegistrationFencingPersistenceTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.impl.AiProxyApiKeyServiceImplTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.impl.AppAuthTransactionServiceH2Test",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.impl.InstanceCheckServiceTest",
+        "tests": 52,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.manager.impl.SwaggerDocManagerImplTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.openapi.AgentGatewayOpenApiRoutingTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.permission.PluginDataPermissionCheckerTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.shiro.config.ShiroConfigurationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.shiro.config.ShiroRealmTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.transfer.AlertTransferTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.admin.utils.ResourceUtilTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.bootstrap.InternalPluginAutoConfigurationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.ai.AiNormalizedRequestViewTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.audit.AgentInvocationAuditBridgeTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.audit.AgentInvocationAuditEventTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.config.contract.ConfigurationContractRegistryTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.dto.convert.rule.impl.DivideRuleHandlePoolGroupTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.dto.convert.rule.sticky.StickySessionConfigValidatorTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.enums.InstanceStatusEnumTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.metrics.AiRequestObservationTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.utils.SingletonTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.common.utils.UUIDUtilsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.GatewayClassReconcilerTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.HTTPRouteNamespaceRevocationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.HTTPRouteReconcilerTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.HttpRouteNamespaceHandlerTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.HttpRouteParserTest",
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.HttpRouteTimeoutRoutingTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.k8s.common.NamespaceSelectorTest",
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.loadbalancer.spi.AdaptiveLoadBalancerTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.loadbalancer.spi.RandomLoadBalancerTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.loadbalancer.spi.ShortestResponseLoadBalancerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.agent.gateway.AgentGatewayPluginTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.agent.gateway.protocol.AgentMcpResultFilterTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.agent.gateway.protocol.AgentMcpTerminalObservationTest",
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.agent.gateway.remote.RemoteResourceNetworkTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.common.view.AiRequestViewOperationsTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.AiProxyDownstreamDisconnectHttpTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.AiProxyPluginTest",
+        "tests": 61,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.cache.AiExactResponseCacheTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.handler.AiProxyPluginHandlerTest",
+        "tests": 66,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.provider.OpenAiTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyConfigServiceStructuredOutputTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyConfigServiceTest",
+        "tests": 50,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyConfigValidatorTest",
+        "tests": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyEngineOrchestrationTest",
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyEngineStructuredOutputTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.service.AiProxyEngineTest",
+        "tests": 36,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.proxy.enhanced.subscriber.AiProxyPluginDataSubscriberTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ai.token.limiter.GzipBoundedObservationTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.api.ShenyuPluginTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.api.utils.HttpRouteDeadlineTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.base.match.SelectorRuleMatchObservationTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.base.schema.BoundedJsonSchemaValidatorTest",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.base.utils.SingletonTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.cache.memory.MemoryCacheHotPathTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.cache.redis.RedisCacheTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.context.path.ContextPathPluginTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.CustomSignHotPathTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.CustomSignPluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sign.custom.config.CustomSignPluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.encrypt.config.CustomEncryptConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.encrypt.handler.CustomEncryptPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.ratelimiter.handler.RateLimiterPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.frequency.limiter.config.CustomFrequencyLimiterConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.frequency.limiter.handler.CustomRateLimiterPluginDataHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.httpclient.RetryStrategyTest",
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.httpclient.UpstreamPoolGroupIsolationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.httpclient.config.DefaultUpstreamPoolGroupRegistryTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.license.config.LicensePluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.license.handle.LicensePluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.common.AbstractLoggingPluginBodyLimitTest",
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.common.collector.AbstractLogCollectorLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.common.utils.LogCollectUtilsTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.console.LoggingConsolePluginTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.client.OperationKafkaClientInitializationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.config.KafkaRedisConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingKafkaPluginDataHandlerLifecycleTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.logging.operation.elasticsearch.handler.LoggingOperationElasticSearchPluginDataHandlerLifecycleTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.mcp.server.callback.ShenyuToolCallbackBodyTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.mock.MockPluginTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.mock.generator.GeneratorFactoryTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.mock.util.MockUtilTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.divide.DividePluginTest",
+        "tests": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.divide.DivideStickySessionAffinityTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.websocket.WebSocketPluginTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.response.strategy.NettyClientMessageWriterTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.oauth2.OAuth2PluginTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.auth.config.TokenPluginConfigTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.auth.handle.TokenPluginHandlerLifecycleTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.tracing.spi.W3cTraceContextPropagatorTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.sdk.okhttp.OkHttpShenyuSdkClientTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.agent.audit.AgentInvocationAuditCollectorTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.k8s.GatewayApiControllerConfigurationTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.k8s.IngressControllerConfigurationTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.AgentGatewayPluginConfigurationTest",
+        "tests": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.AgentGovernanceHttpTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.JwtAgentMcpHttpTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.JwtAgentMcpSecurityResolverTest",
+        "tests": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.KeyAuthMcpHttpTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.KeyAuthMcpSecurityConfigurationTest",
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.OAuthLoginMcpHttpTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.PrincipalMcpHttpTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.agent.gateway.PrincipalMcpSecurityResolverTest",
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.ai.proxy.AiProxyHttpClientResourcesTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.ai.proxy.AiProxyPluginConfigurationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientConnectionProviderTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientGroupRegistryRollbackTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientPluginConfigurationTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientPoolCapacityTest",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.plugin.httpclient.HttpClientPoolMetricsTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.plugin.websocket.WebSocketPluginConfigurationTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.springboot.starter.sync.data.http.HttpClientPluginConfigurationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.sync.data.core.AbstractNodeDataSyncServiceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.plugin.sync.data.websocket.WebsocketSyncDataServiceTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.ContractProbeTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.LegacyPluginRuntimeTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.PluginContractMetadataTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.SelectorRuleContractTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.contract.SelectorRuleFixtureTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.forward.ForwardedRemoteAddressResolverTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.handler.GlobalErrorHandlerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "class": "org.apache.shenyu.web.handler.ShenyuChainObservationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "totals": {
+      "tests": 1965,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    "skips": [
+      {
+        "class": "org.apache.shenyu.admin.service.fencing.RegistrationFencingSnapshotTest",
+        "test": "",
+        "reason": "System property [shenyu.fencing.test.jdbcUrl] does not exist"
+      },
+      {
+        "class": "org.apache.shenyu.admin.service.UpstreamCheckServiceTest",
+        "test": "testScheduled",
+        "reason": "public void org.apache.shenyu.admin.service.UpstreamCheckServiceTest.testScheduled() is @Disabled"
+      },
+      {
+        "class": "org.apache.shenyu.sdk.okhttp.OkHttpShenyuSdkClientTest",
+        "test": "testShenyuHttpClient",
+        "reason": "public void org.apache.shenyu.sdk.okhttp.OkHttpShenyuSdkClientTest.testShenyuHttpClient() is @Disabled"
+      }
+    ]
+  },
+  "commands": {
+    "reactor_test": [
+      "./mvnw",
+      "-B",
+      "-ntp",
+      "-pl",
+      "shenyu-admin,shenyu-bootstrap,shenyu-plugin/shenyu-plugin-api-custom,shenyu-sdk/shenyu-sdk-okhttp,shenyu-spring-boot-starter/shenyu-spring-boot-starter-k8s",
+      "-am",
+      "test",
+      "-Dtest=AbstractLogCollectorLifecycleTest,AbstractLoggingPluginBodyLimitTest,AbstractNodeDataSyncServiceTest,AdaptiveLoadBalancerTest,AgentGatewayImportMapperTest,AgentGatewayOpenApiRoutingTest,AgentGatewayPluginConfigurationTest,AgentGatewayPluginTest,AgentGovernanceHttpTest,AgentInvocationAuditBridgeTest,AgentInvocationAuditCollectorTest,AgentInvocationAuditEventTest,AgentMcpResultFilterTest,AgentMcpTerminalObservationTest,AiExactResponseCacheTest,AiNormalizedRequestViewTest,AiProxyApiKeyServiceImplTest,AiProxyConfigServiceStructuredOutputTest,AiProxyConfigServiceTest,AiProxyConfigValidatorTest,AiProxyDownstreamDisconnectHttpTest,AiProxyEngineOrchestrationTest,AiProxyEngineStructuredOutputTest,AiProxyEngineTest,AiProxyHttpClientResourcesTest,AiProxyPluginConfigurationTest,AiProxyPluginDataSubscriberTest,AiProxyPluginHandlerTest,AiProxyPluginTest,AiRequestObservationTest,AiRequestViewOperationsTest,AlertTransferTest,ApiServiceTest,AppAuthPathStatusIntegrationTest,AppAuthServiceTest,AppAuthTransactionServiceH2Test,BoundedJsonSchemaValidatorTest,ConfigsExportImportControllerTest,ConfigsImportDuplicateTest,ConfigsServiceTest,ConfigurationContractRegistryTest,ContextPathPluginTest,ContractProbeTest,CustomEncryptConfigTest,CustomEncryptPluginDataHandlerLifecycleTest,CustomFrequencyLimiterConfigTest,CustomRateLimiterPluginDataHandlerLifecycleTest,CustomSignHotPathTest,CustomSignPluginConfigTest,CustomSignPluginHandlerLifecycleTest,DashboardUserControllerTest,DashboardUserDOTest,DefaultUpstreamPoolGroupRegistryTest,DiscoveryUpstreamDeleteNamespaceTest,DividePluginTest,DivideRuleHandlePoolGroupTest,DivideStickySessionAffinityTest,ExistenceProbeDialectTest,ForwardedRemoteAddressResolverTest,GatewayApiControllerConfigurationTest,GatewayClassReconcilerTest,GeneratorFactoryTest,GlobalErrorHandlerTest,GzipBoundedObservationTest,HTTPRouteNamespaceRevocationTest,HTTPRouteReconcilerTest,HttpClientConnectionProviderTest,HttpClientGroupRegistryRollbackTest,HttpClientPluginConfigurationTest,HttpClientPoolCapacityTest,HttpClientPoolMetricsTest,HttpLongPollingDataChangedListenerTest,HttpRouteDeadlineTest,HttpRouteNamespaceHandlerTest,HttpRouteParserTest,HttpRouteTimeoutRoutingTest,IndexControllerTest,IngressControllerConfigurationTest,InstanceCheckServiceTest,InstanceStatusEnumTest,InternalPluginAutoConfigurationTest,JwtAgentMcpHttpTest,JwtAgentMcpSecurityResolverTest,KafkaRedisConfigTest,KeyAuthMcpHttpTest,KeyAuthMcpSecurityConfigurationTest,LegacyPluginRuntimeTest,LicensePluginConfigTest,LicensePluginHandlerLifecycleTest,LogCollectUtilsTest,LoggingConsolePluginTest,LoggingKafkaPluginDataHandlerLifecycleTest,LoggingOperationElasticSearchPluginDataHandlerLifecycleTest,MemoryCacheHotPathTest,MockPluginTest,MockUtilTest,NamespaceSelectorTest,NettyClientMessageWriterTest,OAuth2PluginTest,OAuthLoginMcpHttpTest,OkHttpShenyuSdkClientTest,OpenAiTest,OperationKafkaClientInitializationTest,PasswordEncryptionAdviceTest,PasswordEncryptionServiceTest,PluginContractMetadataTest,PluginDataPermissionCheckerTest,PluginDataPermissionIntegrationTest,PluginHandleControllerTest,PluginResourceIdempotenceTest,PluginResourceTransactionTest,PluginServiceTest,PrincipalMcpHttpTest,PrincipalMcpSecurityResolverTest,RandomLoadBalancerTest,RateLimiterPluginDataHandlerLifecycleTest,RedisCacheTest,RegistrationFencingPersistenceTest,RegistrationFencingSnapshotTest,RemoteResourceNetworkTest,ResourceControllerTest,ResourceServiceTest,ResourceUtilTest,RetryStrategyTest,RuleControllerTest,RuleServiceTest,SelectiveConfigsExportIntegrationTest,SelectiveConfigsExportServiceTest,SelectorControllerTest,SelectorRegistrationConcurrencyTest,SelectorRuleContractTest,SelectorRuleFixtureTest,SelectorRuleMatchObservationTest,SelectorServiceTest,ShenyuChainObservationTest,ShenyuClientRuleRegistryControllerTest,ShenyuDictControllerTest,ShenyuPluginTest,ShenyuToolCallbackBodyTest,ShiroConfigurationTest,ShiroRealmTest,ShortestResponseLoadBalancerTest,SingletonTest,StickySessionConfigValidatorTest,SwaggerDocManagerImplTest,TokenPluginConfigTest,TokenPluginHandlerLifecycleTest,UUIDUtilsTest,UpstreamCheckServiceTest,UpstreamPoolGroupIsolationTest,W3cTraceContextPropagatorTest,WebConfigurationTest,WebSocketPluginConfigurationTest,WebSocketPluginTest,WebsocketSyncDataServiceTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dcheckstyle.skip=true",
+      "-Dmaven.javadoc.skip=true",
+      "-Drat.skip=true",
+      "-Djacoco.skip=true"
+    ],
+    "packages_and_external_contract": [
+      [
+        "./mvnw",
+        "-B",
+        "-ntp",
+        "-Prelease",
+        "-pl",
+        "shenyu-dist/shenyu-admin-dist,shenyu-dist/shenyu-bootstrap-dist",
+        "-am",
+        "package",
+        "-DskipTests",
+        "-Dcheckstyle.skip=true",
+        "-Dmaven.javadoc.skip=true",
+        "-Drat.skip=true",
+        "-Djacoco.skip=true"
+      ],
+      [
+        "./mvnw",
+        "-B",
+        "-ntp",
+        "-pl",
+        "shenyu-web",
+        "-am",
+        "install",
+        "-DskipTests",
+        "-Dcheckstyle.skip=true",
+        "-Dmaven.javadoc.skip=true",
+        "-Drat.skip=true",
+        "-Djacoco.skip=true"
+      ],
+      [
+        "./mvnw",
+        "-B",
+        "-ntp",
+        "-f",
+        "shenyu-examples/shenyu-examples-plugin-contract/pom.xml",
+        "test",
+        "org.apache.rat:apache-rat-plugin:0.15:check",
+        "-DfailIfNoTests=true",
+        "-Djacoco.skip=true"
+      ]
+    ],
+    "final_bootstrap_package": [
+      "./mvnw",
+      "-B",
+      "-ntp",
+      "-Prelease",
+      "-pl",
+      "shenyu-dist/shenyu-bootstrap-dist",
+      "-am",
+      "package",
+      "-DskipTests",
+      "-Dcheckstyle.skip=true",
+      "-Dmaven.javadoc.skip=true",
+      "-Drat.skip=true",
+      "-Djacoco.skip=true"
+    ]
+  },
+  "workflow_tests": {
+    "passed": 55,
+    "macos": 53,
+    "linux_bash": 2
+  },
+  "python_tests": {
+    "restore_shenyu_local_repo": 3,
+    "release_artifacts": 6
+  },
+  "checkstyle_passed": [
+    "shenyu-common",
+    "shenyu-admin",
+    "shenyu-bootstrap",
+    "shenyu-plugin-api-custom",
+    "shenyu-plugin-divide"
+  ],
+  "actionlint": "passed, optional shellcheck and pyflakes integrations disabled",
+  "rat_root": {
+    "result": "failed",
+    "unapproved_files": [
+      "db/unicom/unicom-mysql-2.7.2-fresh-id-map.csv"
+    ],
+    "file_unchanged": true
+  },
+  "server_overlay_parity": {
+    "password_source": "f52327d69bb1748d70e69c4695d992415cd0cc61",
+    "resource_source": "6aea1cb4d59ad1eae510ff4ae8bada1ffb7313fb",
+    "appauth_source": "9f97d2a11a949cf0f58f9b27387af554534843f3",
+    "frontend_source": "3060035e81b2c5b098b0beec0bb162706dc71073",
+    "target_master_contains_all": true
+  },
+  "database_delta": "Only the instance_info.instance_state column comment changed upstream; no row conversion or structural migration required.",
+  "limitations": [
+    "Targeted tests on Java 17; not the entire test suite or Java 21 matrix.",
+    "A Netty ResourceLeakDetector warning appeared in KeyAuthMcpHttpTest while all selected test assertions passed; not investigated as part of this sync.",
+    "Live successful administrator login requires the current password, whose temporary credential files were removed."
+  ],
+  "external_plugin_contract": {
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "rat": "passed"
+  },
+  "all_selected_java_tests": {
+    "tests": 1989,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "packaging": {
+    "reactor_modules": 180,
+    "admin_and_bootstrap": "passed",
+    "skip_tests": true,
+    "license_resource_repair": {
+      "distinct_texts_added": 3,
+      "resources_covered": 14,
+      "reason": "Preserve exact embedded Spring/Lombok legal text under the internal dependency baseline after merging upstream license updates."
+    },
+    "final_bootstrap_package": "passed",
+    "bundled_legal_resource_check": "passed for admin and bootstrap"
+  },
+  "artifacts": {
+    "admin": {
+      "sha256": "102345004e26600ddb3d65185e29c8843f84ea83d1341ced7d91e5f2e4f33c06",
+      "bytes": 133563422
+    },
+    "bootstrap": {
+      "sha256": "a825a0c079be9f858989816aca1a9a327d55cd30fd30edcae8c7573ed71ad92d",
+      "bytes": 140271909
+    }
+  }
+}

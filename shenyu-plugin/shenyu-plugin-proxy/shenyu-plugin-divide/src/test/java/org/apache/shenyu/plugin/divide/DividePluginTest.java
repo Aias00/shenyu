@@ -37,6 +37,7 @@ import org.apache.shenyu.plugin.api.context.ShenyuContext;
 import org.apache.shenyu.plugin.api.result.DefaultShenyuResult;
 import org.apache.shenyu.plugin.api.result.ShenyuResult;
 import org.apache.shenyu.plugin.api.utils.SpringBeanUtils;
+import org.apache.shenyu.plugin.base.circuitbreaker.UpstreamCircuitBreaker;
 import org.apache.shenyu.plugin.base.utils.CacheKeyUtils;
 import org.apache.shenyu.plugin.base.utils.LoadbalancerUtils;
 import org.apache.shenyu.plugin.divide.handler.DividePluginDataHandler;
@@ -147,6 +148,9 @@ public final class DividePluginTest {
         mockCheckUtils = mockStatic(UpstreamCheckUtils.class);
         mockCheckUtils.when(() -> UpstreamCheckUtils.checkUrl(anyString(), anyInt())).thenReturn(true);
         initMockInfo();
+        // Body-limit errors must not leave the shared test upstream's breaker open for later cases.
+        UpstreamCacheManager.getInstance().findAllUpstreamListBySelectorId(selectorData.getId())
+                .forEach(upstream -> UpstreamCircuitBreaker.getInstance().reset(UpstreamCircuitBreaker.buildKey(selectorData.getId(), upstream)));
     }
 
     @AfterEach
@@ -193,7 +197,7 @@ public final class DividePluginTest {
      */
     @Test
     public void doPostExecuteTest() {
-        when(chain.execute(postExchange)).thenReturn(Mono.empty());
+        when(chain.execute(any())).thenReturn(Mono.empty());
         Mono<Void> result = dividePlugin.doExecute(postExchange, chain, selectorData, ruleData);
         StepVerifier.create(result).expectSubscription().verifyComplete();
     }
@@ -480,6 +484,43 @@ public final class DividePluginTest {
     }
 
     @Test
+    public void shortestResponseInflightReturnsToBaselineOnTerminalSignals() {
+        DivideRuleHandle ruleHandle = DividePluginDataHandler.CACHED_HANDLE.get()
+                .obtainHandle(CacheKeyUtils.INST.getKey(ruleData));
+        ruleHandle.setLoadBalance("shortestResponse");
+        Upstream upstream = Upstream.builder().url("http://upstream").build();
+        try (MockedStatic<LoadbalancerUtils> loadbalancerUtils = mockStatic(LoadbalancerUtils.class)) {
+            loadbalancerUtils.when(() -> LoadbalancerUtils.getForExchange(any(), anyString(), any()))
+                    .thenReturn(upstream);
+
+            upstream.getInflight().set(2);
+            when(chain.execute(exchange)).thenReturn(Mono.empty());
+            StepVerifier.create(dividePlugin.doExecute(exchange, chain, selectorData, ruleData)).verifyComplete();
+            assertEquals(1, upstream.getInflight().get());
+            assertEquals(1, upstream.getSucceeded().get());
+
+            upstream.getInflight().set(2);
+            when(chain.execute(exchange)).thenReturn(Mono.error(new IllegalStateException("boom")));
+            StepVerifier.create(dividePlugin.doExecute(exchange, chain, selectorData, ruleData))
+                    .verifyError(IllegalStateException.class);
+            assertEquals(1, upstream.getInflight().get());
+            assertEquals(1, upstream.getSucceeded().get());
+
+            upstream.getInflight().set(2);
+            when(chain.execute(exchange)).thenReturn(Mono.never());
+            Disposable subscription = dividePlugin.doExecute(exchange, chain, selectorData, ruleData).subscribe();
+            subscription.dispose();
+            assertEquals(1, upstream.getInflight().get());
+            assertEquals(1, upstream.getSucceeded().get());
+
+            upstream.getInflight().set(0);
+            when(chain.execute(exchange)).thenReturn(Mono.empty());
+            StepVerifier.create(dividePlugin.doExecute(exchange, chain, selectorData, ruleData)).verifyComplete();
+            assertEquals(0, upstream.getInflight().get());
+        }
+    }
+
+    @Test
     public void successResponseTriggerTest() throws Exception {
         dividePlugin = DividePlugin.class.newInstance();
         Method method = DividePlugin.class.getDeclaredMethod("successResponseTrigger", Upstream.class, long.class);
@@ -601,18 +642,18 @@ public final class DividePluginTest {
         // Case 2: Exact-limit (19 bytes == 19 bytes) -> allowed
         divideRuleHandle.setHeaderMaxSize(19);
         ShenyuPluginChain chainExact = mock(ShenyuPluginChain.class);
-        when(chainExact.execute(boundaryExchange)).thenReturn(Mono.empty());
+        when(chainExact.execute(any())).thenReturn(Mono.empty());
         StepVerifier.create(dividePlugin.doExecute(boundaryExchange, chainExact, selectorData, ruleData))
                 .expectSubscription().verifyComplete();
-        verify(chainExact, times(1)).execute(boundaryExchange);
+        verify(chainExact, times(1)).execute(any());
 
         // Case 3: Under-limit (20 bytes > 19 bytes) -> allowed
         divideRuleHandle.setHeaderMaxSize(20);
         ShenyuPluginChain chainUnder = mock(ShenyuPluginChain.class);
-        when(chainUnder.execute(boundaryExchange)).thenReturn(Mono.empty());
+        when(chainUnder.execute(any())).thenReturn(Mono.empty());
         StepVerifier.create(dividePlugin.doExecute(boundaryExchange, chainUnder, selectorData, ruleData))
                 .expectSubscription().verifyComplete();
-        verify(chainUnder, times(1)).execute(boundaryExchange);
+        verify(chainUnder, times(1)).execute(any());
     }
 
     /**
