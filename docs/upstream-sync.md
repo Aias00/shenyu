@@ -1,15 +1,15 @@
 # 内部分支同步开源 master
 
-内部整合分支为 `upgrade/unicom-master`。本仓库的 `origin` 指向 `apache/shenyu`，`unicom` 指向内网仓库；同步开源代码使用 `origin/master`。
+内部整合分支为 `upgrade/unicom-2.7.3-SNAPSHOT`，按当前上游 POM 版本 `2.7.3-SNAPSHOT` 命名（原名 `upgrade/unicom-master`）。本仓库的 `origin` 指向 `apache/shenyu`，`unicom` 指向内网仓库；同步开源代码使用 `origin/master`。
 
-最新一轮同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)，以下保留日常操作说明和首次同步记录。
+最新同步到开源 master `ce2f1cd1e85945ad6c8c560c1743fb7bc0b28c29`，新增 1 个控制台构建产物提交。119 个静态文件与上游一致，685 个本地资源引用已核对。验证见 [本轮记录](upstream-sync-ce2f1cd1e.json)；此前完整同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)。以下保留日常操作说明和首次同步记录。
 
 ## 日常同步
 
 先提交或妥善保存工作区中的改动，然后执行：
 
 ```bash
-git switch upgrade/unicom-master
+git switch upgrade/unicom-2.7.3-SNAPSHOT
 git fetch origin master
 git log --oneline HEAD..origin/master
 git merge --no-ff origin/master
@@ -18,6 +18,8 @@ git merge --no-ff origin/master
 没有冲突时 Git 会自动完成合并。有冲突时用 `git status` 查看文件，保留内部定制和上游修复，解决后对相应文件执行 `git add`，再运行 `git merge --continue`。决定放弃尚未完成的合并时，可运行 `git merge --abort`。
 
 每次合并都保留上游提交作为祖先，下一次会从新的共同祖先继续比较，已经合入的提交不会重新应用。双方后续修改同一段代码、删除与修改同一文件、重命名或改变接口时，仍可能出现新的冲突。依赖、SQL、认证、插件接口和 CI 的变化也可能自动合并成功，但行为不兼容，仍需编译和回归。
+
+分支名按所跟踪上游的 POM 版本使用 `upgrade/unicom-<version>`，例如 `upgrade/unicom-2.7.3-SNAPSHOT`；上游版本变化时用 `git branch -m <新名称>` 改名并延续原分支历史。
 
 继续使用同一内部分支定期同步，可以减少一次需要处理的差异。版本号、依赖管理、内部模块列表和 SQL 增量需在每次同步后核对。
 
