@@ -1,0 +1,124 @@
+{
+  "application_version": "2.7.3-unicom-SNAPSHOT",
+  "local_branch": "upgrade/unicom-2.7.3-SNAPSHOT",
+  "source_commit": "17d62b28e02267c9281e1174092703c16c9e9e13",
+  "upstream_master": "037d6f10b2394ff8cdbf928dfc4e0bf6d5cb71bb",
+  "tag": "20261119-17d62b28e-master",
+  "remote_release": "/data/shenyu-unicom-2.7.2/releases/20261119-17d62b28e-master",
+  "previous_release": "/data/shenyu-unicom-2.7.2/releases/20261119-722dfa82a-master",
+  "updated_components": [
+    "admin",
+    "gateway"
+  ],
+  "artifacts": {
+    "admin": {
+      "sha256": "5cb4d0473d603b1c01ca2d2c6ba809017b64b90f6ec415cf066c5195e6d26f62",
+      "bytes": 133563084,
+      "name": "apache-shenyu-2.7.3-unicom-SNAPSHOT-admin-bin.tar.gz"
+    },
+    "gateway": {
+      "sha256": "5685afbcbd923394982045da5811a0031934e9b0537c6eb8369590308c5485af",
+      "bytes": 140257908,
+      "name": "apache-shenyu-2.7.3-unicom-SNAPSHOT-bootstrap-bin.tar.gz"
+    }
+  },
+  "containers": {
+    "admin": {
+      "id": "dbe0166e4b166151e4afcab7c8c8c5b5c1e4c096990b40d0fa7a04f6e5658e7a",
+      "image": "shenyu-unicom-admin:20261119-17d62b28e-master",
+      "image_id": "sha256:4d9934b87c902daae39e94180b78760b5dc934dceaa8137254dd7ad48ff364a4",
+      "revision": "17d62b28e02267c9281e1174092703c16c9e9e13",
+      "health": "healthy",
+      "running": true,
+      "restart_count": 0
+    },
+    "gateway": {
+      "id": "5cac774ecd35a7425f3126894792cf6fdcf6a53989aa09b4d0f1ae46bae19802",
+      "image": "shenyu-unicom-gateway:20261119-17d62b28e-master",
+      "image_id": "sha256:0888ddc36dfbe00fbbf2644472169d1aeba032ba50801eaf4f4dc716bdd6085a",
+      "revision": "17d62b28e02267c9281e1174092703c16c9e9e13",
+      "health": "healthy",
+      "running": true,
+      "restart_count": 0
+    },
+    "mysql": {
+      "id": "c1e8805239ed2597cddbd5575a9ae5870ca88f3a05c2ec26a9988d96785a0eba",
+      "image": "mysql:8.0",
+      "image_id": "sha256:6cd09145362dfe6831b14545de3d5fd6cc75c37cfd6ef8561429c1fc73518b39",
+      "revision": null,
+      "health": "healthy",
+      "running": true,
+      "restart_count": 1
+    },
+    "redis": {
+      "id": "2887c7f1a1e47e962bbc5c1dd4fe68f7cdfc84c4221633879b96d925426ec90b",
+      "image": "redis:8.2.2",
+      "image_id": "sha256:466e5b1da2ef27f8c769875a8b17a50edcb0731ac9207b47b0e22306d95362bd",
+      "revision": null,
+      "health": "healthy",
+      "running": true,
+      "restart_count": 0
+    },
+    "smoke-upstream": {
+      "id": "d08eaf059cd3cbf1a86b009c7c83200e1093045a7a66efc8fdb8b946d1e7a19f",
+      "image": "nginx:1.27.0-alpine3.19",
+      "image_id": "sha256:1ae23480369fa4139f6dec668d7a5a941b56ea174e9cf75e09771988fe621c95",
+      "revision": null,
+      "health": "none",
+      "running": true,
+      "restart_count": 0
+    },
+    "beszel-agent": {
+      "id": "d3b6e98ad442d9238d0e0c945ea43941b018978c2d061a3eb32d6b0fcfd816a0",
+      "image": "henrygd/beszel-agent:latest",
+      "image_id": "sha256:9f8c0bb92fec83b291c48fc71d98978dde91fa3ce225786258e0bb82a484593d",
+      "revision": "ec96c134660c998f7eb044e349e3715b65733fe1",
+      "health": "none",
+      "running": true,
+      "restart_count": 0
+    }
+  },
+  "database_backup": {
+    "path": "/data/shenyu-unicom-2.7.2/backups/pre-20261119-17d62b28e-master.sql",
+    "sha256": "288e08ec81c1e095b11c1c336cb84ac3502fd6c570b5ef7e7974b98e459d182d",
+    "completion_marker_verified": true
+  },
+  "database": {
+    "migration_applied": false,
+    "business_and_credential_fingerprints_unchanged": true,
+    "table_counts": {
+      "plugin": 48,
+      "resource": 585,
+      "permission": 585,
+      "dashboard_user": 1,
+      "namespace": 2,
+      "namespace_plugin_rel": 49,
+      "app_auth": 0,
+      "auth_path": 0,
+      "auth_param": 0,
+      "app_auth_request": 0,
+      "selector": 2,
+      "rule": 1,
+      "meta_data": 0
+    }
+  },
+  "configuration": {
+    "environment_ports_limits_mounts_preserved": true,
+    "password_key_preserved": true,
+    "mysql_redis_upstream_monitor_not_recreated": true,
+    "account_password_reset": false
+  },
+  "verification": {
+    "admin_health": "UP",
+    "gateway_health": "UP",
+    "password_key_preserved": true,
+    "encrypted_synthetic_account_rejected": true,
+    "anonymous_protected_apis_denied": true,
+    "dashboard_assets_verified": 118,
+    "gateway_forwarding": "HTTP 200, upstream header and JSON verified",
+    "successful_admin_login": "Not exercised: current password changed separately and temporary credential files were removed"
+  },
+  "verification_utc": "2026-11-19T04:00:37.502640+00:00",
+  "regression_record": "docs/upstream-sync-037d6f10b.json",
+  "secrets_in_record": false
+}

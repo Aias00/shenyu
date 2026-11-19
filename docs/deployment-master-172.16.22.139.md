@@ -1,6 +1,6 @@
 # 内部 master 整合版部署记录
 
-最新 Admin 部署为 `722dfa82a`，包含上游 `4a42de5ce`，见 [最新部署记录](deployment-master-4a42de5ce.md)。此前完整应用部署见 [2026-11-18 部署记录](deployment-master-2026-11-18.md)。以下保留 2026-11-13 的部署历史。
+最新 Admin / Gateway 部署为 `17d62b28e`，包含上游 `037d6f10b`，见 [最新部署记录](deployment-master-037d6f10b.md)。此前部署见 [4a42de5ce 记录](deployment-master-4a42de5ce.md)和 [2026-11-18 记录](deployment-master-2026-11-18.md)。以下保留 2026-11-13 的部署历史。
 
 `172.16.22.139` 已更新并重启至 `2.7.3-unicom-SNAPSHOT`，应用源码提交为 `36f7b514fef9ad92bde25e71a6ac33d193228606`，包含开源 master `23dc1bd221fa600df1473fdf92f648efe9f9e37d`。
 

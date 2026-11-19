@@ -4,6 +4,8 @@
 
 最新同步到开源 master `037d6f10b2394ff8cdbf928dfc4e0bf6d5cb71bb`，新增 3 个性能优化提交，覆盖 HTTP 重试模板、默认 Netty 响应头复制和插件计时键。179 个模块完成定向回归，462 项测试通过；验证见 [本轮记录](upstream-sync-037d6f10b.json)。此前同步与部署记录保留在对应提交号的文档中。
 
+本轮已更新 139 的 Admin 和 Gateway，见 [部署记录](deployment-master-037d6f10b.md)。
+
 ## 日常同步
 
 先提交或妥善保存工作区中的改动，然后执行：
