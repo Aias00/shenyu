@@ -4,6 +4,8 @@
 
 最新同步到开源 master `4a42de5ced4a730fc6985d7a237d7af7f476aa53`，新增 1 个 Swagger 文档地址优先级回归测试，生产 Java 代码和前端资源均未变化。28 项 Admin 测试及其 37 模块构建通过，验证见 [本轮记录](upstream-sync-4a42de5ce.json)。此前前端同步见 [ce2f1cd1e 记录](upstream-sync-ce2f1cd1e.json)，完整同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)。
 
+本轮已更新 139 的 Admin，见 [部署记录](deployment-master-4a42de5ce.md)。
+
 ## 日常同步
 
 先提交或妥善保存工作区中的改动，然后执行：
