@@ -2,7 +2,7 @@
 
 内部整合分支为 `upgrade/unicom-2.7.3-SNAPSHOT`，按当前上游 POM 版本 `2.7.3-SNAPSHOT` 命名（原名 `upgrade/unicom-master`）。本仓库的 `origin` 指向 `apache/shenyu`，`unicom` 指向内网仓库；同步开源代码使用 `origin/master`。
 
-最新同步到开源 master `ce2f1cd1e85945ad6c8c560c1743fb7bc0b28c29`，新增 1 个控制台构建产物提交。119 个静态文件与上游一致，685 个本地资源引用已核对。验证见 [本轮记录](upstream-sync-ce2f1cd1e.json)；此前完整同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)。以下保留日常操作说明和首次同步记录。
+最新同步到开源 master `4a42de5ced4a730fc6985d7a237d7af7f476aa53`，新增 1 个 Swagger 文档地址优先级回归测试，生产 Java 代码和前端资源均未变化。28 项 Admin 测试及其 37 模块构建通过，验证见 [本轮记录](upstream-sync-4a42de5ce.json)。此前前端同步见 [ce2f1cd1e 记录](upstream-sync-ce2f1cd1e.json)，完整同步见 [2026-11-18 同步记录](upstream-sync-2026-11-18.md)。
 
 ## 日常同步
 

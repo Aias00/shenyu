@@ -1,0 +1,86 @@
+{
+  "local_branch": "upgrade/unicom-2.7.3-SNAPSHOT",
+  "starting_commit": "4bdadc5ff4e4da17febcbc952e98b3a45c213423",
+  "previous_upstream": "ce2f1cd1e85945ad6c8c560c1743fb7bc0b28c29",
+  "upstream_master": "4a42de5ced4a730fc6985d7a237d7af7f476aa53",
+  "upstream_version": "2.7.3-SNAPSHOT",
+  "new_upstream_commits": 1,
+  "upstream_change": "Add a Swagger context-path priority regression test when both prefixed and root URLs return HTTP 200.",
+  "merge_conflicts": [],
+  "internal_root_pom_unchanged": true,
+  "java_production_sources_unchanged_from_deployed_48f432bcb": true,
+  "frontend_unchanged_from_previous_sync_ce2f1cd1e": true,
+  "frontend_source": "f85b6d5c1995add8cfb570349e74fda1ec2c8829",
+  "static_files_verified": 119,
+  "test_suites": [
+    {
+      "class": "org.apache.shenyu.admin.service.manager.impl.SwaggerDocManagerImplTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.WebConfigurationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.controller.IndexControllerTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_totals": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "test_reactor_modules": 37,
+  "checkstyle": "passed during Maven test lifecycle, not skipped",
+  "test_command": [
+    "./mvnw",
+    "-B",
+    "-ntp",
+    "-pl",
+    "shenyu-admin",
+    "-am",
+    "test",
+    "-Dtest=SwaggerDocManagerImplTest,IndexControllerTest,WebConfigurationTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "-Dmaven.javadoc.skip=true",
+    "-Djacoco.skip=true"
+  ],
+  "package_command": [
+    "./mvnw",
+    "-B",
+    "-ntp",
+    "-Prelease",
+    "-pl",
+    "shenyu-dist/shenyu-admin-dist",
+    "-am",
+    "package",
+    "-DskipTests",
+    "-Dmaven.javadoc.skip=true",
+    "-Drat.skip=true",
+    "-Djacoco.skip=true"
+  ],
+  "limitations": [
+    "Targeted Admin regressions only; full Java suite and browser interaction not run.",
+    "Root RAT retains the previously recorded internal CSV license issue; release archive legal resources are checked separately.",
+    "Current administrator password is unavailable; encrypted synthetic-account rejection is used for live password transport verification."
+  ],
+  "admin_package": {
+    "sha256": "e09a92a71551614805b1461c7db847eaca8bccf9aa6dea7d2d7a2153ac6b029c",
+    "bytes": 133563123,
+    "all_static_files_match": 119,
+    "password_adapter_included": true,
+    "third_party_jar_count": 294,
+    "legal_resources_check": "passed"
+  }
+}
