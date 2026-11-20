@@ -31,8 +31,8 @@ RUN mv /opt/${APP_NAME} ${LOCAL_PATH}
 FROM amazoncorretto:17.0.21-alpine3.24
 
 # Stable non-root UID/GID: Kubernetes securityContext.runAsUser can rely on it and
-# file ownership survives image rebuilds. wget is installed explicitly because
-# HEALTHCHECK depends on it (do not rely on a BusyBox applet staying available).
+# file ownership survives image rebuilds. wget is retained for operator
+# diagnostics; deployment-level TCP probes replace the disabled Actuator probe.
 RUN apk --no-cache add wget \
     && addgroup -S -g 10001 shenyu \
     && adduser -S -u 10001 -G shenyu -h /home/shenyu shenyu \
@@ -62,7 +62,6 @@ EXPOSE 9195
 # directly. Spring Boot then runs its shutdown hooks before the process exits.
 STOPSIGNAL SIGTERM
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD wget -q -O /dev/null http://127.0.0.1:9195/actuator/health || exit 1
+HEALTHCHECK NONE
 
 ENTRYPOINT ["/bin/sh", "entrypoint.sh"]

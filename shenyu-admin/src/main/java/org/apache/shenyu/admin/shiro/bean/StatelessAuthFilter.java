@@ -74,8 +74,8 @@ public class StatelessAuthFilter extends AccessControlFilter {
         
         try {
             subject.login(token);
-        } catch (Exception e) {
-            LOG.error("token is warning. token : {}.", tokenValue, e);
+        } catch (Exception ignored) {
+            LOG.error("Authentication failed.");
             unionFailResponse(servletResponse);
             return false;
         }

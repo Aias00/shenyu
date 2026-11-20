@@ -23,6 +23,9 @@ spring:
       minimum-idle: 2
       maximum-pool-size: 10
 shenyu:
+  alert:
+    report:
+      enabled: false
   database:
     dialect: mysql
     init_enable: false
@@ -33,3 +36,43 @@ shenyu:
       enabled: true
       token: ${SHENYU_SYNC_WEBSOCKET_TOKEN}
       allowOrigins: ws://gateway:9195
+
+management:
+  endpoints:
+    access:
+      default: none
+      max-permitted: none
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        exclude: '*'
+    jmx:
+      exposure:
+        exclude: '*'
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  metrics:
+    enable:
+      all: false
+  observations:
+    enable:
+      all: false
+  prometheus:
+    metrics:
+      export:
+        enabled: false
+  simple:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -42,12 +42,37 @@ management:
     mail:
       enabled: off
   endpoints:
+    access:
+      default: none
+      max-permitted: none
     web:
+      discovery:
+        enabled: false
       exposure:
-        include:
-          - 'health'
-          - 'prometheus'
-    enabled-by-default: true
+        exclude: '*'
+    jmx:
+      exposure:
+        exclude: '*'
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  metrics:
+    enable:
+      all: false
+  observations:
+    enable:
+      all: false
+  prometheus:
+    metrics:
+      export:
+        enabled: false
+  simple:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    enabled: false
 
 mybatis:
   config-location: classpath:/mybatis/mybatis-config.xml
@@ -55,6 +80,9 @@ mybatis:
   type-handlers-package: org.apache.shenyu.admin.mybatis.handler
 
 shenyu:
+  alert:
+    report:
+      enabled: false
   register:
     registerType: http
     serverLists:
@@ -223,15 +251,6 @@ shenyu:
       # Keep the Admin port on trusted networks and enforce network-level access controls.
       - /websocket
       - /error
-      - /actuator/health
-      - /actuator/health/** # /actuator/health/readiness /actuator/health/liveness
-      - /actuator/prometheus
-      - /swagger-ui.html
-      - /swagger-ui/**
-      - /webjars/**
-      - /v3/api-docs/**
-      - /csrf
-      - /alert/report
   swagger:
     max-body-size: 10485760
     # Applies to Swagger import, MCP import and test-connection. Empty allows any non-denied port.
@@ -280,9 +299,9 @@ shenyu:
 
 springdoc:
   api-docs:
-    enabled: true
+    enabled: false
   swagger-ui:
-    enabled: true
+    enabled: false
     tags-sorter: alpha
   packages-to-scan: org.apache.shenyu.admin.controller
   paths-to-match: /**

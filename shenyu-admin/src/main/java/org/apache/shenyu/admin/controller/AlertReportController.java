@@ -24,6 +24,7 @@ import org.apache.shenyu.admin.service.AlertDispatchService;
 import org.apache.shenyu.admin.utils.ShenyuResultMessage;
 import org.apache.shenyu.common.dto.AlarmContent;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -33,6 +34,7 @@ import jakarta.validation.Valid;
  * Alert report Controller.
  */
 @RestApi("/alert/report")
+@ConditionalOnProperty(prefix = "shenyu.alert.report", name = "enabled", havingValue = "true")
 public class AlertReportController {
     
     @Autowired

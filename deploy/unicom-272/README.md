@@ -3,6 +3,10 @@
 目标为 `172.16.22.139`，使用 `/data/shenyu-unicom-2.7.2` 下的独立 release 目录及 `current` 链接。
 Compose 项目名固定为 `shenyu-unicom272`，对外提供 Admin 9095、Gateway 9195。MySQL、Redis 和验证上游仅在容器网络内访问。
 
+内部分支默认关闭 Admin / Gateway 的 Actuator、公开 Swagger/OpenAPI、Prometheus 导出、Gateway tracing 和 AI/MCP 调用审计；告警接收入口也默认关闭。配置和部署 overlay 均保留这些关闭项，管理端匿名白名单不再放行对应路径。显式的更高优先级环境或启动参数仍需在发布时核对。
+
+Admin / Gateway 的 Compose 健康检查使用容器内 `bash` 的 `/dev/tcp` 检查本机监听端口，不再请求 Actuator。该检查只证明端口可连接，不验证数据库、配置同步或实际业务转发；发布验收仍应单独检查登录和诊断路由。
+
 部署包由本分支 Admin / Bootstrap 的官方 Maven `release` 分发包组成。Java 17 基础镜像及 MySQL 8.0 通过本地下载后传至目标服务器，发布记录保存实际镜像 ID 和分发包校验和。
 
 首次安装使用新建 Docker 数据卷，按顺序载入：

@@ -17,6 +17,12 @@
 
 package org.apache.shenyu.admin.utils;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.apache.shenyu.admin.config.properties.JwtProperties;
 import org.apache.shenyu.admin.model.custom.UserInfo;
 import org.apache.shenyu.admin.spring.SpringBeanUtils;
@@ -24,16 +30,20 @@ import org.apache.shiro.subject.Subject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test case for {@link JwtUtils}.
@@ -130,6 +140,30 @@ public class JwtUtilsTest {
     @Test
     public void testVerifyTokenWithInvalidToken() {
         assertThat(JwtUtils.verifyToken("invalid.token.here", KEY), is(false));
+    }
+
+    @Test
+    public void testVerificationFailureDoesNotLogTokenOrException() {
+        final String submittedToken = "sensitive-submitted-token";
+        final JWTVerificationException exception = assertThrows(JWTVerificationException.class,
+                () -> JWT.require(Algorithm.HMAC256(KEY)).build().verify(submittedToken));
+        final Logger logger = (Logger) LoggerFactory.getLogger(JwtUtils.class);
+        final ListAppender<ILoggingEvent> captured = new ListAppender<>();
+        captured.start();
+        logger.addAppender(captured);
+        try {
+            assertFalse(JwtUtils.verifyToken(submittedToken, KEY));
+
+            assertEquals(1, captured.list.size());
+            for (ILoggingEvent event : captured.list) {
+                assertFalse(event.getFormattedMessage().contains(submittedToken));
+                assertFalse(event.getFormattedMessage().contains(exception.getMessage()));
+                assertNull(event.getThrowableProxy());
+            }
+        } finally {
+            logger.detachAppender(captured);
+            captured.stop();
+        }
     }
 
     @Test

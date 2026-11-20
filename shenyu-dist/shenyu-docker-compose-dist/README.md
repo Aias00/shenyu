@@ -1,5 +1,11 @@
 ### Run ShenYu By docker-compose
 
+This internal branch disables Actuator and the image/template HTTP healthchecks.
+This generic template only orders container startup; configure deployment-level
+TCP probes or application-specific checks when readiness monitoring is required.
+The Ubuntu-based internal deployment under `deploy/unicom-272` already provides
+local TCP probes for ports 9095 and 9195.
+
 1. Execute the install-script.
 
 ```shell

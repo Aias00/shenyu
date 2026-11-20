@@ -74,16 +74,38 @@ management:
       enabled: false
     elasticsearch:
       enabled: false
+  endpoints:
+    access:
+      default: none
+      max-permitted: none
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        exclude: '*'
+    jmx:
+      exposure:
+        exclude: '*'
   endpoint:
     health:
-      enabled: true
-      show-details: always
-  endpoints:
-    web:
-      exposure:
-        include:
-          - 'health'
-          - 'info'
+      show-details: never
+      show-components: never
+  metrics:
+    enable:
+      all: false
+  observations:
+    enable:
+      all: false
+  prometheus:
+    metrics:
+      export:
+        enabled: false
+  simple:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    enabled: false
 shenyu:
   namespace: 649330b6-c2d7-4edc-be8e-8a54df9eb385
   selectorMatchCache:
@@ -306,7 +328,7 @@ shenyu:
       - /fallback/resilience4j
       - /fallback/sentinel
   health:
-    enabled: true
+    enabled: false
     paths:
       - /actuator
       - /health_check
@@ -362,6 +384,10 @@ shenyu:
 #      timeout: 10s
 #      headers:
 #        authorization: Bearer example
+  plugins:
+    agent:
+      audit:
+        enabled: false
 #  plugins:
 #    ai:
 #      proxy:

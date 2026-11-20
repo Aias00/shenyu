@@ -1,0 +1,212 @@
+{
+  "branch": "upgrade/unicom-2.7.3-SNAPSHOT",
+  "verified_utc": "2026-11-20T08:08:02.721527+00:00",
+  "test_totals": {
+    "tests": 77,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "test_suites": [
+    {
+      "class": "org.apache.shenyu.admin.config.InternalExposurePolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.controller.AlertReportControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.controller.AlertReportExposureTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.controller.IndexControllerTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.security.password.PasswordEncryptionAdviceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.shiro.bean.StatelessAuthFilterTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.shiro.config.ShiroConfigurationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.utils.JwtUtilsTest",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "reactor_modules": 37,
+  "checkstyle": "passed, not skipped",
+  "admin_rat": "passed, unapproved=0",
+  "yaml_validation": "All6 runtime/template YAML files parsed with duplicate-key rejection; both Compose config checks passed using dummy credentials",
+  "boot_configuration_reference": "Local official Spring Boot3.5.16 spring-configuration-metadata.json; modern access keys used without mutually exclusive legacy enabled-by-default",
+  "runtime_verification": {
+    "scope": "local containers with newly packaged Admin JAR and current runtime YAML, reusing unchanged image dependencies; no server deployment",
+    "admin_endpoints": [
+      {
+        "path": "/actuator",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/actuator/health",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/actuator/info",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/actuator/prometheus",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/swagger-ui.html",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/swagger-ui/index.html",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/v3/api-docs",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      },
+      {
+        "path": "/v3/api-docs/swagger-config",
+        "anonymous_status": 401,
+        "authenticated_status": 200,
+        "closed": true
+      }
+    ],
+    "authenticated_alert_report_closed": true,
+    "gateway_endpoints": [
+      {
+        "path": "/actuator/health",
+        "business_error_code": -107,
+        "actuator_payload": false
+      },
+      {
+        "path": "/actuator/info",
+        "business_error_code": -107,
+        "actuator_payload": false
+      },
+      {
+        "path": "/actuator/prometheus",
+        "business_error_code": -107,
+        "actuator_payload": false
+      },
+      {
+        "path": "/actuator/metrics",
+        "business_error_code": -107,
+        "actuator_payload": false
+      },
+      {
+        "path": "/health_check",
+        "business_error_code": -107,
+        "actuator_payload": false
+      }
+    ],
+    "gateway_prometheus_port_closed": true,
+    "failed_authentication_does_not_log_tokens": true,
+    "fixture_authentication": "passed",
+    "admin_ui_and_gateway_forwarding": "passed",
+    "tcp_healthchecks": "passed",
+    "temporary_containers_removed": true
+  },
+  "source_hashes": {
+    "shenyu-admin/src/main/resources/application.yml": "ca21004b322adfb9f275e57d9bd694005dcf5989b5ff964c1e1b474a6401b20d",
+    "shenyu-bootstrap/src/main/resources/application.yml": "c74fcab4a4c3f39201a1a7e46bb3a83ac26dd90a79d43721c7dbd5cf07a4508f",
+    "deploy/unicom-272/config/admin.yml": "e72886d048fb0be2abb13eda47777553221ce7dfae46786ab81003405bcb26eb",
+    "deploy/unicom-272/config/gateway.yml": "d1c40162f6a5b7f8e94eb7c6b9712cb6fe254055a273ff29daecc701358f67b2",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/controller/AlertReportController.java": "641bb255c22f1247130c269862e7359e28694b0addbfacd3b0a00ca22ee3445d",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/shiro/bean/StatelessAuthFilter.java": "9a5638eeb491a010cd5c25a6b2b18f976cab6413b95e6f1901412fc023a7c388",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/utils/JwtUtils.java": "18490780574e73f9f2fb431785f5da1835d39e1be5eccc6f912c0c318b814a00"
+  },
+  "commands": {
+    "tests": [
+      "./mvnw",
+      "-B",
+      "-ntp",
+      "-pl",
+      "shenyu-admin",
+      "-am",
+      "test",
+      "-Dtest=InternalExposurePolicyTest,AlertReportExposureTest,AlertReportControllerTest,StatelessAuthFilterTest,JwtUtilsTest,ShiroConfigurationTest,PasswordEncryptionAdviceTest,IndexControllerTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dmaven.javadoc.skip=true",
+      "-Djacoco.skip=true"
+    ],
+    "rat": [
+      "./mvnw",
+      "-B",
+      "-ntp",
+      "-pl",
+      "shenyu-admin",
+      "apache-rat:check"
+    ],
+    "package": [
+      "./mvnw",
+      "-B",
+      "-ntp",
+      "-Prelease",
+      "-pl",
+      "shenyu-admin",
+      "-am",
+      "package",
+      "-DskipTests",
+      "-Dmaven.javadoc.skip=true",
+      "-Drat.skip=true",
+      "-Djacoco.skip=true"
+    ]
+  },
+  "limitations": [
+    "No server deployment or existing ARM64 image archive rebuild performed.",
+    "Runtime HTTP checks reuse unchanged native image dependencies with newly packaged Admin JAR/current runtime YAML, isolated H2 and standalone file-mode Gateway.",
+    "Full Java/e2e/kubernetes suites were not executed.",
+    "Root RAT retains the preexisting CSV licensing issue; the modified Admin module RAT passes."
+  ]
+}

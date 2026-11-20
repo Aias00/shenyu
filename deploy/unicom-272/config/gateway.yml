@@ -21,6 +21,16 @@ spring:
       port: 6379
       password: ${REDIS_PASSWORD}
 shenyu:
+  health:
+    enabled: false
+  metrics:
+    enabled: false
+  tracing:
+    enabled: false
+  plugins:
+    agent:
+      audit:
+        enabled: false
   namespace: 649330b6-c2d7-4edc-be8e-8a54df9eb385
   netty:
     http:
@@ -36,3 +46,35 @@ management:
       enabled: false
     elasticsearch:
       enabled: false
+  endpoints:
+    access:
+      default: none
+      max-permitted: none
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        exclude: '*'
+    jmx:
+      exposure:
+        exclude: '*'
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  metrics:
+    enable:
+      all: false
+  observations:
+    enable:
+      all: false
+  prometheus:
+    metrics:
+      export:
+        enabled: false
+  simple:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    enabled: false

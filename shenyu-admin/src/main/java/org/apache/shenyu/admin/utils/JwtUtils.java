@@ -158,8 +158,8 @@ public final class JwtUtils {
             JWTVerifier verifier = JWT.require(Algorithm.HMAC256(key)).build();
             verifier.verify(token);
             return true;
-        } catch (JWTVerificationException e) {
-            LOG.error("jwt decode fail, token: {} ", token, e);
+        } catch (JWTVerificationException ignored) {
+            LOG.error("JWT verification failed.");
         }
         return false;
     }
