@@ -156,3 +156,17 @@ preservation on all three engines. Checkstyle and Admin/distribution RAT passed.
 The root RAT check reports 12 pre-existing unrelated unapproved files; these
 were left unchanged. See the [verification record](multi-database-bootstrap-verification.json)
 for exact scope, commands, source hashes and image-release results.
+
+## Published Admin image
+
+`harbor.dap.local/middleware/shenyu-admin:2.7.3` includes all three drivers and
+initializers for `linux/amd64` and `linux/arm64`, using a single multiarchitecture
+tag. Pull the updated image and recreate the Admin container to apply it:
+
+```bash
+docker pull harbor.dap.local/middleware/shenyu-admin:2.7.3
+```
+
+The architecture-specific `2.7.3-amd64` and `2.7.3-arm64` tags were updated too.
+The Gateway image is unchanged. Publication did not restart any running service.
+Existing explicit `init_enable: false` remains effective after an image update.

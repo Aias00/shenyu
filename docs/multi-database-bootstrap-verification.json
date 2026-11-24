@@ -1,5 +1,5 @@
 {
-  "verified_utc": "2026-11-24T10:59:41.982031+00:00",
+  "verified_utc": "2026-11-24T11:08:22.865058+00:00",
   "test_totals": {
     "tests": 93,
     "failures": 0,
@@ -169,8 +169,8 @@
     "db/init/dm/schema.sql": "104a6f9e02a38d0d8a6cbe9c571425cd04326940a18ac0b0a742aa2a052b3df7",
     "db/unicom/unicom-dm-fresh.sql": "7cd064587f42e4d6adf6232dc4ed644e2ea2509092e01b6f0cf41892d61a4359",
     "db/unicom/unicom-postgresql-fresh.sql": "0ddb5c14a54d09fb9b216b84c7392a98813e4201fef1d7ee762a733807569266",
-    "docs/multi-database-auto-initialization.md": "922d34c6417ac4872828af4b903a0772f87c531539319a40bbd25bfa40b20b77",
-    "docs/mysql-auto-initialization.md": "30815be7d1cdabc56e05f7a9f65946c3f69bc0dede98afa7f4d1cb57cf2cd47b",
+    "docs/multi-database-auto-initialization.md": "94d503dbb63056b1ffaf2f803578ee9827a2be72f3ac30a19c04ebdddf30956d",
+    "docs/mysql-auto-initialization.md": "6fc40b24137a8b0785c8a68058e538c155c2d5152691f42f507d4f1107eb6b0c",
     "issue-spec/specs/multi-database-bootstrap/spec.md": "c544388eff13b7053826dc9568b89ad41e05b1fe7f51d625a706ba8a30c6df4e",
     "pom.xml": "42984fe2648ace0b75d2e44b3a0f3830ad335379576d99dfcbc26fcc21e9620d",
     "shenyu-admin/pom.xml": "f37d1f8e3e30ba0ac1ce484bac8871dbedde83866f0acabc08312e0ffc4c44d9",
@@ -206,6 +206,52 @@
     "No production service or database was modified."
   ],
   "publication": {
-    "status": "pending"
-  }
+    "published_tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3",
+    "index_digest": "sha256:c493e51b4acf21ed483f9b97c6e369ef0b9d1e266a75d4fdc9125c988f06fd92",
+    "platforms": {
+      "linux/arm64": "sha256:0467c0c6881c55eb33b1a647319e95dc0a712616bb4dc6626246b87bb4228229",
+      "linux/amd64": "sha256:f169b74eb85998a8f019ad90cf43a441b9b091dbcf346cdd7b5745f48b90219b"
+    },
+    "published_images": {
+      "amd64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-amd64",
+        "manifest_digest": "sha256:f169b74eb85998a8f019ad90cf43a441b9b091dbcf346cdd7b5745f48b90219b",
+        "config_digest": "sha256:1438019898e75ac4e5a2eb71b5bc8d025d286df768cbf2d8615d98608906ce99",
+        "platform": "linux/amd64",
+        "source_revision": "595ee0c6ea8cb61eae6d27d6dfdeb1699a0623be"
+      },
+      "arm64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-arm64",
+        "manifest_digest": "sha256:0467c0c6881c55eb33b1a647319e95dc0a712616bb4dc6626246b87bb4228229",
+        "config_digest": "sha256:621e278060844835b40a00cf1cd92fc4ef16f08262bcd9dddf2106a353fb0e48",
+        "platform": "linux/arm64",
+        "source_revision": "595ee0c6ea8cb61eae6d27d6dfdeb1699a0623be"
+      }
+    },
+    "gateway_index_unchanged_verified": true,
+    "client_platform_selection_verified": true,
+    "completed_utc": "2026-11-24T11:06:39.792880+00:00",
+    "running_services_restarted": false,
+    "driver_and_admin_hashes_verified_in_both_architectures": true,
+    "java17_architectures_verified": true
+  },
+  "implementation_commit": "595ee0c6ea8cb61eae6d27d6dfdeb1699a0623be",
+  "distribution_and_local_images": {
+    "path": "shenyu-dist/shenyu-admin-dist/target/apache-shenyu-2.7.3-unicom-SNAPSHOT-admin-bin.tar.gz",
+    "sha256": "3f9356f1de12815abd5d6c94bf44296b78ddd11eb406d9a03aa1ed0917d2912e",
+    "driver_and_admin_sha256": {
+      "mysql-connector-j-8.3.0.jar": "94e7fa815370cdcefed915db7f53f88445fac110f8c3818392b992ec9ee6d295",
+      "postgresql-42.7.11.jar": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647",
+      "DmJdbcDriver18-8.1.3.140.jar": "9af4ff4d6ed15948507f528a18ab9b7196b3600d9169ad7998c19869031a3c6f",
+      "shenyu-admin-2.7.3-unicom-SNAPSHOT.jar": "d4f6d77f76dac3642929081f3df225644d6faec2acb72780a8367353f0fabbb3"
+    },
+    "driver_licenses_verified": true,
+    "arm64_netty_epoll_added": "netty-transport-native-epoll-4.1.139.Final-linux-aarch_64.jar",
+    "lib_jar_count": 321
+  },
+  "local_image_archives": {
+    "amd64": "target/multidb-images/595ee0c6ea/amd64/shenyu-admin-2.7.3-amd64.tar",
+    "arm64": "target/multidb-images/595ee0c6ea/arm64/shenyu-admin-2.7.3-arm64.tar"
+  },
+  "temporary_test_resources_and_credential_files_removed": true
 }

@@ -100,3 +100,6 @@ for empty-database initialization; an image update does not override that settin
 Latest bundled-driver/JDBC-default verification: [43 tests, self-contained distribution and JDBC-only cold start](mysql-jdbc-defaults-verification.json). This also covers the persistent-H2 opt-in regression and JDBC placeholder error redaction.
 
 The current `middleware/shenyu-admin:2.7.3` multiarchitecture image includes Connector/J and JDBC-derived MySQL defaults. Pull and recreate the Admin container; remove the obsolete external driver bind mount. Explicit `init_enable: false` continues to disable initialization. The Gateway image was not changed.
+
+The same tag now also bundles PostgreSQL and Dameng drivers and JDBC-selected
+initialization. See the [three-database verification record](multi-database-bootstrap-verification.json).
