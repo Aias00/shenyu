@@ -9,8 +9,16 @@ upstream proposal, review approval or merge readiness is claimed.
 Admin initializes a pre-created, empty MySQL catalog through its actual DataSource
 before that bean reaches MyBatis and application startup runners. It reuses
 `shenyu.database.init_enable` and the semicolon-separated `init_script` setting.
-The existing H2 initialization behavior and other database dialects are unchanged.
-No dependency or automatic database-version migration is added.
+An environment postprocessor infers an omitted/auto dialect from the JDBC URL
+before database-specific bean conditions. Explicit dialect/vendor overrides
+remain supported. MySQL empty-catalog initialization defaults to enabled; an explicit
+false setting still opts out. H2 does not receive an implicit initialization flag
+or script, preserving its previous opt-in behavior. Existing H2 profiles and other dialects'
+initialization mechanisms remain supported. No automatic version migration is added.
+
+The existing Connector/J 8.3.0 dependency is runtime-scoped in Admin only, so the
+custom distribution and both architecture images include the driver and its
+license material. Other modules retain the parent dependency-management scope.
 
 The default MySQL profile uses the maintained `db/init/mysql/schema.sql`, copied
 without filtering into the Admin JAR. The internal deployment template additionally
@@ -21,6 +29,8 @@ site-specific Redis, authorization and backend settings.
 ## Observable requirements
 
 - When initialization is disabled, the initializer does not open a connection.
+- JDBC-only MySQL configuration infers the dialect and enables empty-catalog
+  initialization without separate dialect/init flags or an external driver JAR.
 - When enabled for MySQL, a selected database must already exist and the account
   must have the required schema/data privileges.
 - A server-side named lock derived from the current catalog serializes cooperating

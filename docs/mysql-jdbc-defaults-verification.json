@@ -1,0 +1,88 @@
+{
+  "verified_utc": "2026-11-24T08:33:54.300275+00:00",
+  "test_totals": {
+    "tests": 43,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "org.apache.shenyu.admin.config.JdbcDialectEnvironmentPostProcessorTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.DataBaseConfigurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.InternalExposurePolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerMysqlTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "checkstyle": "passed, not skipped",
+  "admin_and_distribution_rat": "passed",
+  "distribution": {
+    "path": "shenyu-dist/shenyu-admin-dist/target/apache-shenyu-2.7.3-unicom-SNAPSHOT-admin-bin.tar.gz",
+    "sha256": "a34fed57711ed3f22547a517138e330bf345922bb9f7852cd1751fc301e7c30b",
+    "mysql_driver": "mysql-connector-j-8.3.0.jar",
+    "driver_sha256": "94e7fa815370cdcefed915db7f53f88445fac110f8c3818392b992ec9ee6d295",
+    "driver_license_verified": true,
+    "admin_jar_sha256": "66f7ace67672c2550964700e528dba20ab59a91d43bcf3a3801ee70e69a66d2a",
+    "lib_jar_count": 319
+  },
+  "jdbc_only_runtime": {
+    "database_configuration": "JDBC URL, username and password only",
+    "dialect_or_init_flag_configured": false,
+    "external_driver_mount": false,
+    "production_services_changed": false,
+    "status": "passed",
+    "initial_boot": "passed",
+    "mysql_driver_sha256": "94e7fa815370cdcefed915db7f53f88445fac110f8c3818392b992ec9ee6d295",
+    "internal_seed": "passed",
+    "existing_data_preserved_on_restart": true,
+    "temporary_admin_removed": true
+  },
+  "h2_without_initialization_flag_preserved": true,
+  "url_placeholder_errors_do_not_expose_credentials": true,
+  "source_hashes": {
+    "shenyu-admin/pom.xml": "0877beae00a9d1b1c457bcaa657a39e029896a6cf038cd99466899214a734258",
+    "shenyu-dist/shenyu-admin-dist/pom.xml": "dbad1d2afa7eb6a6c6d2ea0eab9f0f0ce8f501330475774f67a1efbf3ef7d41a",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/config/JdbcDialectEnvironmentPostProcessor.java": "0ec4b68b3a36e968a1feefcdf4c72d06acef9acf8d2078c0f28eb87ca9dcf320",
+    "shenyu-admin/src/main/resources/META-INF/spring.factories": "ce441ae296da11a6c0916a4e5dc0302b4d670e9a1bc84552fb3d8e274e6d9456",
+    "shenyu-admin/src/main/resources/application-mysql.yml": "cfcca36b15f29b8ed4b9b95b82ef5218d1b210ed9829af9945062bd0b95965ba",
+    "deploy/unicom-272/config/admin.yml": "e2e464175ee96394c5950195915278202740149b9c7c425cf320aed004b36252",
+    "deploy/unicom-272/compose.yaml": "6d1a2c2b425c3476803397e683f63e6de45468c336de54afedd1722380a6f4ba",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/config/JdbcDialectEnvironmentPostProcessorTest.java": "9fc4dd3e3e12a03f54813eb4cb28640b8bd72dd4cfb677108c9813ba42edaf3a",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/licenses/LICENSE-mysql-connector-j.txt": "1aafe5967e398d3c7c3f8a054b7ab6bee5dae44fe631d185aa1348f9134b5a99"
+  },
+  "publication": "pending image build; will be recorded separately",
+  "limitations": [
+    "Only the Admin distribution bundles Connector/J; other modules retain their parent managed scope.",
+    "Database creation and existing-schema migrations remain operator-owned.",
+    "No production server was redeployed or restarted."
+  ]
+}

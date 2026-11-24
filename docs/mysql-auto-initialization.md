@@ -5,26 +5,36 @@ database**. The MySQL account needs the privileges required by the selected SQL
 scripts. Database creation, user creation and existing-database upgrades remain
 operator-owned operations.
 
+MySQL Connector/J 8.3.0 is bundled in the internal Admin runtime/distribution and
+both architecture images. No driver bind mount is needed. Configure JDBC only:
+
 ```yaml
-shenyu:
-  database:
-    dialect: mysql
-    init_enable: true
-    init_script: sql-script/mysql/schema.sql
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/shenyu?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: shenyu
+    password: ${MYSQL_PASSWORD}
 ```
 
-`init_enable: false` disables the initializer without opening a connection.
-The MySQL profile defaults to the canonical schema above. Plain classpath paths,
+When `shenyu.database.dialect` is omitted or `auto`, Admin resolves it from the
+JDBC URL after loading profile configuration and before evaluating database-specific
+beans. Explicit dialects remain supported, including PostgreSQL-compatible vendor
+overrides. MySQL empty-catalog initialization defaults to enabled; neither
+`dialect: mysql` nor `init_enable: true` is required.
+
+`shenyu.database.init_enable: false` remains an explicit opt-out and does not open
+an initialization connection. The application defaults run the canonical schema
+and the internal fresh-install metadata seed in order.
+Plain classpath paths,
 `classpath:` paths and `file:` paths are supported; separate multiple scripts with
 `;`. All resources are checked before any SQL executes.
 
-The internal deployment template uses:
+The built-in MySQL script list below needs no manual setting. It can also be
+supplied explicitly when overriding initialization resources:
 
 ```yaml
 shenyu:
   database:
-    dialect: mysql
-    init_enable: true
     init_script: sql-script/mysql/schema.sql;sql-script/mysql/unicom-mysql-2.7.2-fresh.sql
 ```
 
@@ -71,7 +81,7 @@ MySQL 8 server and the failed-initialization/retry guard scenario. A newly packa
 Admin JAR also started against an empty MySQL database and preserved a sentinel
 row on restart. Checkstyle, Admin RAT and release packaging passed. See the
 [verification record](mysql-auto-initialization-verification.json) for scope,
-commands, source hashes and the unpublished-image limitation.
+commands and source hashes.
 
 ## Published Admin image
 
@@ -81,3 +91,5 @@ as well. Gateway images are unchanged, and no running server was restarted.
 Pull the updated Admin image and recreate its container to apply it. If an older
 external configuration still sets `init_enable: false`, change that explicitly
 for empty-database initialization; an image update does not override that setting.
+
+Latest bundled-driver/JDBC-default verification: [43 tests, self-contained distribution and JDBC-only cold start](mysql-jdbc-defaults-verification.json). This also covers the persistent-H2 opt-in regression and JDBC placeholder error redaction.

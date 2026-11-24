@@ -32,7 +32,7 @@ Admin 现在也支持对已创建的空 MySQL 数据库自动初始化。当前 
 
 部署目录中的 `.env` 和 `mysql-client.cnf` 只在站点生成，权限为 0600，源码不包含凭据。内部业务插件初始在默认 namespace 中保持关闭，业务数据和选择器需要按实际接入配置。
 
-上游分发包不包含 provided 范围的 MySQL 驱动。本部署单独放置与根 POM 一致的 `mysql-connector-j-8.3.0.jar` 到 release 的 `drivers/`，只读挂载到 Admin 的 `ext-lib/`。站点初始化 SQL 保持 0600，并由容器内 mysql 用户对应的 UID 持有，供首次初始化读取。
+本定制分支的 Admin 将与根 POM 版本一致的 MySQL Connector/J 8.3.0 作为 runtime 依赖，分发包和镜像默认包含 `lib/mysql-connector-j-8.3.0.jar`，不再需要单独准备或挂载 MySQL 驱动。驱动许可证位于分发包的 `licenses/LICENSE-mysql-connector-j.txt`。升级旧站点时移除同一驱动的外挂挂载，避免重复版本。站点初始化 SQL 保持 0600，并由容器内 mysql 用户对应的 UID 持有，供首次初始化读取。
 
 在 `current` 目录查看状态和日志：
 

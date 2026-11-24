@@ -26,11 +26,6 @@ shenyu:
   alert:
     report:
       enabled: false
-  database:
-    dialect: mysql
-    # Only an empty catalog is initialized. Existing databases need reviewed migrations.
-    init_enable: true
-    init_script: sql-script/mysql/schema.sql;sql-script/mysql/unicom-mysql-2.7.2-fresh.sql
   jwt:
     secret-key: ${SHENYU_JWT_SECRETKEY}
   sync:

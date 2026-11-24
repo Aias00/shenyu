@@ -655,3 +655,17 @@ Additional bundled components
 Swagger UI JavaScript dependency license and copyright texts are reproduced in
 licenses/LICENSE-swagger-ui-dependencies.txt. The inventory includes the
 upstream production dependency tree and the exact matching bundle license banners.
+
+========================================================================
+GNU General Public License, version 2, with Universal FOSS Exception 1.0
+========================================================================
+
+The internal Admin distribution bundles the following component under GPLv2
+with the additional permissions and Universal FOSS Exception, version 1.0,
+provided by Oracle:
+
+    mysql-connector-j 8.3.0: https://dev.mysql.com/doc/connector-j/en/
+
+The complete Oracle licensing information, including the additional permissions,
+exception and bundled third-party notices, is reproduced verbatim in
+licenses/LICENSE-mysql-connector-j.txt.
