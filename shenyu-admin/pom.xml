@@ -271,7 +271,14 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>provided</scope>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+            <version>${dm-jdbc.version}</version>
+            <scope>runtime</scope>
         </dependency>
 
         <dependency>
@@ -452,16 +459,33 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <id>mysql-initialization-scripts</id>
+                        <id>database-initialization-scripts</id>
                         <phase>process-resources</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${project.build.outputDirectory}/sql-script/mysql</outputDirectory>
+                            <outputDirectory>${project.build.outputDirectory}/sql-script</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.basedir}/../db/init/mysql</directory>
+                                    <targetPath>mysql</targetPath>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>schema.sql</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../db/init/pg</directory>
+                                    <targetPath>pg</targetPath>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>create-table.sql</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../db/init/dm</directory>
+                                    <targetPath>dm</targetPath>
                                     <filtering>false</filtering>
                                     <includes>
                                         <include>schema.sql</include>
@@ -469,9 +493,26 @@
                                 </resource>
                                 <resource>
                                     <directory>${project.basedir}/../db/unicom</directory>
+                                    <targetPath>mysql</targetPath>
                                     <filtering>false</filtering>
                                     <includes>
                                         <include>unicom-mysql-2.7.2-fresh.sql</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../db/unicom</directory>
+                                    <targetPath>pg</targetPath>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>unicom-postgresql-fresh.sql</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../db/unicom</directory>
+                                    <targetPath>dm</targetPath>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>unicom-dm-fresh.sql</include>
                                     </includes>
                                 </resource>
                             </resources>

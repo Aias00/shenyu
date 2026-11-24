@@ -67,4 +67,24 @@ public final class DataBaseConfigurationTest {
         final DatabaseIdProvider provider = new DataBaseConfiguration().databaseIdProvider(" ");
         assertEquals("postgresql", provider.getDatabaseId(dataSource));
     }
+
+    @Test
+    public void damengDialectUsesOracleMapperStatements() throws Exception {
+        final DataSource dataSource = mock(DataSource.class);
+        final DatabaseIdProvider provider = new DataBaseConfiguration().databaseIdProvider(" Dameng ");
+        assertEquals("oracle", provider.getDatabaseId(dataSource));
+        verifyNoInteractions(dataSource);
+    }
+
+    @Test
+    public void damengProductNameUsesOracleMapperStatements() throws Exception {
+        final DataSource dataSource = mock(DataSource.class);
+        final Connection connection = mock(Connection.class);
+        final DatabaseMetaData metaData = mock(DatabaseMetaData.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.getMetaData()).thenReturn(metaData);
+        when(metaData.getDatabaseProductName()).thenReturn("DM DBMS");
+        final DatabaseIdProvider provider = new DataBaseConfiguration().databaseIdProvider("");
+        assertEquals("oracle", provider.getDatabaseId(dataSource));
+    }
 }

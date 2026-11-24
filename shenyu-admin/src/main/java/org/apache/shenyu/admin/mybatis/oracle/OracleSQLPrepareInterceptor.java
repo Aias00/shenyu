@@ -63,17 +63,7 @@ public class OracleSQLPrepareInterceptor implements Interceptor {
         Field field = boundSql.getClass().getDeclaredField("sql");
         field.setAccessible(true);
         // replace desc and true
-        String replaceSql = boundSql.getSql().toLowerCase()
-                .replace("`desc`", "\"desc\"")
-                .replace("true", "'true'");
-        // replace`
-        replaceSql = replaceSql.replace("`", "");
-        // replace resource
-        if (replaceSql.contains("resource")) {
-            replaceSql = replaceSql.replace("into resource", "into \"resource\"")
-                    .replace("from resource", "from \"resource\"")
-                    .replace("update resource", "update \"resource\"");
-        }
+        String replaceSql = prepareIdentifiers(prepareDialectSql(boundSql.getSql()));
         // replace batch insert into
         if (replaceSql.contains("insert into") && MULTI_ROW_VALUES.matcher(replaceSql).find()) {
             replaceSql = replaceSql.replaceAll("\r|\n|\\s", "")
@@ -95,6 +85,15 @@ public class OracleSQLPrepareInterceptor implements Interceptor {
         field.set(boundSql, replaceSql);
 
         return invocation.proceed();
+    }
+
+    protected String prepareDialectSql(final String sql) {
+        return sql.toLowerCase().replace("`desc`", "\"desc\"").replace("true", "'true'");
+    }
+
+    protected String prepareIdentifiers(final String sql) {
+        return sql.replace("`", "").replace("into resource", "into \"resource\"")
+                .replace("from resource", "from \"resource\"").replace("update resource", "update \"resource\"");
     }
 
     @Override

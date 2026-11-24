@@ -1,0 +1,211 @@
+{
+  "verified_utc": "2026-11-24T10:59:41.982031+00:00",
+  "test_totals": {
+    "tests": 93,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "org.apache.shenyu.admin.config.JdbcDialectEnvironmentPostProcessorTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerMysqlTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.PostgresqlDataSourceInitializerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.PostgresqlDataSourceInitializerPostgresTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.DamengDataSourceInitializerDamengTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.mybatis.dm.DamengSQLPrepareInterceptorTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.mybatis.oracle.OracleSQLPrepareInterceptorTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.DataBaseConfigurationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.MapperConfigTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.InternalExposurePolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_runs": [
+    {
+      "scope": "all selected suites, with all three native engines enabled",
+      "tests": 91,
+      "result": "passed",
+      "log": "target/multidb-bootstrap/all-tests.log"
+    },
+    {
+      "scope": "final unit/configuration suites, including two additional DM Integration bootstrap regressions",
+      "tests": 72,
+      "result": "passed",
+      "log": "target/multidb-bootstrap/final-unit-tests.log"
+    }
+  ],
+  "commands": [
+    "./mvnw -B -ntp -pl shenyu-admin -am test -Dtest=JdbcDialectEnvironmentPostProcessorTest,MysqlDataSourceInitializerTest,MysqlDataSourceInitializerMysqlTest,PostgresqlDataSourceInitializerTest,PostgresqlDataSourceInitializerPostgresTest,DamengDataSourceInitializerDamengTest,DamengSQLPrepareInterceptorTest,OracleSQLPrepareInterceptorTest,DataBaseConfigurationTest,MapperConfigTest,InternalExposurePolicyTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Djacoco.skip=true",
+    "./mvnw -B -ntp -pl shenyu-dist/shenyu-admin-dist -am package -Prelease -DskipTests -Dmaven.javadoc.skip=true -Drat.skip=true -Djacoco.skip=true",
+    "./mvnw -B -ntp -pl shenyu-admin,shenyu-dist/shenyu-admin-dist apache-rat:check",
+    "python3 target/multidb-bootstrap/smoke-admin.py"
+  ],
+  "checkstyle": "passed, not skipped",
+  "admin_and_distribution_rat": "passed",
+  "root_rat": {
+    "status": "blocked_by_preexisting_files",
+    "unapproved_count": 12,
+    "feature_files_not_in_unapproved_list": true
+  },
+  "packaged_admin_runtime": {
+    "isolated": true,
+    "jdbc_only_database_configuration": true,
+    "engines": {
+      "dm": {
+        "status": "passed",
+        "cold_start_empty_schema": "passed",
+        "dashboard": "passed",
+        "authenticated_reads": "passed",
+        "pagination": "passed",
+        "namespace_write": "passed",
+        "audit_write_and_read": "passed",
+        "plugin_count": 48,
+        "restart_preserves_application_row": "passed",
+        "existing_schema_skipped": "passed",
+        "test_admin_removed": true
+      },
+      "pg": {
+        "status": "passed",
+        "cold_start_empty_schema": "passed",
+        "dashboard": "passed",
+        "authenticated_reads": "passed",
+        "pagination": "passed",
+        "namespace_write": "passed",
+        "audit_write_and_read": "passed",
+        "plugin_count": 48,
+        "restart_preserves_application_row": "passed",
+        "existing_schema_skipped": "passed",
+        "test_admin_removed": true
+      },
+      "mysql": {
+        "status": "passed",
+        "cold_start_empty_schema": "passed",
+        "dashboard": "passed",
+        "authenticated_reads": "passed",
+        "pagination": "passed",
+        "namespace_write": "passed",
+        "audit_write_and_read": "passed",
+        "plugin_count": 48,
+        "restart_preserves_application_row": "passed",
+        "existing_schema_skipped": "passed",
+        "test_admin_removed": true
+      }
+    },
+    "distribution_sha256": "3f9356f1de12815abd5d6c94bf44296b78ddd11eb406d9a03aa1ed0917d2912e",
+    "driver_sha256": {
+      "mysql": "94e7fa815370cdcefed915db7f53f88445fac110f8c3818392b992ec9ee6d295",
+      "pg": "1981b31d3993c58702783c1cddf10a34e48c1f413d70ff1cb6def0a143484647",
+      "dm": "9af4ff4d6ed15948507f528a18ab9b7196b3600d9169ad7998c19869031a3c6f"
+    },
+    "status": "passed",
+    "production_services_untouched": true
+  },
+  "source_hashes": {
+    "db/init/dm/schema.sql": "104a6f9e02a38d0d8a6cbe9c571425cd04326940a18ac0b0a742aa2a052b3df7",
+    "db/unicom/unicom-dm-fresh.sql": "7cd064587f42e4d6adf6232dc4ed644e2ea2509092e01b6f0cf41892d61a4359",
+    "db/unicom/unicom-postgresql-fresh.sql": "0ddb5c14a54d09fb9b216b84c7392a98813e4201fef1d7ee762a733807569266",
+    "docs/multi-database-auto-initialization.md": "922d34c6417ac4872828af4b903a0772f87c531539319a40bbd25bfa40b20b77",
+    "docs/mysql-auto-initialization.md": "30815be7d1cdabc56e05f7a9f65946c3f69bc0dede98afa7f4d1cb57cf2cd47b",
+    "issue-spec/specs/multi-database-bootstrap/spec.md": "c544388eff13b7053826dc9568b89ad41e05b1fe7f51d625a706ba8a30c6df4e",
+    "pom.xml": "42984fe2648ace0b75d2e44b3a0f3830ad335379576d99dfcbc26fcc21e9620d",
+    "shenyu-admin/pom.xml": "f37d1f8e3e30ba0ac1ce484bac8871dbedde83866f0acabc08312e0ffc4c44d9",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/config/DataBaseConfiguration.java": "17b12618b61df2421d7c4d9426f70b6ddb0e4ceff5b4919583bd8e51f7f939b5",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/config/JdbcDialectEnvironmentPostProcessor.java": "4b2839ead3fa1c088ef86f93e720fe066c064cb93110db39712315bc7436ef54",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/config/MapperConfig.java": "f1f79e2b43cc5baa669c2ea7efa7eda2675d9c2e4ff417856cccbde68de8eb81",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/mybatis/dm/DamengSQLPrepareInterceptor.java": "1bc475ac021121499849f38f16677c670c990d5bf20fd6fbc1d2f0fde644dd9e",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/mybatis/oracle/OracleSQLPrepareInterceptor.java": "fcd19c0fdf8ac0ac80817c662f520ecb13c69b48937fba8301180d6be53215b4",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/spring/AbstractJdbcDataSourceInitializer.java": "e1b100f1bbd913c57612d51802c3d6ebd3b1d0d9f9c9eacaf1b129524c3bc58d",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/spring/DamengDataSourceInitializer.java": "d21bd7935e452eb985afed38019ae9b64d512e85df2e0f6261db9a91844e17fe",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/spring/MysqlDataSourceInitializer.java": "4fdeff305a6d1b0035aaf44affb1ce344b5f1bbdc4160de31e8be3db59c698b2",
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/spring/PostgresqlDataSourceInitializer.java": "2c4c910268b0a0460c6a2c7daf4dba6d9f1603fa2496dd8bc97e42d12e339beb",
+    "shenyu-admin/src/main/resources/application-mysql.yml": "03abd01235f5f4f0cc196bc08297eb3666976ac2e390c4bf5b50ff4b15050e71",
+    "shenyu-admin/src/main/resources/application-pg.yml": "8ad3f31b0d427fe3013f6ee7e002dfdb07d44a703f050ac15978e74d479c2c80",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/config/DataBaseConfigurationTest.java": "b1dd960cc0b64aaedc6f87d5deeaaf698fdc40544d99f00bb322d843d6c0f135",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/config/JdbcDialectEnvironmentPostProcessorTest.java": "d31860d71e08a2b9e88e13294d68f9e9e460643332cd922beb7bbbc7b23b2d24",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/config/MapperConfigTest.java": "aeaa013a7dbaa075778398704accae753491b24f324c33ed2d5f71326b884e04",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/mybatis/dm/DamengSQLPrepareInterceptorTest.java": "985092c61c5f3357a0b483ea75ffa0f6ab07e0e98a0153c54787addc4882d354",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/spring/DamengDataSourceInitializerDamengTest.java": "302129a756e6f0ee8809efb6467dbcc7f02a65b363d70d9b9813ac01435621f1",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/spring/PostgresqlDataSourceInitializerPostgresTest.java": "db4626ac55cccbfc42983b93cac0c43c5a4c0facd8a25e1aa682e457daad8250",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/spring/PostgresqlDataSourceInitializerTest.java": "e20a73b0c74a17a8a0606248f66c1ef879801bf7a0560ee7c5b9bd69376e1402",
+    "shenyu-dist/shenyu-admin-dist/pom.xml": "56c8cee07894e6e25559aebc247c8437a456da174c109faeb46ea4f42f6caa4e",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/LICENSE": "06c30518720c4b9972be1264b8429aa3f3dc29f36033197a6b77efd5e22fcd67",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/NOTICE": "98da208708e671143afa81eaa9f06f152f222af7abf09d8894d181fd9b07e0d9",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/licenses/LICENSE-dameng-jdbc.txt": "877c22b485cd4ff8aaee1633d87baba6e8e1e0153524ba033c292c3cf5daaf07",
+    "shenyu-dist/shenyu-admin-dist/src/main/release-docs/licenses/LICENSE-postgresql.txt": "eb3136dfa6efb5fca4741ed86b859dced48716dc00eb04d55957c2f346f4bbd4"
+  },
+  "limitations": [
+    "Automatic first-install tables only; database/user creation and existing-schema migrations remain operator-owned.",
+    "Bundled PostgreSQL fresh-install DDL targets public only.",
+    "Dameng needs a dedicated application schema and preinstalled SYS.DBMS_LOCK with application EXECUTE permission.",
+    "Dameng native database tested on AMD64 via emulation; Admin runtime validated on native ARM64.",
+    "No production service or database was modified."
+  ],
+  "publication": {
+    "status": "pending"
+  }
+}

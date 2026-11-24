@@ -13,17 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-shenyu:
-    database:
-      dialect: postgresql
-      init_enable: true
-
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/shenyu
     username: postgres
     password: 123456
-    driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 30000
       minimum-idle: 5

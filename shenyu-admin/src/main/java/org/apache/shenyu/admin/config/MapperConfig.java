@@ -18,7 +18,9 @@
 package org.apache.shenyu.admin.config;
 
 import com.github.pagehelper.dialect.helper.MySqlDialect;
+import com.github.pagehelper.dialect.helper.OracleDialect;
 import com.github.pagehelper.page.PageAutoDialect;
+import org.apache.shenyu.admin.mybatis.dm.DamengSQLPrepareInterceptor;
 import org.apache.shenyu.admin.mybatis.og.interceptor.OpenGaussSQLPrepareInterceptor;
 import org.apache.shenyu.admin.mybatis.og.interceptor.OpenGaussSQLQueryInterceptor;
 import org.apache.shenyu.admin.mybatis.og.interceptor.OpenGaussSqlUpdateInterceptor;
@@ -28,6 +30,7 @@ import org.apache.shenyu.admin.mybatis.pg.interceptor.PostgreSQLPrepareIntercept
 import org.apache.shenyu.admin.mybatis.pg.interceptor.PostgreSQLQueryInterceptor;
 import org.apache.shenyu.admin.mybatis.pg.interceptor.PostgreSqlUpdateInterceptor;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -85,7 +88,8 @@ public class MapperConfig {
      * The type OracleSQL.
      */
     @Configuration
-    @ConditionalOnProperty(name = "shenyu.database.dialect", havingValue = "oracle")
+    @ConditionalOnExpression("'oracle'.equalsIgnoreCase('${shenyu.database.dialect:}')"
+            + " || 'dameng'.equalsIgnoreCase('${shenyu.database.dialect:}')")
     static class OracleSQLConfig {
 
         /**
@@ -95,6 +99,7 @@ public class MapperConfig {
          */
         @Bean
         @ConditionalOnMissingBean(OracleSQLPrepareInterceptor.class)
+        @ConditionalOnProperty(name = "shenyu.database.dialect", havingValue = "oracle")
         public OracleSQLPrepareInterceptor oracleSqlPrepareInterceptor() {
             return new OracleSQLPrepareInterceptor();
         }
@@ -159,6 +164,27 @@ public class MapperConfig {
         @Override
         public void afterPropertiesSet() {
             PageAutoDialect.registerDialectAlias("oceanbase", MySqlDialect.class);
+        }
+    }
+
+    @Configuration
+    @ConditionalOnProperty(name = "shenyu.database.dialect", havingValue = "dameng")
+    static class DamengSQLConfig implements InitializingBean {
+
+        /**
+         * Add Dameng identifier handling to the Oracle-family SQL adapter.
+         * @return the prepare interceptor
+         */
+        @Bean
+        @ConditionalOnMissingBean(OracleSQLPrepareInterceptor.class)
+        public DamengSQLPrepareInterceptor damengSqlPrepareInterceptor() {
+            return new DamengSQLPrepareInterceptor();
+        }
+
+        @Override
+        public void afterPropertiesSet() {
+            PageAutoDialect.registerDialectAlias("dm", OracleDialect.class);
+            PageAutoDialect.registerDialectAlias("dameng", OracleDialect.class);
         }
     }
 }

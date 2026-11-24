@@ -50,7 +50,8 @@ class JdbcDialectEnvironmentPostProcessorTest {
         "jdbc:oracle:thin:@localhost:1521:shenyu,oracle",
         "jdbc:h2:mem:shenyu,h2",
         "jdbc:opengauss://localhost/shenyu,opengauss",
-        "jdbc:oceanbase://localhost/shenyu,oceanbase"
+        "jdbc:oceanbase://localhost/shenyu,oceanbase",
+        "jdbc:dm://localhost:5236/SHENYU,dameng"
     })
     void infersDialectFromJdbcUrl(final String url, final String expected) {
         MockEnvironment environment = new MockEnvironment().withProperty("spring.datasource.url", url);
@@ -121,6 +122,44 @@ class JdbcDialectEnvironmentPostProcessorTest {
             assertEquals("mysql", context.getBean(DataBaseProperties.class).getDialect());
             assertFalse(context.getBean(DataBaseProperties.class).getInitEnable());
         });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"jdbc:postgresql://localhost/shenyu,pg", "jdbc:dm://localhost:5236/SHENYU,dm"})
+    void postgresAndDamengDefaultToDialectSpecificInitialization(final String url, final String path) {
+        MockEnvironment environment = new MockEnvironment().withProperty("spring.datasource.url", url);
+        processor.postProcessEnvironment(environment, null);
+        assertTrue(environment.getProperty("shenyu.database.init_enable", Boolean.class));
+        assertTrue(environment.getProperty("shenyu.database.init_script").contains("sql-script/" + path + "/"));
+        if ("dm".equals(path)) {
+            assertEquals("dm.jdbc.driver.DmDriver", environment.getProperty("spring.datasource.driver-class-name"));
+        } else {
+            assertTrue(environment.getProperty("mybatis.type-handlers-package").contains("mybatis.pg.handler"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"jdbc:postgresql://localhost/shenyu", "jdbc:dm://localhost:5236/SHENYU"})
+    void postgresAndDamengKeepExplicitInitializationDisable(final String url) {
+        MockEnvironment environment = new MockEnvironment().withProperty("spring.datasource.url", url)
+                .withProperty("shenyu.database.init_enable", "false");
+        processor.postProcessEnvironment(environment, null);
+        assertFalse(environment.getProperty("shenyu.database.init_enable", Boolean.class));
+    }
+
+    @Test
+    void damengDoesNotRunSpringIntegrationPlatformInference() {
+        MockEnvironment environment = new MockEnvironment().withProperty("spring.datasource.url", "jdbc:dm://localhost:5236/SHENYU");
+        processor.postProcessEnvironment(environment, null);
+        assertEquals("never", environment.getProperty("spring.integration.jdbc.initialize-schema"));
+    }
+
+    @Test
+    void damengPreservesExplicitSpringIntegrationSchemaChoice() {
+        MockEnvironment environment = new MockEnvironment().withProperty("spring.datasource.url", "jdbc:dm://localhost:5236/SHENYU")
+                .withProperty("spring.integration.jdbc.initialize-schema", "always");
+        processor.postProcessEnvironment(environment, null);
+        assertEquals("always", environment.getProperty("spring.integration.jdbc.initialize-schema"));
     }
 
     @Test

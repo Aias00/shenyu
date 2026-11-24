@@ -71,6 +71,7 @@ public class DataBaseConfiguration {
     public DatabaseIdProvider databaseIdProvider(@Value("${shenyu.database.dialect:h2}") final String dialect) {
         final Properties properties = new Properties();
         properties.setProperty("Oracle", "oracle");
+        properties.setProperty("DM DBMS", "oracle");
         properties.setProperty("MySQL", "mysql");
         properties.setProperty("PostgreSQL", "postgresql");
         properties.setProperty("H2", "h2");
@@ -105,7 +106,8 @@ public class DataBaseConfiguration {
             if (StringUtils.isBlank(dialect)) {
                 return vendor.getDatabaseId(dataSource);
             }
-            return dialect.trim().toLowerCase(Locale.ROOT);
+            final String normalizedDialect = dialect.trim().toLowerCase(Locale.ROOT);
+            return "dameng".equals(normalizedDialect) ? "oracle" : normalizedDialect;
         }
     }
 }

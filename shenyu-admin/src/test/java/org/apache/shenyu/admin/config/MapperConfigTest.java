@@ -17,12 +17,20 @@
 
 package org.apache.shenyu.admin.config;
 
+import com.github.pagehelper.dialect.helper.OracleDialect;
+import com.github.pagehelper.page.PageAutoDialect;
+import org.apache.shenyu.admin.mybatis.oracle.OracleSQLPrepareInterceptor;
+import org.apache.shenyu.admin.mybatis.oracle.OracleSQLUpdateInterceptor;
 import org.apache.shenyu.admin.mybatis.pg.interceptor.PostgreSQLQueryInterceptor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -74,6 +82,19 @@ public class MapperConfigTest {
     @Test
     public void openGaussSqlQueryInterceptorTest() {
         assertNotNull(openGaussSQLConfig.openGaussSqlQueryInterceptor());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"dameng", "Dameng"})
+    public void damengUsesOracleInterceptorsAndPagination(final String dialect) {
+        new ApplicationContextRunner().withUserConfiguration(MapperConfig.class)
+                .withPropertyValues("shenyu.database.dialect=" + dialect)
+                .run(context -> {
+                    assertNotNull(context.getBean(OracleSQLPrepareInterceptor.class));
+                    assertNotNull(context.getBean(OracleSQLUpdateInterceptor.class));
+                    assertEquals(OracleDialect.class, PageAutoDialect.resloveDialectClass("dm"));
+                    assertEquals(OracleDialect.class, PageAutoDialect.resloveDialectClass("dameng"));
+                });
     }
 
 }

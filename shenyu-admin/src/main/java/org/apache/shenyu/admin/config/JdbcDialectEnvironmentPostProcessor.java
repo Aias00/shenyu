@@ -29,6 +29,8 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -38,6 +40,10 @@ import java.util.Objects;
 public final class JdbcDialectEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
     private static final String DIALECT = "shenyu.database.dialect";
+
+    private static final String DAMENG = "dameng";
+
+    private static final String POSTGRESQL = "postgresql";
 
     @Override
     public void postProcessEnvironment(final ConfigurableEnvironment environment, final SpringApplication application) {
@@ -54,6 +60,16 @@ public final class JdbcDialectEnvironmentPostProcessor implements EnvironmentPos
         DataBaseProperties properties = Binder.get(environment).bind("shenyu.database", DataBaseProperties.class).orElseGet(DataBaseProperties::new);
         String dialect = properties.getDialect();
         Map<String, Object> defaults = new LinkedHashMap<>();
+        if (StringUtils.isNotBlank(dialect)) {
+            dialect = dialect.toLowerCase(Locale.ROOT);
+            if (!dialect.equals(properties.getDialect())) {
+                defaults.put(DIALECT, dialect);
+            }
+        }
+        if ("dm".equalsIgnoreCase(dialect)) {
+            dialect = DAMENG;
+            defaults.put(DIALECT, dialect);
+        }
         if (StringUtils.isBlank(dialect) || "auto".equalsIgnoreCase(dialect)) {
             String url = environment.getProperty("spring.datasource.url");
             if (StringUtils.isBlank(url)) {
@@ -65,20 +81,53 @@ public final class JdbcDialectEnvironmentPostProcessor implements EnvironmentPos
             dialect = inferDialect(url);
             defaults.put(DIALECT, dialect);
         }
-        if ("mysql".equalsIgnoreCase(dialect)) {
-            if (Objects.isNull(properties.getInitEnable())) {
-                defaults.put("shenyu.database.init_enable", Boolean.TRUE);
-            }
-            if (StringUtils.isBlank(properties.getInitScript())) {
-                defaults.put("shenyu.database.init_script", "sql-script/mysql/schema.sql;sql-script/mysql/unicom-mysql-2.7.2-fresh.sql");
-            }
-        }
+        applyDatabaseDefaults(environment, properties, dialect, defaults);
         if (!defaults.isEmpty()) {
             environment.getPropertySources().addFirst(new MapPropertySource("shenyuJdbcDefaults", defaults));
         }
     }
 
+    private void applyDatabaseDefaults(final ConfigurableEnvironment environment, final DataBaseProperties properties,
+                                      final String dialect, final Map<String, Object> defaults) {
+        if (List.of("mysql", POSTGRESQL, DAMENG).contains(dialect)) {
+            if (Objects.isNull(properties.getInitEnable())) {
+                defaults.put("shenyu.database.init_enable", Boolean.TRUE);
+            }
+            if (StringUtils.isBlank(properties.getInitScript())) {
+                defaults.put("shenyu.database.init_script", defaultScripts(dialect));
+            }
+        }
+        if (DAMENG.equals(dialect)) {
+            if (StringUtils.isBlank(environment.getProperty("spring.datasource.driver-class-name"))) {
+                defaults.put("spring.datasource.driver-class-name", "dm.jdbc.driver.DmDriver");
+            }
+            // ShenYu owns SHENYU_LOCK; Boot cannot infer a Dameng platform for its unrelated INT_* schema.
+            if (StringUtils.isBlank(environment.getProperty("spring.integration.jdbc.initialize-schema"))) {
+                defaults.put("spring.integration.jdbc.initialize-schema", "never");
+            }
+        }
+        if (POSTGRESQL.equals(dialect)) {
+            String handlers = environment.getProperty("mybatis.type-handlers-package");
+            if (StringUtils.isBlank(handlers) || "org.apache.shenyu.admin.mybatis.handler".equals(handlers)) {
+                defaults.put("mybatis.type-handlers-package", "org.apache.shenyu.admin.mybatis.handler,org.apache.shenyu.admin.mybatis.pg.handler");
+            }
+        }
+    }
+
+    private String defaultScripts(final String dialect) {
+        if (POSTGRESQL.equals(dialect)) {
+            return "sql-script/pg/create-table.sql;sql-script/pg/unicom-postgresql-fresh.sql";
+        }
+        if (DAMENG.equals(dialect)) {
+            return "sql-script/dm/schema.sql;sql-script/dm/unicom-dm-fresh.sql";
+        }
+        return "sql-script/mysql/schema.sql;sql-script/mysql/unicom-mysql-2.7.2-fresh.sql";
+    }
+
     private String inferDialect(final String url) {
+        if (StringUtils.startsWithIgnoreCase(url, "jdbc:dm:")) {
+            return DAMENG;
+        }
         for (String dialect : new String[]{"opengauss", "oceanbase"}) {
             if (StringUtils.startsWithIgnoreCase(url, "jdbc:" + dialect + ":")) {
                 return dialect;

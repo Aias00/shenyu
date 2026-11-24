@@ -669,3 +669,17 @@ provided by Oracle:
 The complete Oracle licensing information, including the additional permissions,
 exception and bundled third-party notices, is reproduced verbatim in
 licenses/LICENSE-mysql-connector-j.txt.
+
+========================================================================
+Additional bundled JDBC drivers
+========================================================================
+
+    postgresql 42.7.11: https://jdbc.postgresql.org/, BSD-2-Clause
+    DmJdbcDriver18 8.1.3.140: https://gitee.com/dmedu/dm-jdbc-jars, Apache 2.0
+
+The PostgreSQL driver license and its bundled OnGres SCRAM/stringprep component
+licenses are reproduced in licenses/LICENSE-postgresql.txt. The original entry
+paths identify each bundled component's unmodified license text.
+
+The official Dameng project license, including its copyright notice, is
+reproduced verbatim in licenses/LICENSE-dameng-jdbc.txt.

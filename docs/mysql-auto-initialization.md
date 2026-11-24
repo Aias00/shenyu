@@ -1,5 +1,8 @@
 # MySQL first-install initialization
 
+For PostgreSQL and Dameng configuration and the shared initialization contract,
+see [Multi-database first-install initialization](multi-database-auto-initialization.md).
+
 Admin supports automatic schema initialization for a **pre-created, empty MySQL
 database**. The MySQL account needs the privileges required by the selected SQL
 scripts. Database creation, user creation and existing-database upgrades remain
@@ -70,7 +73,9 @@ an upgrade script. Existing installations require the reviewed migration chain.
 
 The existing MySQL Docker init-directory workflow remains valid. It populates an
 empty data volume before Admin starts, so Admin's own initializer then skips it.
-H2 initialization and the other supported SQL dialects keep their existing behavior.
+H2 keeps its existing opt-in initialization behavior. PostgreSQL and Dameng now
+have their own JDBC-selected first-install initializers, described in the
+[multi-database guide](multi-database-auto-initialization.md).
 
 The new behavior requires an Admin build containing `MysqlDataSourceInitializer`
 and the packaged SQL resources. Previously published images are not changed by
