@@ -72,3 +72,12 @@ Admin JAR also started against an empty MySQL database and preserved a sentinel
 row on restart. Checkstyle, Admin RAT and release packaging passed. See the
 [verification record](mysql-auto-initialization-verification.json) for scope,
 commands, source hashes and the unpublished-image limitation.
+
+## Published Admin image
+
+`harbor.dap.local/middleware/shenyu-admin:2.7.3` now contains this initializer for
+both linux/amd64 and linux/arm64. The architecture-specific 2.7.3 tags were updated
+as well. Gateway images are unchanged, and no running server was restarted.
+Pull the updated Admin image and recreate its container to apply it. If an older
+external configuration still sets `init_enable: false`, change that explicitly
+for empty-database initialization; an image update does not override that setting.

@@ -1,7 +1,6 @@
 {
   "branch": "upgrade/unicom-2.7.3-SNAPSHOT",
   "base_commit": "ca3eb93afd4571fd54ff4d958e90c44c2fc6a6b2",
-  "worktree_changes_not_committed": true,
   "verified_utc": "2026-11-24T07:16:59.626494+00:00",
   "test_totals": {
     "tests": 27,
@@ -66,14 +65,47 @@
     "db/unicom/unicom-mysql-2.7.2-fresh.sql": "1ab3c84abf8e11684e46649570728ed140a8fc4ff2f536fa262b2670e67d7dd9"
   },
   "limitations": [
-    "No Harbor image rebuild/publish or server deployment performed.",
     "Database creation and existing-schema version migrations remain operator-owned.",
-    "Full repository and gateway/e2e test suites were not run."
+    "Full repository and gateway/e2e test suites were not run.",
+    "Running servers were not redeployed or restarted; old external init_enable:false settings must be updated explicitly."
   ],
   "commands": {
     "tests": "./mvnw -B -ntp -pl shenyu-admin -am test -Dtest=MysqlDataSourceInitializerTest,MysqlDataSourceInitializerMysqlTest,DataBaseConfigurationTest,InternalExposurePolicyTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Djacoco.skip=true (isolated MySQL test environment supplied)",
     "package": "./mvnw -B -ntp -Prelease -pl shenyu-admin -am package -DskipTests -Dmaven.javadoc.skip=true -Drat.skip=true -Djacoco.skip=true",
     "rat": "./mvnw -B -ntp -pl shenyu-admin apache-rat:check"
   },
-  "temporary_database_network_and_credential_files_removed": true
+  "temporary_database_network_and_credential_files_removed": true,
+  "validated_before_implementation_commit": true,
+  "implementation_commit": "bf25bf21fb951f07011e9e500f3b472d76e498ef",
+  "image_publication": {
+    "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3",
+    "index_digest": "sha256:598412a603449148f1342863693fbc952199e98f90e03970b384bc2650f5387e",
+    "platforms": {
+      "linux/amd64": "sha256:bb21b5167b6e0fa7c91c7a6f41d37225d37dcd648ca8e8818dcb78c21ac29cc3",
+      "linux/arm64": "sha256:242242d246fda6e42b3193e07dac29060c42377e483542cc924311a277d1c2ed"
+    },
+    "images": {
+      "amd64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-amd64",
+        "manifest_digest": "sha256:bb21b5167b6e0fa7c91c7a6f41d37225d37dcd648ca8e8818dcb78c21ac29cc3",
+        "config_digest": "sha256:f7a363a893ab8e42af72f74ade2c1ad621f9ddafa1435d79e61c4f8124ace3d9",
+        "source_revision": "bf25bf21fb951f07011e9e500f3b472d76e498ef",
+        "platform": "linux/amd64"
+      },
+      "arm64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-arm64",
+        "manifest_digest": "sha256:242242d246fda6e42b3193e07dac29060c42377e483542cc924311a277d1c2ed",
+        "config_digest": "sha256:004166b7474772d758e46c9964b96bd6f63041e5db53e6c1d03d3810f8e0fbc8",
+        "source_revision": "bf25bf21fb951f07011e9e500f3b472d76e498ef",
+        "platform": "linux/arm64"
+      }
+    },
+    "jar_sha256": "597eaef6bb574da7cfb62eaaf7565f0c1b91f5f0457fbd36c3ff75e3dbbe33ca",
+    "both_image_jar_and_config_hashes_verified": true,
+    "both_java_architectures_verified": true,
+    "both_client_platform_selections_verified": true,
+    "gateway_unchanged": true,
+    "running_services_restarted": false,
+    "completed_utc": "2026-11-24T07:36:40.047325+00:00"
+  }
 }
