@@ -451,6 +451,32 @@
                 </configuration>
                 <executions>
                     <execution>
+                        <id>mysql-initialization-scripts</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/sql-script/mysql</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../db/init/mysql</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>schema.sql</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../db/unicom</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>unicom-mysql-2.7.2-fresh.sql</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>dashboard-release-legal-materials</id>
                         <phase>generate-resources</phase>
                         <goals>

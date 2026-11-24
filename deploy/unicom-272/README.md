@@ -15,6 +15,19 @@ Admin / Gateway 的 Compose 健康检查使用容器内 `bash` 的 `/dev/tcp` �
 2. `db/unicom/unicom-mysql-2.7.2-fresh.sql`。
 3. 部署时私下生成的站点配置 SQL，包括管理员 BCrypt 密码和内网 Redis 配置。
 
+Admin 现在也支持对已创建的空 MySQL 数据库自动初始化。当前 `config/admin.yml`
+启用 `shenyu.database.init_enable`，并依次执行打包在 Admin JAR 中的当前 schema
+和内部 fresh seed。初始化在业务查询前进行，以数据库级命名锁协调多个 Admin；
+目标库存在任何表或视图时跳过全部脚本，不会在重启时重建已有数据。原有 MySQL
+容器 init-directory 流程仍可使用，数据库已被它初始化后 Admin 会直接跳过。
+
+这不是自动升级机制。新库的 SQL 失败会中止启动，MySQL 已提交的 DDL 不能整体回滚，
+失败后保留 `shenyu_mysql_init_in_progress` 标记，阻止容器重启时误把部分表当成正常旧库。
+需人工检查并修复后再移除标记。内部 seed 中的示例 Redis/插件设置及初始账户仍需按站点
+修改。可设 `init_enable: false` 完全禁用；完整说明见
+[MySQL initialization](../../docs/mysql-auto-initialization.md)。此前发布的镜像需要重新构建
+才能包含该功能，不能只改旧镜像的配置。
+
 内部 seed 保留 9 个公开 plugin ID，将其余 273 个元数据 ID 映射到独立范围，避免与正式版种子冲突；按旧版 INSERT IGNORE 的首条优先语义去除 8 个重复字段定义，并排除 10 个指向不存在资源的权限记录后，共写入 282 行。映射见 `db/unicom/unicom-mysql-2.7.2-fresh-id-map.csv`。这些文件用于新数据库，不能作为已有内部数据库的原地升级脚本。
 
 部署目录中的 `.env` 和 `mysql-client.cnf` 只在站点生成，权限为 0600，源码不包含凭据。内部业务插件初始在默认 namespace 中保持关闭，业务数据和选择器需要按实际接入配置。

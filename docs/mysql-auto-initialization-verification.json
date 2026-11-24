@@ -1,0 +1,79 @@
+{
+  "branch": "upgrade/unicom-2.7.3-SNAPSHOT",
+  "base_commit": "ca3eb93afd4571fd54ff4d958e90c44c2fc6a6b2",
+  "worktree_changes_not_committed": true,
+  "verified_utc": "2026-11-24T07:16:59.626494+00:00",
+  "test_totals": {
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.spring.MysqlDataSourceInitializerMysqlTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.DataBaseConfigurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.apache.shenyu.admin.config.InternalExposurePolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "checkstyle": "passed, not skipped",
+  "admin_rat": "passed",
+  "release_jar": "packaged; both canonical SQL resources match source bytes",
+  "runtime": {
+    "scope": "new Admin JAR on unchanged runtime image dependencies; isolated MySQL 8",
+    "existing_services_untouched": true,
+    "server_or_harbor_updated": false,
+    "admin_jar_sha256": "597eaef6bb574da7cfb62eaaf7565f0c1b91f5f0457fbd36c3ff75e3dbbe33ca",
+    "first_start_empty_database": "passed",
+    "internal_seed_and_dashboard": "passed",
+    "successful_initialization_guard_removed": true,
+    "status": "passed",
+    "restart_preserves_data": "passed",
+    "existing_catalog_skipped": "passed",
+    "temporary_admin_removed": true
+  },
+  "source_hashes": {
+    "shenyu-admin/src/main/java/org/apache/shenyu/admin/spring/MysqlDataSourceInitializer.java": "e5b7a04727626693325a16093b200317db8000a27d944faa41ba5ac2dfd539e5",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/spring/MysqlDataSourceInitializerTest.java": "11ae0764aee2c180dcf1d74ee980524640ead9aa20db1225cf83be85cde3164a",
+    "shenyu-admin/src/test/java/org/apache/shenyu/admin/spring/MysqlDataSourceInitializerMysqlTest.java": "56ebff90f50ea1d4065fb7241f69a50c10967926b873f69147aac4e3fed64774",
+    "shenyu-admin/pom.xml": "87f37ba2e4b7bcb59b7144341e2cf21fef10c8f19486290d055a8a9855dd9d37",
+    "shenyu-admin/src/main/resources/application-mysql.yml": "0423fc7d17857a0aea4d7d5e8841954e23a635d8b8cd00e6ec3ec4854ab22a70",
+    "deploy/unicom-272/config/admin.yml": "b04f4dc43498507b0fd4cd40df643b5cdf7eca05fd4b0429840d3c2044a778a7",
+    "db/init/mysql/schema.sql": "f32d2629fb9e2f29302385421c0fb4619d34958f0ffee546cea057725f99b330",
+    "db/unicom/unicom-mysql-2.7.2-fresh.sql": "1ab3c84abf8e11684e46649570728ed140a8fc4ff2f536fa262b2670e67d7dd9"
+  },
+  "limitations": [
+    "No Harbor image rebuild/publish or server deployment performed.",
+    "Database creation and existing-schema version migrations remain operator-owned.",
+    "Full repository and gateway/e2e test suites were not run."
+  ],
+  "commands": {
+    "tests": "./mvnw -B -ntp -pl shenyu-admin -am test -Dtest=MysqlDataSourceInitializerTest,MysqlDataSourceInitializerMysqlTest,DataBaseConfigurationTest,InternalExposurePolicyTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Djacoco.skip=true (isolated MySQL test environment supplied)",
+    "package": "./mvnw -B -ntp -Prelease -pl shenyu-admin -am package -DskipTests -Dmaven.javadoc.skip=true -Drat.skip=true -Djacoco.skip=true",
+    "rat": "./mvnw -B -ntp -pl shenyu-admin apache-rat:check"
+  },
+  "temporary_database_network_and_credential_files_removed": true
+}

@@ -16,6 +16,8 @@
 shenyu:
   database:
     dialect: mysql
+    # Runs only against an existing empty catalog; existing tables are never reinitialized.
+    init_script: sql-script/mysql/schema.sql
     init_enable: true
 
 spring:
