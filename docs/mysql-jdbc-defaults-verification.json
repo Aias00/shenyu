@@ -79,10 +79,41 @@
     "shenyu-admin/src/test/java/org/apache/shenyu/admin/config/JdbcDialectEnvironmentPostProcessorTest.java": "9fc4dd3e3e12a03f54813eb4cb28640b8bd72dd4cfb677108c9813ba42edaf3a",
     "shenyu-dist/shenyu-admin-dist/src/main/release-docs/licenses/LICENSE-mysql-connector-j.txt": "1aafe5967e398d3c7c3f8a054b7ab6bee5dae44fe631d185aa1348f9134b5a99"
   },
-  "publication": "pending image build; will be recorded separately",
+  "publication": {
+    "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3",
+    "index_digest": "sha256:28f34787e1da62ec46320ff4e03eb3c5c24e5a8e4f3a1778fc12b75fd3206575",
+    "platforms": {
+      "linux/amd64": "sha256:7a13c86619873370fe82da33cb58056ef7c2e50696dec0f79740f43c5286b163",
+      "linux/arm64": "sha256:fb172192544036c4dd80b9b7d623774103c1ed024ef1e7f59e2cec85657bdb5e"
+    },
+    "images": {
+      "amd64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-amd64",
+        "manifest_digest": "sha256:7a13c86619873370fe82da33cb58056ef7c2e50696dec0f79740f43c5286b163",
+        "config_digest": "sha256:6dcbd8e80013fa3947c7223a1ab3f934d593dca80534f93ebbd9dc9fcdb96e0b",
+        "platform": "linux/amd64",
+        "source_revision": "1e3ec505ca900d60351df5e773855c56beeee79e"
+      },
+      "arm64": {
+        "tag": "harbor.dap.local/middleware/shenyu-admin:2.7.3-arm64",
+        "manifest_digest": "sha256:fb172192544036c4dd80b9b7d623774103c1ed024ef1e7f59e2cec85657bdb5e",
+        "config_digest": "sha256:74c76afeb3c7d656db578b6b5d8d806d46296c2f3bf04f0656c5562e78a79596",
+        "platform": "linux/arm64",
+        "source_revision": "1e3ec505ca900d60351df5e773855c56beeee79e"
+      }
+    },
+    "driver_bundled_and_hash_verified_for_both_architectures": true,
+    "java_architectures_verified": true,
+    "client_platform_selection_verified": true,
+    "gateway_unchanged": true,
+    "running_services_restarted": false,
+    "completed_utc": "2026-11-24T08:45:17.120429+00:00"
+  },
   "limitations": [
     "Only the Admin distribution bundles Connector/J; other modules retain their parent managed scope.",
     "Database creation and existing-schema migrations remain operator-owned.",
     "No production server was redeployed or restarted."
-  ]
+  ],
+  "implementation_commit": "1e3ec505ca900d60351df5e773855c56beeee79e",
+  "temporary_test_resources_and_credential_files_removed": true
 }
