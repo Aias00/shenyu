@@ -417,9 +417,3 @@ shenyu-dist/shenyu-admin-dist/target/apache-shenyu-2.7.3-unicom-SNAPSHOT-admin-b
 这些构建产物位于本机 `target` 目录，不属于 Git 文档交付；重新克隆仓库不会带上这些大文件。可从 Harbor 拉取镜像。
 
 本次适配通过了 93 项定向测试，并完成三种原生数据库上的完整 Admin 首次启动、鉴权查询、分页、命名空间写入、操作日志读写和重启数据保留验证。达梦数据库验证使用 AMD64 实例仿真运行，Admin 业务启动验证使用原生 ARM64；两种架构的镜像均核对了 Java 17 架构及驱动/JAR 哈希。
-
-详细依据：
-
-- [三数据库自动初始化说明（英文）](multi-database-auto-initialization.md)
-- [测试、发行包、镜像摘要及源码哈希记录](multi-database-bootstrap-verification.json)
-- [三数据库初始化行为规范](../issue-spec/specs/multi-database-bootstrap/spec.md)
