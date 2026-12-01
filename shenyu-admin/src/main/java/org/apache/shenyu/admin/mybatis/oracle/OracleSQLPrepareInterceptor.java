@@ -27,6 +27,7 @@ import org.apache.ibatis.plugin.Signature;
 
 import java.lang.reflect.Field;
 import java.sql.Connection;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
@@ -88,7 +89,7 @@ public class OracleSQLPrepareInterceptor implements Interceptor {
     }
 
     protected String prepareDialectSql(final String sql) {
-        return sql.toLowerCase().replace("`desc`", "\"desc\"").replace("true", "'true'");
+        return sql.toLowerCase(Locale.ROOT).replace("`desc`", "\"desc\"").replace("true", "'true'");
     }
 
     protected String prepareIdentifiers(final String sql) {
