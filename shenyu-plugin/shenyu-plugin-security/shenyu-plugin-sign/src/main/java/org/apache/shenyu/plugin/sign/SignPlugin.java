@@ -71,12 +71,22 @@ public class SignPlugin extends AbstractShenyuPlugin {
 
     @Override
     protected Mono<Void> doExecute(final ServerWebExchange exchange, final ShenyuPluginChain chain, final SelectorData selectorData, final RuleData rule) {
+        if (DgpcBrowserSignature.applies(exchange.getRequest(), rule.getName())) {
+            if (DgpcBrowserSignature.verify(exchange.getRequest(), System.currentTimeMillis())) {
+                return chain.execute(exchange);
+            }
+            return WebFluxResultUtils.failedResult(ShenyuResultEnum.SIGN_IS_NOT_PASS.getCode(),
+                    "DGPC browser signature is invalid", exchange);
+        }
         SignRuleHandler ruleHandler = SignPluginDataHandler.CACHED_HANDLE.get().obtainHandle(CacheKeyUtils.INST.getKey(rule));
         if (ObjectUtils.isEmpty(ruleHandler) || !ruleHandler.getSignRequestBody()) {
             VerifyResult result = signService.signatureVerify(exchange);
             if (result.isFailed()) {
                 return WebFluxResultUtils.failedResult(ShenyuResultEnum.SIGN_IS_NOT_PASS.getCode(),
                         result.getReason(), exchange);
+            }
+            if ("dgpc-v01-token-issuer".equals(rule.getName())) {
+                return chain.execute(TenantTokenProof.attach(exchange));
             }
             return chain.execute(addAppParamHeader(exchange));
         }
