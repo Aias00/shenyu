@@ -50,12 +50,11 @@ final class DgpcBrowserSignature {
     }
 
     static boolean applies(final ServerHttpRequest request, final String ruleName) {
-        String path = request.getURI().getRawPath();
-        boolean legacyRule = "dgpc-datasource-info".equals(ruleName);
+//        String path = request.getURI().getRawPath();
+//        boolean legacyRule = "dgpc-datasource-info".equals(ruleName);
         // This rule is attached to method- and path-specific selectors in Admin.
-        boolean frontendRule = "dgpc-browser-json".equals(ruleName) && path.startsWith("/dgpc/");
-        return (legacyRule || frontendRule)
-                && !request.getHeaders().containsKey(Constants.VERSION)
+//        boolean frontendRule = "dgpc-browser-json".equals(ruleName) && path.startsWith("/dgpc/");
+        return !request.getHeaders().containsKey(Constants.VERSION)
                 && !request.getHeaders().containsKey(Constants.APP_KEY)
                 && !request.getHeaders().containsKey(Constants.SHENYU_AUTHORIZATION)
                 && "expos_admin".equals(request.getHeaders().getFirst("clientId"));
